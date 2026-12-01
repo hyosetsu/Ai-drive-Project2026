@@ -5,7 +5,7 @@
  */
 
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-const GEMINI_TIMEOUT_MS = 30_000; // provisional; verify with the deployment runtime in TASK-09
+const GEMINI_TIMEOUT_MS = 30_000; // Gemini generation deadline for the demo.
 
 export class AiGenerationError extends Error {
   constructor(public readonly kind: 'unavailable' | 'timeout') {

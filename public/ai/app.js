@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let loadSequence = 0;
   let sending = false;
-  const ASK_WAIT_MS = 45000; // provisional browser deadline; revisit in TASK-09
+  const ASK_WAIT_MS = 45000; // Browser wait limit. A server-side save may still complete.
   const HISTORY_LOAD_ERROR = '履歴の取得に失敗しました。接続状況を確認して再読み込みしてください。';
 
   function setStatus(message) {
