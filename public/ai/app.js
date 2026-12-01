@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let loadSequence = 0;
   let sending = false;
   const ASK_WAIT_MS = 45000; // provisional browser deadline; revisit in TASK-09
+  const HISTORY_LOAD_ERROR = '履歴の取得に失敗しました。接続状況を確認して再読み込みしてください。';
 
   function setStatus(message) {
     status.textContent = message;
@@ -31,14 +32,20 @@ document.addEventListener('DOMContentLoaded', () => {
     error.hidden = !message;
   }
 
-  function errorMessage(httpStatus, code) {
-    if (code === 'DEMO_DISABLED' || httpStatus === 503 && code === 'DEMO_DISABLED') {
+  function historyFailureMessage(code) {
+    if (code === 'DEMO_DISABLED') {
       return '現在、AI履歴機能は利用できません。';
     }
     if (code === 'HISTORY_UNAVAILABLE') {
       return '履歴を取得できませんでした。時間をおいて再読み込みしてください。';
     }
-    return '履歴の取得に失敗しました。接続状況を確認して再読み込みしてください。';
+    return HISTORY_LOAD_ERROR;
+  }
+
+  function showHistoryFailure(message) {
+    list.replaceChildren();
+    setStatus('');
+    setError(message);
   }
 
   function makeItem(item) {
@@ -93,15 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
         throw new Error('INVALID_RESPONSE');
       }
 
-      let body;
-      try {
-        body = await response.json();
-      } catch {
-        throw new Error('INVALID_RESPONSE');
-      }
+      const body = await response.json();
+      if (sequence !== loadSequence) return;
 
-      if (!response.ok) {
-        throw new Error(errorMessage(response.status, body && body.error && body.error.code));
+      if (response.status !== 200) {
+        showHistoryFailure(historyFailureMessage(body?.error?.code));
+        return;
       }
 
       // The live TASK-03/05 API contract is { success: true, items: [] }.
@@ -130,19 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
       items.forEach((item) => fragment.appendChild(makeItem(item)));
       list.appendChild(fragment);
       setStatus(`履歴を${items.length}件表示しています。`);
-    } catch (caught) {
+    } catch {
       if (sequence !== loadSequence) return;
-      list.replaceChildren();
-      setStatus('');
-      const safeMessages = [
-        '現在、AI履歴機能は利用できません。',
-        '履歴を取得できませんでした。時間をおいて再読み込みしてください。',
-        '履歴の取得に失敗しました。接続状況を確認して再読み込みしてください。',
-      ];
-      const message = caught instanceof Error && safeMessages.includes(caught.message)
-        ? caught.message
-        : safeMessages[2];
-      setError(message);
+      showHistoryFailure(HISTORY_LOAD_ERROR);
     } finally {
       if (sequence === loadSequence) reloadButton.disabled = false;
     }

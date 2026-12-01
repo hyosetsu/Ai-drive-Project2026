@@ -3,22 +3,33 @@ import { AiHistoryItem, AiSaveRejectedError, insertAiHistory, selectLatestAiHist
 import { sendAiError } from './aiError';
 import { AiGenerationError, generateAiAnswer } from './aiService';
 
+const historyConnectionCodes = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'EPIPE']);
+// pg and pg-pool also report these disconnects without a SQLSTATE or errno.
+const pgDisconnectMessages = new Set([
+  'Connection terminated',
+  'Connection terminated unexpectedly',
+  'Connection terminated due to connection timeout',
+]);
+
 export const listAiHistory: RequestHandler = async (_req, res) => {
+  let items: AiHistoryItem[];
   try {
-    const items = await selectLatestAiHistory();
-    res.status(200).json({ success: true, items });
+    items = await selectLatestAiHistory();
   } catch (err: unknown) {
     const code = typeof err === 'object' && err !== null && 'code' in err
-      ? (err as { code?: unknown }).code : undefined;
-    const unavailable = typeof code === 'string' &&
-      (code.startsWith('08') || code.startsWith('53') || code.startsWith('57'));
+      ? err.code : undefined;
+    const unavailable = (typeof code === 'string' &&
+      (historyConnectionCodes.has(code) || /^(?:08|53|57)[A-Z0-9]{3}$/.test(code))) ||
+      (err instanceof Error && pgDisconnectMessages.has(err.message));
     sendAiError(
       res,
-      unavailable || code === 'ECONNREFUSED' || code === 'ETIMEDOUT' ? 503 : 500,
+      unavailable ? 503 : 500,
       'HISTORY_UNAVAILABLE',
       '履歴を取得できませんでした',
     );
+    return;
   }
+  res.status(200).json({ success: true, items });
 };
 
 // Real AI is also restricted to local development until Preview's protection
