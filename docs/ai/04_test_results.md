@@ -2,7 +2,7 @@
 
 - 対象リポジトリ：`hyosetsu/Ai-drive-Project2026`
 - 対象ブランチ：`feature/ai-app`
-- 記録対象：**TASK-01〜TASK-08（各工程の実装と検証結果）**
+- 記録対象：**TASK-01〜TASK-09（各工程の実装と検証結果）**
 - 実施日：2026-11-18、2026-11-25、2026-12-01（日本時間）
 - 記録根拠：会話で提示されたビルド・HTTP応答・画面操作の報告、およびローカルで実行したビルド・自動テスト・HTTP・Chromeの実測
 - 判定方針：実測・操作報告・静的確認・未実施を区別する。未測定の値を補完しない。
@@ -494,3 +494,58 @@ GitHubの`feature/ai-app`において、着手前の`index.ts`にはAI Router登
 ### 判定
 
 **TASK-08のローカル受入確認は合格。** 実Gemini・Neon・公開環境への接続試験は未実施。外部AI・DB障害やタイムアウトの詳細検証はTASK-09で扱う。
+
+---
+
+## TASK-09 異常系②（2026-12-01）
+
+Node.js v24.22.3、Gemini SDK 3.6.1、`pg` 8.23.1で実施。Gemini SDKの接続先をローカルの模擬サーバーに向け、DB結合試験では隔離したPGlite PostgreSQLエンジンに `pg` からTCP接続した。DBの事後照会はアプリの接続プールから独立した接続で実施した。
+
+### 外部AIと待機期限
+
+| 条件 | 実測結果 |
+| --- | --- |
+| 上流HTTP 503、または回答なし | HTTP 502 `AI_UNAVAILABLE`。各ケースで上流への送信1回、DB接続・INSERTは0回 |
+| 上流HTTP 504 | HTTP 504 `AI_TIMEOUT`。上流への送信1回、DB接続・INSERTは0回 |
+| 上流が応答を返さない | 約30.04秒でHTTP 504 `AI_TIMEOUT`。SDKの接続が切断され、送信1回、INSERT 0回。対象行0件 |
+| Chromeで保存後のHTTP応答を50秒遅延 | 45秒の待機期限で結果不明を表示。入力を保持し、送信ボタンを再有効化。手動の履歴再読み込みで対象行1件を確認 |
+
+### INSERTの故障注入と事後照会
+
+| 試験ID | 注入箇所と方法 | HTTP／画面 | 事後照会 |
+| --- | --- | --- | --- |
+| `TEST-AI-D005-01`（権限拒否） | INSERT権限のないロール。`pg.DatabaseError`、`42501`、重大度 `ERROR` を確認 | 500 `SAVE_FAILED` | INSERT試行1回。対象行0件、部分行0件 |
+| `TEST-AI-D005-01`（トリガー例外） | `AFTER INSERT` トリガーで例外を発生。`pg.DatabaseError`、`P0001`、重大度 `ERROR` を確認 | 500 `SAVE_FAILED` | INSERT試行1回。対象行0件、部分行0件 |
+| `TEST-AI-D005-02a` | 接続取得段階で送信前の接続断を模擬 | 503 `SAVE_RESULT_UNKNOWN` | INSERT 0回。対象行0件 |
+| `TEST-AI-D005-02b` | 隔離DBで実際にINSERTを実行し、コミット済みの結果をアプリに渡さず、DBアクセススタブで接続断を模擬 | 503 `SAVE_RESULT_UNKNOWN`。Chromeでは再送前の履歴確認を案内 | INSERT試行1回。質問・回答が揃った行1件、重複0件 |
+| `TEST-AI-N007-02` | INSERT成功後、201をクライアントに送る直前にHTTP接続を切断 | Chromeで通信エラーと履歴確認の案内を表示。入力保持、送信ボタン再有効化 | 手動で履歴を再取得すると対象行1件、重複0件 |
+
+アプリによる自動INSERT再試行とChromeからの自動再送は0回。故障ケースで模擬回答と例外の識別文字列はエラー応答・試験サーバーログに各0件。要求処理中の判定に履歴の追加照会は使用していない。`SAVE_FAILED` と `SAVE_RESULT_UNKNOWN` はChromeで別々の固定文言になることも確認した。
+
+### ホスティング設定と未実施事項
+
+- Vercelの対象プロジェクトはHobbyプランでFluid Computeが有効。公式のNode.js Function既定値・上限は300秒。参照値の設定上の差は、Gemini生成30秒に対して270秒、ブラウザ待機45秒に対して255秒。Functionの期限は呼出全体、アプリの30秒はGemini生成、45秒はブラウザ待機に適用される。公開環境での強制終了と冷間起動時の実測は未実施。 [プロジェクトのFunctions設定](https://vercel.com/hyosetsus-projects/ai-drive-project2026/settings/functions) · [Vercel Functionsの実行時間制限](https://vercel.com/docs/functions/limitations)
+- 実GeminiおよびNeonを使った故障注入と、DBの実TCP通信で「INSERT送信後かつ応答受信前」を狙った遮断は未実施。`02b`はDBアクセス層の応答喪失模擬と、実行済みINSERTの事後照会を行った。
+
+**ローカル検証は合格。** ビルド・構文チェックと自動テスト43件（TASK-09追加15件）が成功した。隔離環境で確定失敗・保存結果不明・保存後のHTTP応答未達を個別に確認した。
+
+### Vercel認証付きPreviewでの追加検証（2026-12-01）
+
+`feature/ai-app` の `014e96d` を、検証専用プロジェクト `ai-drive-task09-validation` のPreview上で検証した。検証用FunctionはNode.js 24、Fluid Compute、実行上限の設定値90秒。未認証リクエストはHTTP 302でVercel認証へ転送された。同一プロジェクトの短命OIDC認証で実行した3試験グループは、最終的にそれぞれHTTP 200の試験レポートを返した。 [検証用Previewのデプロイ詳細](https://vercel.com/hyosetsus-projects/ai-drive-task09-validation/4hiuePr8s8CLUCVRtRe5sCVc5DkU)
+
+各実行内で、アプリのAIルーターとGemini SDKをループバック上の模擬Geminiサーバーに接続した。DBは実行ごとに作成するインメモリのPGlite PostgreSQLで、`pg` からTCP接続した。保存結果はアプリのプールとは独立した接続で事後照会した。本番アプリ・共有DB・実Geminiへの接続は発生していない。
+
+| 試験ID・障害条件 | アプリ／クライアントの実測 | INSERT試行／事後照会 |
+| --- | --- | --- |
+| `TEST-AI-GEMINI-ERROR`、模擬上流HTTP 503 | 502 `AI_UNAVAILABLE` | 0回／0行 |
+| `TEST-AI-GEMINI-DEADLINE`、模擬上流が応答を保留 | 30.114秒で504 `AI_TIMEOUT`。SDKの接続中断も確認 | 0回／0行 |
+| `TEST-AI-D005-01-42501`、INSERT権限拒否 | `pg.DatabaseError` の `42501`（重大度 `ERROR`）、500 `SAVE_FAILED` | 1回／0行、部分行なし |
+| `TEST-AI-D005-01-P0001`、`AFTER INSERT` トリガー例外 | `pg.DatabaseError` の `P0001`（重大度 `ERROR`）、500 `SAVE_FAILED` | 1回／0行、部分行なし |
+| `TEST-AI-D005-02a`、INSERT送信前に接続断を模擬 | 503 `SAVE_RESULT_UNKNOWN` | 0回／0行 |
+| `TEST-AI-D005-02b`、コミット済みのDB応答をアクセス層で破棄 | 503 `SAVE_RESULT_UNKNOWN` | 1回／完全な行1件、重複なし |
+| `TEST-AI-N007-02`、INSERT成功後にHTTP接続を切断 | アプリは201を生成。クライアントはHTTP応答を受け取らなかった | 1回／完全な行1件、重複なし |
+| `TEST-AI-CLIENT-DEADLINE`、保存後のHTTP応答を50秒遅延 | Preview内のNode.js HTTPクライアントが45.004秒で待機終了 | 1回／完全な行1件、重複なし |
+
+8ケースすべてで模擬Geminiへの送信は各1回。自動再送・再INSERTは0回。エラー応答への模擬回答・例外の識別文字列の露出も0件だった。Node.jsクライアントの45秒試験に対応するChromeの画面表示は、上記のローカル試験で確認した。
+
+生成期限とクライアント期限を並列実行した初回は、検証用Functionの使用メモリが割り当ての2,048 MBを超え、生成期限の試験ワーカーが終了した。生成期限を単独で再実行し、上表の結果を得た。Vercel Function自体の90秒での強制終了と、実Gemini・Neonでの故障注入は未実施。
