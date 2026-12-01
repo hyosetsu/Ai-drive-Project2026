@@ -29,22 +29,37 @@ export async function generateAiAnswer(question: string): Promise<string> {
     const client = new GoogleGenAI({
       apiKey,
       httpOptions: {
-        timeout: GEMINI_TIMEOUT_MS,
         retryOptions: { attempts: 1 }, // includes the first attempt: zero retries
       },
     });
 
-    const result = await client.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: question,
-      config: {
-        automaticContinuation: false, // no implicit follow-up network requests
-      },
+    const abortController = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(new AiGenerationError('timeout'));
+        abortController.abort();
+      }, GEMINI_TIMEOUT_MS);
     });
 
-    const answer = typeof result.text === 'string' ? result.text.trim() : '';
-    if (!answer) throw new AiGenerationError('unavailable');
-    return answer;
+    try {
+      const result = await Promise.race([
+        deadline,
+        client.models.generateContent({
+          model: GEMINI_MODEL,
+          contents: question,
+          config: {
+            abortSignal: abortController.signal,
+            automaticContinuation: false, // no implicit follow-up network requests
+          },
+        }),
+      ]);
+      const answer = typeof result.text === 'string' ? result.text.trim() : '';
+      if (!answer) throw new AiGenerationError('unavailable');
+      return answer;
+    } finally {
+      clearTimeout(timer);
+    }
   } catch (error: unknown) {
     if (error instanceof AiGenerationError) throw error;
 

@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express';
-import { insertAiHistory, selectLatestAiHistory } from './aiModel';
+import { AiHistoryItem, AiSaveRejectedError, insertAiHistory, selectLatestAiHistory } from './aiModel';
 import { sendAiError } from './aiError';
 import { AiGenerationError, generateAiAnswer } from './aiService';
 
@@ -73,20 +73,16 @@ export const askAi: RequestHandler = async (req, res) => {
     return; // failed Gemini request must never reach INSERT
   }
 
+  let data: AiHistoryItem;
   try {
-    const data = await insertAiHistory(question, answer);
-    res.status(201).json({ success: true, data });
+    data = await insertAiHistory(question, answer);
   } catch (err: unknown) {
-    const code = typeof err === 'object' && err !== null && 'code' in err
-      ? (err as { code?: unknown }).code : undefined;
-    const severity = typeof err === 'object' && err !== null && 'severity' in err
-      ? (err as { severity?: unknown }).severity : undefined;
-    const rejected = typeof code === 'string' && severity === 'ERROR' &&
-      ['22', '23', '42', 'P0'].includes(code.slice(0, 2));
-    if (rejected) {
+    if (err instanceof AiSaveRejectedError) {
       sendAiError(res, 500, 'SAVE_FAILED', '回答を保存できませんでした');
     } else {
       sendAiError(res, 503, 'SAVE_RESULT_UNKNOWN', '保存結果を確認できませんでした。再送前に履歴をご確認ください');
     }
+    return;
   }
+  res.status(201).json({ success: true, data });
 };

@@ -1,3 +1,4 @@
+import { DatabaseError } from 'pg';
 import { pool } from '../../../db';
 
 // pg returns BIGINT as string. Keep IDs as strings to avoid precision loss.
@@ -37,13 +38,34 @@ export async function selectLatestAiHistory(): Promise<AiHistoryItem[]> {
   return result.rows.map(toHistoryItem);
 }
 
-// Prepared for the later ask API. TASK-02 never calls this function.
+export class AiSaveRejectedError extends Error {}
+
 export async function insertAiHistory(prompt: string, response: string): Promise<AiHistoryItem> {
-  const result = await pool.query<AiHistoryRow>(
-    `INSERT INTO ai_qa_logs (prompt, response_text)
-     VALUES ($1, $2)
-     RETURNING id, prompt, response_text, created_at`,
-    [prompt, response],
-  );
-  return toHistoryItem(result.rows[0]);
+  // A connection error has no proven association with the INSERT statement.
+  const client = await pool.connect();
+  let connectionFailed = false;
+  const onConnectionError = (): void => { connectionFailed = true; };
+  client.on('error', onConnectionError);
+
+  let row: AiHistoryRow;
+  try {
+    const result = await client.query<AiHistoryRow>(
+      `INSERT INTO ai_qa_logs (prompt, response_text)
+       VALUES ($1, $2)
+       RETURNING id, prompt, response_text, created_at`,
+      [prompt, response],
+    );
+    row = result.rows[0];
+  } catch (error: unknown) {
+    if (!connectionFailed && error instanceof DatabaseError && error.severity === 'ERROR' &&
+        typeof error.code === 'string' && /^(22|23|42|P0)[A-Z0-9]{3}$/.test(error.code)) {
+      throw new AiSaveRejectedError();
+    }
+    connectionFailed = true;
+    throw error;
+  } finally {
+    client.removeListener('error', onConnectionError);
+    client.release(connectionFailed);
+  }
+  return toHistoryItem(row);
 }
