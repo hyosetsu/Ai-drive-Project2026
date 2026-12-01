@@ -20,8 +20,9 @@ function loadTs(file, imports) {
     loader: 'ts', format: 'cjs', target: 'es2022', sourcefile: file,
   }).code;
   const module = { exports: {} };
-  const fn = vm.runInNewContext(
-    '(function(require,module,exports,process){\n' + compiled + '\n})', {},
+  // Keep async handlers in Express's realm so Router recognizes their Promises.
+  const fn = vm.runInThisContext(
+    '(function(require,module,exports,process){\n' + compiled + '\n})',
     { filename: file },
   );
   fn((name) => {
