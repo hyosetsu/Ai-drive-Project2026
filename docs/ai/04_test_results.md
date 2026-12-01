@@ -2,9 +2,9 @@
 
 - 対象リポジトリ：`hyosetsu/Ai-drive-Project2026`
 - 対象ブランチ：`feature/ai-app`
-- 記録対象：**TASK-01〜TASK-07（各工程の実装と検証結果）**
-- 実施日：2026-11-18、2026-11-25（日本時間）
-- 記録根拠：開発者が会話で提示したPowerShellのビルド結果、curl.exeのHTTP応答、画面・TODO操作の報告
+- 記録対象：**TASK-01〜TASK-08（各工程の実装と検証結果）**
+- 実施日：2026-11-18、2026-11-25、2026-12-01（日本時間）
+- 記録根拠：会話で提示されたビルド・HTTP応答・画面操作の報告、およびローカルで実行したビルド・自動テスト・HTTP・Chromeの実測
 - 判定方針：実測・操作報告・静的確認・未実施を区別する。未測定の値を補完しない。
 
 ## TASK-01：共通ひな型・デモ停止ゲート
@@ -448,3 +448,49 @@ GitHubの`feature/ai-app`において、着手前の`index.ts`にはAI Router登
 **TASK-07：実装済み。構文エラー修正後のビルド・JS構文・既存10テスト、質問送信の正常画面動作、連打時POST1回、無効入力でPOST0回、502/503失敗後復帰、AbortError案内、HTML風回答のテキスト表示に合格。主要受入条件は達成。**
 
 未計測事項を保留として**TASK-08（異常系：入力／JSON／画面）へ進行可能**とする。
+
+---
+
+## TASK-08 異常系①（2026-12-01）
+
+- 対象は `feature/ai-app` の `b777ed1` と、テストローダーの警告修正。Node.js v24.22.3、Express 5.2.1、Router 2.2.0で検証した。
+- HTTP回帰では、ビルド済みExpressアプリに一時的なインメモリPostgreSQL（PGlite）を接続し、リポジトリのDDLを適用した。BIGINTの読み取りには `pg` の文字列パーサーを使用した。Geminiはスタブを使用した。
+- Chromeの画面試験では、既存のAI画面と `app.js` にローカルの模擬API応答を返した。
+
+### ビルド・API境界・呼出回数
+
+| 確認項目 | 実測結果 |
+| --- | --- |
+| ビルド・構文 | `npm run build`、`app.js` とTASK-08テストの `node --check` が成功 |
+| 自動テスト | TASK-04の10件、TASK-08の18件が合格。失敗0件 |
+| 400 | 空本文・配列・質問の欠落または型不正・フォーム形式は `INVALID_BODY`。`null`・文字列・不正JSONは `INVALID_JSON` |
+| 413／415／422 | JSON 16,385バイトは `REQUEST_TOO_LARGE`、`Content-Encoding: gzip` は `UNSUPPORTED_CONTENT_ENCODING`、空文字・空白・2,001コードポイント・NULは `VALIDATION_ERROR` |
+| 受理する境界 | JSON 16,384バイト、絵文字1,500／2,000コードポイントはHTTP 201。16,384バイトのリクエストで、保存した1件が履歴に返ることもローカルHTTPで確認 |
+| 拒否時の呼出回数 | 隔離テストの各拒否ケースで、Gemini・INSERT・履歴SELECTは各0回 |
+| ダミー秘密値 | ダミー値を環境変数・不正JSON・模擬障害の例外に設定。AI画面のHTML／JS、確認したHTTP 200／201／400／413／415／422／404／502／503の本文・ヘッダー、ローカルサーバーログで露出0件 |
+
+### Chromeでのエラー表示・HTML要素の検査
+
+| 模擬応答 | 表示された固定文言 |
+| --- | --- |
+| 400 `INVALID_BODY`／`INVALID_JSON` | 送信形式が正しくありません。画面を再読み込みしてお試しください。 |
+| 413 `REQUEST_TOO_LARGE` | 送信データが大きすぎます。質問を短くしてください。 |
+| 415 `UNSUPPORTED_CONTENT_ENCODING` | 対応していない送信形式です。画面を再読み込みしてください。 |
+| 422 `VALIDATION_ERROR` | 質問内容を確認してください。1〜2,000文字で入力してください。 |
+
+各エラー後に入力が保持され、送信ボタンが再有効化され、回答欄が非表示になることを確認した。模擬エラー本文のタグ風文字列は画面のエラー文言に混入しなかった。模擬回答および履歴の質問・回答に含めた無害な `<img>` と `<script type="text/plain">` の文字列は、そのまま表示された。対象の画像要素・スクリプト要素はDOM上で各0件だった。
+
+### TOP・TODO回帰
+
+- `GET /` と `GET /todo` は最終HTTP 200。ChromeのTODO画面にテスト用の一覧項目が表示された。
+- `GET /api/v1/todos` と、ローカルデモ許可時の `GET /api/ai/history` はHTTP 200。
+- `POST /api/v1/todos` の10,241バイトのJSONは、既存仕様どおりHTTP 400 `REQUEST_TOO_LARGE`。
+- `GET /api/db-check` と `GET /db-sample` はHTTP 200。応答のヘッダーと本文にダミー秘密値の露出は0件。
+
+### Routerの非推奨警告
+
+修正前は、TASK-08テストの `vm.runInNewContext` で読み込んだ非同期ハンドラーが、Routerと異なる実行コンテキストの `Promise` を返していた。Routerの `instanceof Promise` が偽になることを再現し、これが `handlers that are Promise-like are deprecated` の発生条件であることを確認した。テストローダーを `vm.runInThisContext` に変更し、既存のスタブを使ったまま28件が合格し、警告が再発しないことを確認した。
+
+### 判定
+
+**TASK-08のローカル受入確認は合格。** 実Gemini・Neon・公開環境への接続試験は未実施。外部AI・DB障害やタイムアウトの詳細検証はTASK-09で扱う。
