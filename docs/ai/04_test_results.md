@@ -2,8 +2,8 @@
 
 - 対象リポジトリ：`hyosetsu/Ai-drive-Project2026`
 - 対象ブランチ：`feature/ai-app`
-- 記録対象：**TASK-01〜TASK-11（各工程の実装と検証結果）**
-- 実施日：2026-11-18、2026-11-25、2026-12-01（日本時間）
+- 記録対象：**TASK-01〜TASK-12（各工程の実装と検証結果）**
+- 実施日：2026-11-18、2026-11-25、2026-12-01〜02（日本時間）
 - 記録根拠：会話で提示されたビルド・HTTP応答・画面操作の報告、およびローカルで実行したビルド・自動テスト・HTTP・Chromeの実測
 - 判定方針：実測・操作報告・静的確認・未実施を区別する。未測定の値を補完しない。
 
@@ -680,3 +680,59 @@ AIの未知URLはデモ許可時に404 `NOT_FOUND`、停止時に503 `DEMO_DISAB
 - TASK-09の保護付き検証プロジェクトは障害試験の証跡として扱う。対象アプリのデモ公開は保護確認後に判断する。
 - 実Gemini・Neonでの追加故障注入と、DB応答前を狙った実TCP切断は今回未実施。タイムアウトや保存結果不明の再送対策、物理保存・削除方針、U+200Bの扱い、デモの乱用・費用対策は既存のOPEN-AI項目で継続する。
 - **TASK-11のローカル通し検証・記録は完了。** 要件、設計、試験結果と未実施理由を追跡できる状態でTASK-12へ進行可能。
+
+---
+
+## TASK-12 保護済みPreview・Production停止・提出（2026-12-01）
+
+対象はVercelの `ai-drive-project2026`。Productionは `main` の `a10289c`、検証したPreviewは `feature/ai-app` の `f36c11a`。VercelのExpressプリセット、`index.ts`、`npm run build`（`tsc`）、Node.js 24、リージョン `iad1`、Fluid Compute有効を確認した。環境変数は名前と適用先だけを照会した。 [対象プロジェクトのデプロイ一覧](https://vercel.com/hyosetsus-projects/ai-drive-project2026/deployments)
+
+### 対象Previewの全到達URLと認証（N006）
+
+現行Previewのデプロイ詳細・別名・プロジェクトのドメイン一覧を照合し、下の2件を確認した。対象Previewに追加のカスタムドメインはなかった。Vercel Authenticationが有効で、照会時点の自動化バイパスキーは0件。未認証の試験には認証情報を持たないHTTPクライアントを用い、転送は追従しなかった。質問POSTには妥当な短いテスト質問でも401になることを確認した。認証付きの試験は同一プロジェクトの短命OIDCで行った。 [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection)
+
+| 対象URL | 未認証の質問POST | 未認証の履歴GET | 認証付きの質問POST／履歴GET |
+| --- | --- | --- | --- |
+| `ai-drive-project2026-j9717njqj-hyosetsus-projects.vercel.app` | 401 | 302、`vercel.com/sso-api` | 両方503 `DEMO_DISABLED`、`no-store` |
+| `ai-drive-project2026-git-feature-ai-app-hyosetsus-projects.vercel.app` | 401 | 302、`vercel.com/sso-api` | 両方503 `DEMO_DISABLED`、`no-store` |
+
+`TEST-AI-N006-01`／`TEST-AI-N006-02` の未認証アクセスでは、両URLで `no-store` が付き、共有履歴は観測されなかった。認証付きでは両URLとも `/`、`/todo/`、`/ai` が200。停止中のため認証済みの質問201・履歴200、および認証拒否時のGemini／DBの個別呼出回数は未実測。Vercelの拒否応答とアプリの機能停止応答を区別した。
+
+### 実Productionと既存機能の確認（F011、F012、N005）
+
+| 到達先 | 質問POST／履歴GET | 既存機能・判定 |
+| --- | --- | --- |
+| 公開Productionドメイン `ai-drive-project2026-nine.vercel.app` | **両方404**。`DEMO_DISABLED` の503は未達 | `/` 200、`/todo` 301 → `/todo/` 200、`/db-sample` と `/api/db-check` は200 |
+| ProductionのデプロイURL、`git-main` 別名、プロジェクトのチーム別名 | 未認証POST 401、未認証GET 302 | Vercel認証で拒否された。アプリの停止応答とは区別 |
+
+実ProductionのコミットにはAIルートがなく、404の原因をソースから確認した。AI実装を含むローカル統合候補でビルドと自動テストを実行し、`main` にのみ存在するTODOの試験記録が統合後も含まれることを確認した。実Productionの更新、両APIの503と呼出0回の実測、更新後の既存機能再試験はリリース判断待ち。
+
+### 運用上の待機時間とPreview実装（N002、N007）
+
+- 運用値は **Gemini生成30秒、ブラウザ待機45秒** とする。対象VercelプロジェクトはHobby／Fluid Computeで上書き設定がなく、Function全体の既定上限は300秒。対象PreviewのTOPで冷間起動480msを1件確認した。TASK-09の保護付きVercel試験では模擬Gemini 30.114秒とクライアント45.004秒を計測。15秒の差は冷間起動・DBアクセス・通信時間の余裕であり、45秒以内の保存完了を保証しない。認証済みPreviewの実Gemini・DBを使った通し計測は未実施。 [Vercel Functionsの実行時間制限](https://vercel.com/docs/functions/limitations)
+- Previewの許可は、Vercel実行環境の `VERCEL=1`、`VERCEL_ENV=preview`、`VERCEL_GIT_COMMIT_REF=feature/ai-app`、`AI_PREVIEW_ENABLED=true`、かつリクエストのホストが `VERCEL_URL` または `VERCEL_BRANCH_URL` と一致するときだけ。アプリの許可条件はVercel Authenticationと組み合わせる。既知の全到達URLで認証を確認したあと、Previewかつ対象ブランチに限って許可フラグを設定する。Productionでは許可フラグの組み合わせにかかわらず停止する。 [Vercelのシステム環境変数](https://vercel.com/docs/environment-variables/system-environment-variables)
+- 現在、`DATABASE_URL` と `DATABASE_URL_POOLED` はProductionと対象Previewに別スコープで存在する。`GEMINI_API_KEY` はProductionにのみ存在し、対象Previewでの成功試験には専用キーと隔離DBの接続先の確認が必要。認証・接続情報の実値は取得・記録していない。公開設定、環境変数、リモートブランチは今回変更していない。
+
+### 2026-12-01時点の判定と残作業（N008）
+
+ローカルではビルド・構文チェック、自動テスト66件（Previewゲート追加9件）が合格。模擬Previewでは履歴200、模擬GeminiとDBを使った質問201、Production相当では両APIの503とDBアクセス0回を確認した。現行Previewは認証付きでもAI機能を停止したまま。N006は未認証経路の拒否を確認し、認証済みの両API成功は未確認。F011は実Productionで404のため未達。N007は運用値を決めて記録し、実Geminiでの運用時測定を保留とした。残作業はProductionリリース判断、対象Previewの専用キーと隔離DB、認証付き成功試験と再デプロイ後の全URL再確認。
+
+### 実環境の受入確認とProduction反映（2026-12-02、日本時間）
+
+Previewゲートと回帰試験を含む実装コミット `983083e` を `feature/ai-app` にpushした。直前のビルド・構文チェック・自動テスト66件はすべて合格。試験は許可フラグなしのデプロイ、許可フラグありのPreview、`main` への統合後のProductionの順に行った。
+
+| 試験・範囲 | 到達URL | 実測結果 |
+| --- | --- | --- |
+| フラグ未設定のPreview | `ai-drive-project2026-8dpnwzyig-hyosetsus-projects.vercel.app` と `ai-drive-project2026-git-feature-ai-app-hyosetsus-projects.vercel.app` | 両URLで未認証の質問POSTは401、履歴GETは302でVercel認証へ転送。認証後は両APIが503 `DEMO_DISABLED` |
+| `TEST-AI-N006-01`／`TEST-AI-N006-02`。Preview専用フラグ設定後 | `ai-drive-project2026-hcqk5z6hw-hyosetsus-projects.vercel.app` と同じブランチ別名 | 両URLで未認証の質問POSTは401、履歴GETは302。応答は `no-store`、履歴配列なし。設定した `AI_PREVIEW_ENABLED=true` はPreviewの `feature/ai-app` 限定 |
+| Previewの認証済み経路 | フラグ設定後の2 URL | 同じプロジェクトの短命OIDCで認証。両URLの履歴GETは200。直近20件のID・質問・回答のハッシュが隔離されたNeon `test-ai-history-task03` の結果と一致し、Production側の結果とは異なることを確認してから送信 |
+| `TEST-AI-F005`／`TEST-AI-D001`。認証済みの実Gemini・保存 | フラグ設定後のブランチ別名で質問POSTを1回。履歴は両URLでGET | 201、Vercel入口から応答まで1.877秒。両URLの履歴は200で、保存ID `29` と回答の一致を確認。事後SQL照会で隔離DBの対象1件、Production DBの対象0件。回答本文は記録していない |
+| `TEST-AI-F011`。実Productionの停止 | 公開ドメイン `ai-drive-project2026-nine.vercel.app` | 質問POSTと履歴GETは両方503 `DEMO_DISABLED`、`no-store`。正常な形式のテスト質問も503。`/ai` は200 |
+| ProductionのVercel認証付き経路 | デプロイURL `ai-drive-project2026-79bq56p1u-hyosetsus-projects.vercel.app`、`git-main` 別名、プロジェクトのチーム別名 | 各URLで未認証POSTは401、未認証GETは認証への302。Vercelの拒否応答として記録 |
+| `TEST-AI-F012`／`TEST-AI-N005`。Productionの既存機能 | 公開Productionドメイン | `/` 200、`/todo` 301 → `/todo/` 200、TODO一覧API 200、`/db-sample` 200、`/api/db-check` 200 `connected`。既存データの変更は行っていない |
+
+フラグなしPreviewでもTOP・TODO一覧・商品一覧・DB接続確認は成功した。未認証の全試験とProduction停止応答に共有履歴は観測されなかった。リモートで観測した503は、本文解析・Service・Modelより前の停止ゲートの応答と一致した。呼出0回は同じコードのProduction相当の自動テストで確認した。Vercelの実行時に外部Gemini／DBの通信を独立して計数する試験は未実施。
+
+`main` への統合はPR #7で行い、マージコミット `f3f92b6` のProductionが `Ready` になったあとに確認した。統合後のAI実装がPreviewで試験した内容と一致し、`main` 固有のTODO試験記録が維持されていることも差分で確認した。 [GitHub PR #7](https://github.com/hyosetsu/Ai-drive-Project2026/pull/7) · [合格したPreview](https://vercel.com/hyosetsus-projects/ai-drive-project2026/6HTTNERmLrjPjcLgk1S3g4UZK2PY) · [Productionデプロイ](https://vercel.com/hyosetsus-projects/ai-drive-project2026/Ho3jthrJaCN1paNr4iZgq2WDzP1i)
+
+**実環境の受入確認は合格。** 認証済みPreviewで質問・履歴が成功し、未認証の両APIは全到達URLで拒否された。公開Productionの両API停止と既存機能の正常動作を確認した。運用値のGemini生成30秒・ブラウザ待機45秒を維持し、実Geminiを用いた正常系の実測を追記した。実Geminiでの期限・故障注入は実施せず、TASK-09の隔離環境の計測を期限の証跡として参照する。

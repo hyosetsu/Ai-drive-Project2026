@@ -219,3 +219,16 @@
 - **送信成功：** POST 201後に回答をプレーンテキスト表示し、履歴GETを1回実行。履歴GET失敗時も質問POSTを再実行しない。
 - **対象範囲：** TASK-07の画面側判断のみ。複数端末の同時操作防止・サーバー側冪等性・永続的な重複排除は標準実装に追加しない。
 - **判定：** コード反映済み。ブラウザ実操作・ビルド・異常系の受入試験は別途実測が必要。
+
+## 13. TASK-12の運用判断（2026-12-01）
+
+- **OPEN-AI-05（待機時間）**。Gemini生成30秒、ブラウザ待機45秒をデモの運用値として採用する。VercelのHobby／Fluid ComputeのFunction既定上限300秒、対象アプリのTOPで観測した冷間起動480ms、別の保護付き検証環境での模擬30.114秒／45.004秒を根拠とした。ブラウザの期限後は履歴確認を案内し、再送は利用者の手動操作とする。対象Previewの認証済みの実AI・DB通し計測は未実施で、実測が大きく異なる場合は値を見直す。 [Vercel Functionsの実行時間制限](https://vercel.com/docs/functions/limitations)
+- **OPEN-AI-06（Preview保護・Production停止）**。Vercel Authenticationを対象Previewの入口とする。アプリ側はVercelの環境、対象Gitブランチ、標準デプロイURLまたはブランチ別名、Preview専用の許可フラグを照合する。変更・再デプロイ後に別名を含む全到達URLを確認する。未確認の経路があればデモは停止状態とする。Productionでは両APIを停止する設計を維持し、実Productionの更新・503検証はリリース判断待ち。
+- **OPEN-AI-08（乱用・費用）**。認証で未認証利用を制限する。認証済み利用者による繰り返し送信や費用増加は残余リスクとして記録する。実AIの利用可否は、Preview専用キー、利用枠、隔離DBの適用を確認してから判断する。ProductionのキーをPreviewへ流用しない。
+- 現行Previewの両到達URLで認証拒否を確認した。Previewへの許可フラグ設定と実Production更新は未実施。試験結果は `docs/ai/04_test_results.md` のTASK-12を参照する。
+
+## 14. TASK-12のPreview有効化・Production反映（2026-12-02）
+
+- **OPEN-AI-06**。Vercel認証を全到達URLで確認してから、`AI_PREVIEW_ENABLED=true` をPreviewの `feature/ai-app` だけに設定した。設定後も未認証の両APIは拒否され、認証済みの質問201・履歴200と隔離DBへの1件保存を確認した。
+- **Production停止**。PR #7を `main` に統合し、`f3f92b6` のProduction公開ドメインで両APIの503 `DEMO_DISABLED` と既存機能を確認した。 [GitHub PR #7](https://github.com/hyosetsu/Ai-drive-Project2026/pull/7)
+- **OPEN-AI-05／OPEN-AI-08**。実Geminiと隔離DBを使う正常系は1.877秒。運用値は生成30秒・ブラウザ待機45秒を維持する。Previewは認証済み利用者向けとし、乱用・費用の残余リスクは継続して記録する。
