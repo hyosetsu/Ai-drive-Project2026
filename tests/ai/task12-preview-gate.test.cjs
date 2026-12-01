@@ -13,9 +13,16 @@ const { aiRouter } = require('../../src/apps/ai/aiRouter.ts');
 const canonical = 'example-preview.vercel.app';
 const branchAlias = 'example-git-feature-ai-app.vercel.app';
 let server;
+let peerAddress;
 
 test.before(async () => {
   const app = express();
+  app.use((req, _res, next) => {
+    if (peerAddress !== undefined) {
+      Object.defineProperty(req.socket, 'remoteAddress', { configurable: true, value: peerAddress });
+    }
+    next();
+  });
   app.use('/api/ai', aiRouter);
   await new Promise((resolve, reject) => {
     server = app.listen(0, '127.0.0.1', resolve);
@@ -24,6 +31,7 @@ test.before(async () => {
 });
 
 test.beforeEach(() => {
+  peerAddress = undefined;
   Object.assign(process.env, {
     NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'preview',
     VERCEL_GIT_COMMIT_REF: 'feature/ai-app', VERCEL_URL: canonical,
@@ -62,6 +70,7 @@ function send(path, host, body, extraHeaders = {}) {
 
 for (const host of [canonical, branchAlias]) {
   test('Vercel Preview opt-in permits expected routes on ' + host, async t => {
+    peerAddress = '192.0.2.10';
     const query = t.mock.method(pool, 'query', async () => ({ rows: [] }));
     assert.deepEqual(await send('/api/ai/history', host), {
       status: 200, cache: 'no-store', json: { success: true, items: [] },
@@ -71,6 +80,24 @@ for (const host of [canonical, branchAlias]) {
     assert.equal(result.status, 400);
     assert.equal(result.json.error.code, 'INVALID_BODY');
     assert.equal(query.mock.callCount(), 1);
+  });
+}
+
+for (const address of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) {
+  test('local development permits both AI routes from ' + address, async t => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.VERCEL_ENV;
+    peerAddress = address;
+    const query = t.mock.method(pool, 'query', async () => ({ rows: [] }));
+
+    const history = await send('/api/ai/history', 'localhost');
+    assert.equal(history.status, 200);
+    assert.deepEqual(history.json.items, []);
+    assert.equal(query.mock.callCount(), 1);
+
+    const ask = await send('/api/ai/ask', 'localhost', '{"question":123}');
+    assert.equal(ask.status, 400);
+    assert.equal(ask.json.error.code, 'INVALID_BODY');
   });
 }
 
@@ -111,6 +138,15 @@ test('the opt-in Preview generation path saves a mock answer before returning 20
 });
 
 for (const [label, change, host = canonical] of [
+  ['local development with a non-loopback peer', () => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.VERCEL_ENV;
+    peerAddress = '192.0.2.10';
+  }, 'localhost'],
+  ['local loopback with NODE_ENV unset', () => {
+    delete process.env.NODE_ENV;
+    delete process.env.VERCEL_ENV;
+  }, 'localhost'],
   ['Production with both opt-ins set', () => { process.env.VERCEL_ENV = 'production'; }],
   ['Preview opt-in missing', () => { delete process.env.AI_PREVIEW_ENABLED; }],
   ['non-Vercel runtime', () => { delete process.env.VERCEL; }],
@@ -126,7 +162,10 @@ for (const [label, change, host = canonical] of [
     const query = t.mock.method(pool, 'query', async () => assert.fail('unexpected DB query'));
     const connect = t.mock.method(pool, 'connect', async () => assert.fail('unexpected DB connection'));
     for (const [path, body] of [['/api/ai/history', undefined], ['/api/ai/ask', '{invalid']]) {
-      const result = await send(path, host, body, { 'X-Forwarded-Host': canonical });
+      const result = await send(path, host, body, {
+        'X-Forwarded-Host': canonical,
+        'X-Forwarded-For': '127.0.0.1',
+      });
       assert.equal(result.status, 503);
       assert.equal(result.cache, 'no-store');
       assert.equal(result.json.error.code, 'DEMO_DISABLED');

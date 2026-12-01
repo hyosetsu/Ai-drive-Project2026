@@ -231,4 +231,5 @@
 
 - **OPEN-AI-06**。Vercel認証を全到達URLで確認してから、`AI_PREVIEW_ENABLED=true` をPreviewの `feature/ai-app` だけに設定した。設定後も未認証の両APIは拒否され、認証済みの質問201・履歴200と隔離DBへの1件保存を確認した。
 - **Production停止**。PR #7を `main` に統合し、`f3f92b6` のProduction公開ドメインで両APIの503 `DEMO_DISABLED` と既存機能を確認した。 [GitHub PR #7](https://github.com/hyosetsu/Ai-drive-Project2026/pull/7)
+- **Production反映の取り消し**。`addbe50` でPR #7を取り消したあと、公開Productionの質問・履歴APIはいずれも404を返した。PR #8の再マージ後は両APIの停止応答と既存機能を再試験する。試験条件は [TASK-12の試験記録](04_test_results.md#pr-7-の取り消し後のproductionとpr-8-再マージ後の確認) を参照。
 - **OPEN-AI-05／OPEN-AI-08**。実Geminiと隔離DBを使う正常系は1.877秒。運用値は生成30秒・ブラウザ待機45秒を維持する。Previewは認証済み利用者向けとし、乱用・費用の残余リスクは継続して記録する。

@@ -32,22 +32,7 @@ export const listAiHistory: RequestHandler = async (_req, res) => {
   res.status(200).json({ success: true, items });
 };
 
-// The local path requires loopback. The Preview path is authorized by aiDemoGate.
-function isLocalAiRequest(remoteAddress: string | undefined): boolean {
-  return process.env.NODE_ENV === 'development'
-    && process.env.VERCEL_ENV === undefined
-    && process.env.AI_DEMO_ENABLED === 'true'
-    && (remoteAddress === '127.0.0.1'
-      || remoteAddress === '::1'
-      || remoteAddress === '::ffff:127.0.0.1');
-}
-
 export const askAi: RequestHandler = async (req, res) => {
-  if (res.locals.aiPreviewAllowed !== true && !isLocalAiRequest(req.socket.remoteAddress)) {
-    sendAiError(res, 503, 'DEMO_DISABLED', 'AI機能は現在利用できません');
-    return;
-  }
-
   const body: unknown = req.body;
   if (body === null || typeof body !== 'object' || Array.isArray(body)) {
     sendAiError(res, 400, 'INVALID_BODY', 'JSONオブジェクトを指定してください');

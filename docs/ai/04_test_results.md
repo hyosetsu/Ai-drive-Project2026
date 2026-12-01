@@ -717,7 +717,7 @@ AIの未知URLはデモ許可時に404 `NOT_FOUND`、停止時に503 `DEMO_DISAB
 
 ローカルではビルド・構文チェック、自動テスト66件（Previewゲート追加9件）が合格。模擬Previewでは履歴200、模擬GeminiとDBを使った質問201、Production相当では両APIの503とDBアクセス0回を確認した。現行Previewは認証付きでもAI機能を停止したまま。N006は未認証経路の拒否を確認し、認証済みの両API成功は未確認。F011は実Productionで404のため未達。N007は運用値を決めて記録し、実Geminiでの運用時測定を保留とした。残作業はProductionリリース判断、対象Previewの専用キーと隔離DB、認証付き成功試験と再デプロイ後の全URL再確認。
 
-### 実環境の受入確認とProduction反映（2026-12-02、日本時間）
+### PR #7 反映時の実環境受入確認（2026-12-02、日本時間）
 
 Previewゲートと回帰試験を含む実装コミット `983083e` を `feature/ai-app` にpushした。直前のビルド・構文チェック・自動テスト66件はすべて合格。試験は許可フラグなしのデプロイ、許可フラグありのPreview、`main` への統合後のProductionの順に行った。
 
@@ -735,4 +735,13 @@ Previewゲートと回帰試験を含む実装コミット `983083e` を `featur
 
 `main` への統合はPR #7で行い、マージコミット `f3f92b6` のProductionが `Ready` になったあとに確認した。統合後のAI実装がPreviewで試験した内容と一致し、`main` 固有のTODO試験記録が維持されていることも差分で確認した。 [GitHub PR #7](https://github.com/hyosetsu/Ai-drive-Project2026/pull/7) · [合格したPreview](https://vercel.com/hyosetsus-projects/ai-drive-project2026/6HTTNERmLrjPjcLgk1S3g4UZK2PY) · [Productionデプロイ](https://vercel.com/hyosetsus-projects/ai-drive-project2026/Ho3jthrJaCN1paNr4iZgq2WDzP1i)
 
-**実環境の受入確認は合格。** 認証済みPreviewで質問・履歴が成功し、未認証の両APIは全到達URLで拒否された。公開Productionの両API停止と既存機能の正常動作を確認した。運用値のGemini生成30秒・ブラウザ待機45秒を維持し、実Geminiを用いた正常系の実測を追記した。実Geminiでの期限・故障注入は実施せず、TASK-09の隔離環境の計測を期限の証跡として参照する。
+**PR #7 反映時の実環境受入確認は合格。** 認証済みPreviewで質問・履歴が成功し、未認証の両APIは全到達URLで拒否された。公開Productionの両API停止と既存機能の正常動作を確認した。運用値のGemini生成30秒・ブラウザ待機45秒を維持し、実Geminiを用いた正常系の実測を追記した。実Geminiでの期限・故障注入は実施せず、TASK-09の隔離環境の計測を期限の証跡として参照する。
+
+### PR #7 の取り消し後のProductionとPR #8 再マージ後の確認
+
+2026-12-02（日本時間）、`main` の `addbe50` でPR #7のマージを取り消した。PR #8のレビュー対応時にリモートの `main` が `addbe50` であることを確認し、公開Productionドメイン `ai-drive-project2026-nine.vercel.app` で `POST /api/ai/ask`（不正JSON）と `GET /api/ai/history` がともに **404** を返すことを実測した。上表の503 `DEMO_DISABLED` は `f3f92b6` 反映時の実測であり、取り消し後のF011の判定は未達。 [取り消しコミット](https://github.com/hyosetsu/Ai-drive-Project2026/commit/addbe50)
+
+PR #8の再マージ後は、対象コミットのProductionデプロイが `Ready` となり、公開ドメインに割り当てられたことを確認してから次の試験を行う。結果はコミット、デプロイURL、確認日時とともに記録する。
+
+- `TEST-AI-F011`。公開ドメインで質問POST（正常なJSONと不正JSON）・履歴GETがいずれも503 `DEMO_DISABLED`、`Cache-Control: no-store` を返すことを再確認する。同じコミットのProduction相当の自動試験で、許可フラグを有効にしても本文解析より先に拒否し、Gemini・DBを呼び出さないことを確認する。
+- `TEST-AI-F012`／`TEST-AI-N005`。公開ドメインでTOP、TODO画面・一覧API、DBサンプル、DB接続確認を再試験する。

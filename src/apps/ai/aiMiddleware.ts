@@ -2,10 +2,13 @@ import { randomUUID } from 'crypto';
 import { Request, RequestHandler } from 'express';
 import { sendAiError } from './aiError';
 
-function isLocalDemoAllowed(): boolean {
-  return process.env.NODE_ENV !== 'production'
+function isLocalDemoAllowed(remoteAddress: string | undefined): boolean {
+  return process.env.NODE_ENV === 'development'
     && process.env.VERCEL_ENV === undefined
-    && process.env.AI_DEMO_ENABLED === 'true';
+    && process.env.AI_DEMO_ENABLED === 'true'
+    && (remoteAddress === '127.0.0.1'
+      || remoteAddress === '::1'
+      || remoteAddress === '::ffff:127.0.0.1');
 }
 
 // Vercel Authentication is enforced before routing to this application. Set
@@ -27,12 +30,10 @@ export const aiRequestContext: RequestHandler = (_req, res, next) => {
 };
 
 export const aiDemoGate: RequestHandler = (req, res, next) => {
-  const previewAllowed = isPreviewDemoAllowed(req);
-  if (!previewAllowed && !isLocalDemoAllowed()) {
+  if (!isPreviewDemoAllowed(req) && !isLocalDemoAllowed(req.socket.remoteAddress)) {
     sendAiError(res, 503, 'DEMO_DISABLED', 'AI機能は現在利用できません');
     return;
   }
-  res.locals.aiPreviewAllowed = previewAllowed;
   next();
 };
 
