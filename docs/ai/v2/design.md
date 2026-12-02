@@ -6,9 +6,9 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.2 |
+| バージョン | 1.3 |
 | 対象 | Ai-drive-Project2026 |
-| 根拠 | `docs/ai/v2/requirements.md` Ver.2.0、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
+| 根拠 | `docs/ai/v2/requirements.md` Ver.2.1、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
 | 状態 | 設計レビュー前 |
 
 要件・保証範囲はrequirements.md、実装工程・実行手順はtasks.mdを正とする。本書は設計・試験仕様を定義する。コード・DB・デプロイは変更しない。
@@ -288,10 +288,11 @@ DDLはトランザクション内で適用する。厳密なUnicode正規化は�
 | 用途 | 対象 | 件数 | 最終順 |
 |---|---|---:|---|
 | 会話一覧 | 保存済み会話 | 全件 | 新しい順 |
+| 履歴API | 同一会話 | 20 | 新しい順 |
 | 画面履歴 | 同一会話 | 20 | 古い順 |
 | AI文脈 | 同一会話 | 5 | 古い順 |
 
-往復取得は `WHERE conversation_id = $1 ORDER BY created_at DESC, id DESC LIMIT 20` または `LIMIT 5`。会話一覧も `created_at DESC, id DESC`。往復はModelで結果を反転し、JS日時変換後の再ソートはしない。古いデータは削除しない。
+往復取得は `WHERE conversation_id = $1 ORDER BY created_at DESC, id DESC LIMIT 20` または `LIMIT 5`。会話一覧も `created_at DESC, id DESC`。履歴APIは降順のまま返す。ブラウザでは配列のコピーを反転して表示する。AI文脈用の5往復のみModelで反転する。JS日時変換後の再ソートはしない。古いデータは削除しない。
 
 ### DES-V2-22：初回質問のトランザクション
 
@@ -310,6 +311,8 @@ AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RE
 ```json
 [{"role":"user","parts":[{"text":"過去質問"}]},{"role":"model","parts":[{"text":"過去回答"}]},{"role":"user","parts":[{"text":"今回質問"}]}]
 ```
+
+文脈総量とモデルの入力上限・出力上限・費用予算はOPEN-V2-21で決定する。最新5往復を無断で切り捨てない。上限超過時はAI生成前に固定エラーで拒否する案とし、エラーコード・計測方式・上限値は教員確認と設計確定後に実装する。
 
 文脈取得失敗時はAI生成を中止し、単発質問への代替処理や別会話・V1履歴の使用は禁止。
 
@@ -337,7 +340,7 @@ V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`
 
 **対応REQ：REQ-V2-12、29、30**
 
-サーバーで文字列型を確認し、`prompt.replace(/^[\s\u200B]+|[\s\u200B]+$/gu, '')` で前後を正規化、`Array.from(normalized).length` が1～2,000の場合のみ受理する。未指定・null・文字列以外・空白/U+200Bのみは拒否。内部の空白・改行・U+200Bを保持。U+200C、U+200D、U+2060、U+3164、U+2800等は追加除去しない。ブラウザ検証は入力補助。U+0000・孤立サロゲートは要確認、暗黙置換禁止。
+サーバーで文字列型を確認し、`prompt.replace(/^[\s\u200B]+|[\s\u200B]+$/gu, '')` で前後を正規化、`Array.from(normalized).length` が1～2,000の場合のみ受理する。未指定・null・文字列以外・空白/U+200Bのみは拒否。内部の空白・改行・U+200Bを保持。U+200C、U+200D、U+2060、U+3164、U+2800等は追加除去しない。ブラウザ検証は入力補助。U+0000または孤立UTF-16サロゲートを含む質問は400 INVALID_PROMPT（saveState: not_saved）で拒否し、AI・DB処理へ進まない。正しいサロゲートペアは許可する。暗黙置換は禁止する。AI回答も同じ保存可能性を検証し、不正なら503 AI_UNAVAILABLEとして保存しない。
 
 ### DES-V2-24：会話ID検証
 
@@ -373,14 +376,15 @@ V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`
 
 ```sql
 UPDATE ai_conversations
-SET processing_token = $2, processing_expires_at = $3
+SET processing_token = $2,
+    processing_expires_at = clock_timestamp() + ($3::double precision * interval '1 millisecond')
 WHERE id = $1
-  AND clock_timestamp() < $3
+  AND $3::double precision > 0
   AND (processing_token IS NULL OR processing_expires_at <= clock_timestamp())
 RETURNING id, processing_token, processing_expires_at;
 ```
 
-$1は会話ID、$2は処理UUID、$3は質問受理起点のサーバー処理期限。DB時刻と整合させ、期限判定はCURRENT_TIMESTAMPでなくclock_timestamp()を用いる。1件更新のみ進行。0件は不存在・期限超過・先行処理中を区別。安全な取得を確認できなければ拒否する。
+$1は会話ID、$2は処理UUID、$3は単調時計で測定したサーバー残り時間（ミリ秒）。行ロックを短いトランザクションで取得後、残り時間を再計算してUPDATEへ渡す。DB側の時計で期限を生成し、期限判定はCURRENT_TIMESTAMPでなくclock_timestamp()を用いる。通信・SQL待機による期限の延長を防ぐため、アプリ側でも単調時計による期限をAI開始前・保存開始前・INSERT直前に再確認する。残時間がない場合はROLLBACKし処理を進めない。DBへの伝達遅延による差は実測し、必要な安全余裕を設定する。1件更新のみ進行。0件は不存在・期限超過・先行処理中を区別。安全な取得を確認できなければ拒否する。
 
 ### DES-V2-33：追加質問の保存と所有権確認
 
@@ -585,7 +589,7 @@ V2 API → リクエストID・no-store → デモ停止判定
 
 ローカル：NODE_ENV=development、VERCEL_ENV未設定、AI_V2_DEMO_ENABLED=true、req.socket.remoteAddressがループバック。
 
-Preview：VERCEL=1、VERCEL_ENV=preview、指定V2ブランチ、AI_V2_PREVIEW_ENABLED=true、指定ホスト、実際の認証保護確認済み、標準課題の対象環境であること。ブランチ名は実装計画で確定する。環境変数だけで保護済みと判定しない。許可フラグは実際の保護確認後に設定し、保護変更・解除前に停止と反映を確認する。
+Preview：VERCEL=1、VERCEL_ENV=preview、指定V2ブランチ、AI_V2_PREVIEW_ENABLED=true、指定ホスト、実際の認証保護確認済み、標準課題の対象環境であること。対象ブランチは `feature/ai-app-v2` とする。V1の `feature/ai-app` は変更しない。環境変数だけで保護済みと判定しない。許可フラグは実際の保護確認後に設定し、保護変更・解除前に停止と反映を確認する。
 
 ### DES-V2-45：停止時の画面
 
@@ -611,7 +615,7 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 
 **対応REQ：REQ-V2-01～39**
 
-従来のTEST-V2-01～48および枝番の原本は未確認。以下は暫定試験であり、原本照合までTEST-DRAFT番号を使用し、既存IDを再割り当てしない。
+レビュー報告により従来のTEST-V2-01～48の所在はVer.1.6第14章と判明した。Ver.1.6原文およびVer.1.8との差分・枝番は本改訂で未取得。以下は暫定試験であり、原本照合までTEST-DRAFT番号を使用し、既存IDを再割り当てしない。
 
 | 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
 |---|---|---|---|
@@ -620,7 +624,7 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | TEST-DRAFT-03 | 03 | 同名含む3件以上 | IDで識別・選択可能 |
 | TEST-DRAFT-04 | 04、09 | A・B切替 | 選択会話の履歴のみ |
 | TEST-DRAFT-05 | 05 | 再読み込み後の再開 | 一覧から選択・追加質問可能 |
-| TEST-DRAFT-06 | 06、25、28 | 21往復以上 | 最新20往復を古い順 |
+| TEST-DRAFT-06 | 06、25、28 | 21往復以上 | APIは最新20往復降順・画面は古い順 |
 | TEST-DRAFT-07 | 03、15 | 一覧0件 | 200・空配列 |
 | TEST-DRAFT-08 | 07、10、22、23 | 初回質問 | 会話1・往復1・201 |
 | TEST-DRAFT-09 | 07、10、23 | 追加質問 | 同じ会話に往復1・201 |
@@ -664,7 +668,33 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | TEST-DRAFT-47 | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 |
 | TEST-DRAFT-48 | 27、34、39 | 回帰 | V1・TOP・TODO等維持 |
 
-45・47の正常系はPreviewを動作対象とする場合のみ実施。ローカルのみでもPreview・Production停止を確認する。
+45・47の正常系およびA06の実環境有効化操作はPreviewを動作対象とする場合のみ実施。ローカルのみでもPreview・Production停止を確認し、A06の運用順序は模擬確認する。
+
+#### レビュー指摘による補足試験（暫定・正式IDを再割当しない）
+
+| 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
+|---|---|---|---|
+| TEST-DRAFT-A01 | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる |
+| TEST-DRAFT-A02 | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 |
+| TEST-DRAFT-A03 | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 |
+| TEST-DRAFT-A04 | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 |
+| TEST-DRAFT-A05 | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 |
+| TEST-DRAFT-A06 | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない |
+| TEST-DRAFT-A07 | 13、17、20、33 | 期限後の復旧確認中にDB障害 | 後続503、AI0回、保存成否断定なし。復旧後再確認 |
+| TEST-DRAFT-A08 | 12、13、16、30 | NUL・孤立サロゲート・正常ペア、保存不能AI回答 | 不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし |
+| TEST-DRAFT-A09 | 08、13、26、31、33 | 文脈・出力予算境界（設定確定後） | 超過時は設計済みの固定エラー、履歴切捨てなし |
+
+旧版番号はレビュー報告による参考情報であり、正式対応表ではない。
+
+| 報告された旧TEST-V2番号 | 既存TEST-DRAFT参考番号 | 補足TEST-DRAFT |
+|---|---|---|
+| 33 | 34、36 | A01 |
+| 34 | 34、39 | A02 |
+| 35 | 44、45 | A03 |
+| 36 | 25、27 | A04 |
+| 44（枝番未確認） | 39 | A05 |
+| 46 | 45、46 | A06 |
+| 47 | 37、38 | A07 |
 
 ### DES-V2-49：Unicode・JSON境界試験データ
 
@@ -677,6 +707,8 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | 前後空白付きa、前後U+200B付きa | aとして許可 |
 | 内部U+200B付きab | 内部文字保持 |
 | U+200C、U+200D、U+2060、U+3164、U+2800のみ（各個別） | 文字数要件上許可 |
+| U+0000、孤立上位／下位サロゲート | 400・AI/DB0回 |
+| 正しいサロゲートペア（絵文字等） | 他条件を満たせば許可 |
 | ASCII2,000個 | 許可 |
 | ASCII2,001個 | 拒否 |
 | 絵文字2,000個 | 他条件を満たせば許可 |
@@ -781,17 +813,18 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-07 | 期限 | 30・45・60秒案 |
 | OPEN-V2-08 | Vercel実行時間上限 | 未確認 |
 | OPEN-V2-09 | 実行環境 | ローカルのみ／Preview併用未決定 |
-| OPEN-V2-10 | ブランチ | feature/ai-v2候補 |
+| OPEN-V2-10 | ブランチ | feature/ai-app-v2に統一（実在・起点は開始時確認） |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
-| OPEN-V2-14 | TEST-V2-01～48 | 原本確認必要 |
+| OPEN-V2-14 | TEST-V2-01～48 | 所在判明（Ver.1.6第14章・レビュー報告）、原文照合・枝番移管は未完了 |
 | OPEN-V2-15 | 残留リスク | 要確認 |
 | OPEN-V2-16 | SQL番号・配置 | 重複確認必要 |
 | OPEN-V2-17 | 設計書名 | design.mdに統一済み（要件Ver.2.0） |
-| OPEN-V2-18 | 保存不能文字 | U+0000・孤立サロゲート等要確認 |
+| OPEN-V2-18 | 保存不能文字 | 拒否方針決定・実装試験待ち |
 | OPEN-V2-19 | HTTPエラー仕様 | V1命名・形式整合要確認 |
-| OPEN-V2-20 | 授業時間内実現性 | 工程分割後判断 |
+| OPEN-V2-20 | 授業時間内実現性 | DEC-V2-11・12を教員確認後に判断。ローカル先行を推奨 |
+| OPEN-V2-21 | 文脈総量・Gemini入力／出力上限・費用 | モデルとSDKの上限、出力上限、入力予算を実AI接続前に確認・決定 |
 
 要件保証範囲を変更する場合は要件定義書を更新し、設計だけで無断変更しない。
 
@@ -814,3 +847,5 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.0 | 2026-12-02 | 初版 |
 | 1.1 | 2026-12-02 | レビュー条件・未決事項の表現整理 |
 | 1.2 | 2026-12-02 | B案簡潔版。重複統合・表集約・文書分担。要件Ver.2.0に対応 |
+
+| 1.3 | 2026-12-02 | レビュー反映：API降順、DB基準期限、保存不能文字、文脈予算、ブランチ統一、補足試験 |
