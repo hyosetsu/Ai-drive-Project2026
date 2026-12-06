@@ -1,10 +1,10 @@
 # AI質問アプリV2 テスト結果・開始条件記録
 
-記録日：2026-12-07（日本時間）。今回の対象はTASK-V2-01のみ。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-02以降は未実施。
+記録日：2026-12-07（日本時間）。記録対象はTASK-V2-01～02。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-03以降は未実施。
 
 ## TASK-V2-01：判定と開始条件
 
-**2026-12-07 TASK-V2-01完了。TASK-V2-02の開始条件成立、実装は未着手。** ビルド・既存自動試験・ブランチ作成・現行試験仕様の確定は完了。利用者指定のwebapp-classに専用DBを準備済み。期限は今週末2026-12-13（日）として日別計画を作成。設定されたキーで実AI疎通・保存・履歴一致を確認し、全27チェック合格。
+**2026-12-07 TASK-V2-01完了。TASK-V2-02の開始条件成立（後続の実施結果は本書TASK-V2-02節を参照）。** ビルド・既存自動試験・ブランチ作成・現行試験仕様の確定は完了。利用者指定のwebapp-classに専用DBを準備済み。期限は今週末2026-12-13（日）として日別計画を作成。設定されたキーで実AI疎通・保存・履歴一致を確認し、全27チェック合格。
 
 | 項目 | 今回の実測・状態 | 判定 |
 |---|---|---|
@@ -92,7 +92,7 @@ Preview正常系・複数サーバー実行単位の試験はローカル採用�
 | 12/13（日） | 12・13・提出準備 | 2時間 | 1時間 |
 | 合計 | 02～13 | 26時間 | 6.5時間 |
 
-これは工程見積りの配分であり、後続TASKの実施・自動着手・提出の許可を意味しない。今回はTASK-V2-01のみを実施する。キー設定待ちは解消済み。以降の実測で期限・予備への影響を再評価する。
+これは工程見積りの配分であり、後続TASKの実施・自動着手・提出の許可を意味しない。TASK-V2-02は後続の明示依頼により実施した。03以降には着手しない。キー設定待ちは解消済み。以降の実測で期限・予備への影響を再評価する。
 
 ## 隔離DB確定後のV1基準試験
 
@@ -120,6 +120,46 @@ node scripts/ai/v2/check-v1-baseline.cjs
 キー設定後の初回は502 AI_UNAVAILABLE（469ms）となった。[失敗証跡](evidence/task-v2-01-baseline-tls-failure.json)を保持する。応答生成の再試行前に、生成を伴わないモデル一覧GETで原因を分類し、NodeのUNABLE_TO_VERIFY_LEAF_SIGNATUREを確認した。Windowsの証明書ストアを使うNode 24の`--use-system-ca`付きGETでは200で、設定モデルの存在も確認できた。基準試験スクリプトのWindows子プロセスにも同オプションを付け、TLS検証を無効化せず再実行して27件合格。生例外・キー・生成本文は記録していない。
 
 今回のGEMINI_API_KEYはローカル実AI試験でのみ使用し、Preview設定へは書き込んでいない。試験終了後の.envの許可フラグはfalse、起動したサーバーも停止済み。手動起動時に同じ証明書環境を使う場合はPowerShellで`$env:NODE_USE_SYSTEM_CA = '1'`を設定してからNodeを起動する。キーは模擬用のダミーではなく実Gemini用の認証情報である。
+
+## TASK-V2-02：V2テーブル・制約の追加
+
+**2026-12-07完了。TASK-V2-03は未着手。** TASK-V2-01はコミット[25ab387](https://github.com/hyosetsu/Ai-drive-Project2026/commit/25ab387233ed6e45bd74b43a872a2bec9269549f)としてorigin/feature/ai-app-v2へpush済み。試験57件正式採用と文書反映を確認してから本工程へ着手した。
+
+| 対象・確認 | 実測・結果 | 判定 |
+|---|---|---|
+| 接続先・既存表 | Neon一覧と接続後current_database()でwebapp-class / productionブランチ内の専用DB ai_v2_developmentを確認。V2両表は不存在、SQL040番号は未使用だった | 合格 |
+| DDL適用 | sql/ai/v2/040_create_ai_v2_tables.sqlをpgで明示適用。BEGIN/COMMIT、lock_timeout=5秒・statement_timeout=10秒。既存表のDROP・V1変更なし | 合格 |
+| 2表の列・PK | 全列の型・NULL条件、BIGINT IDENTITY ALWAYS、TIMESTAMPTZ既定値、両表のPKをカタログと照合 | 合格 |
+| FK・索引 | conversation_id→会話id、ON DELETE RESTRICT。指定の2索引の名前・先頭列・DESC順をカタログと照合 | 合格 |
+| タイトル | NULL・空文字・41コードポイント拒否、1・40コードポイント受理。同名会話2件を許可 | 合格 |
+| 質問・回答 | 質問NULL・空・空白・2001コードポイント拒否、1・2000受理。回答NULL・空・空白拒否 | 合格 |
+| 排他列 | tokenのみ／期限のみのUPDATEは23514、両方非NULL／両方NULLは受理 | 合格 |
+| 孤立・親削除 | 不存在会話への往復INSERTは23503、参照のある親会話DELETEは23001で拒否。孤立往復0件 | 合格 |
+| ID制約 | 両表への明示ID挿入は428C9、通常の生成IDは文字列として取得 | 合格 |
+| 保存件数と抽出順 | 同一日時21往復で、日時DESC・ID DESCの最新20／5件をSQLで照合。繰り返し取得の順序一致、保存21件を維持 | 合格（DB層） |
+| 復元・既存データ | 全fixtureをROLLBACK。会話0・往復0・V1履歴1・TODO0・商品3件。各表の前後SHA-256一致 | 合格 |
+| DB自動試験 | 27検証項目＋親テスト、node:test表示28件合格・失敗0・skip0 | 合格 |
+| ビルド・V1回帰 | npm run build終了0、既存自動試験71件合格 | 合格 |
+
+証跡：[DDL適用](evidence/task-v2-02-migration.json)、[最終DB試験・列／制約／索引・期待／実SQLSTATE・前後ハッシュ](evidence/task-v2-02-database.json)。試験時の基準コミットは25ab387、DDL SHA-256は証跡に記録し、未コミット実装との差を明示した。
+
+初回試験は親削除拒否の期待SQLSTATEを23503と置いたため失敗した。実際には指定FKが23001（restrict違反）で拒否しており、個別のトランザクション内で再確認して期待値を修正した。DDL変更・制約緩和はせず、全試験を再実行して合格。[初回失敗証跡](evidence/task-v2-02-database-initial-failure.json)も保持する。
+
+全fixtureはBEGIN内で作成し、拒否試験ごとにSAVEPOINT／ROLLBACK TO SAVEPOINT、最後にROLLBACKした。IDENTITYシーケンスの採番はROLLBACK対象外なので欠番は残る。連番を前提にせず、シーケンスのリセットや後続工程用A/Bの永続fixture作成はしていない。V1／TODO／商品は内容ハッシュも前後一致。実AI呼出0回、V2 API／画面は未実装のまま。
+
+再実行（リポジトリ直下、.envの照合済み専用DB、DDL適用済みのときのみ）：
+
+```powershell
+$env:AI_V2_DB_TEST_ENABLED = 'true'
+node --test tests/ai/v2/database.test.cjs
+Remove-Item Env:AI_V2_DB_TEST_ENABLED
+npm run build
+git diff --check
+```
+
+オプトイン未設定の場合、この実DB試験はskipとなる。skipを合格として扱わない。試験ファイル自身はDDLを適用しない。SQL040は再実行で既存表を無視せずエラーにするため、既存表がある場合は列・制約・索引を先に照合し、DROPで作り直さない。
+
+TEST-DRAFT-40の本工程分（DB制約・同日時順序・保存件数）を確認した。HTTP履歴・画面・実AI文脈は後続工程で検証し、V2全体の受入完了とは扱わない。
 
 ## 現行V2試験の記録表
 
@@ -167,7 +207,7 @@ node scripts/ai/v2/check-v1-baseline.cjs
 | TEST-DRAFT-37 | L/U | 20、33 | 期限切れ旧トークンを保持した処理を新取得後に復帰させる | 安全失効・旧処理保存禁止 | 未実施 | 未実施 |
 | TEST-DRAFT-38 | L/U | 20、33 | 独立接続で保存トランザクションと失効取得を競合させる | 二重所有・不正解除なし | 未実施 | 未実施 |
 | TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし | 未実施 | 未実施 |
-| TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | 未実施 | 未実施 |
+| TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | TASK-V2-02 DB27項目合格、証跡task-v2-02-database.json | DB部分合格（後続のAPI/UI未実施） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | 未実施 | 未実施 |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | 未実施 | 未実施 |
 | TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | 未実施 | 未実施 |

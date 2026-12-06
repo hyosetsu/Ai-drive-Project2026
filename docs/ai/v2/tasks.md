@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.7 |
+| バージョン | 1.8 |
 | 最終改訂日 | 2026-12-07 |
-| 状態 | TASK-V2-01完了、02以降未実施 |
+| 状態 | TASK-V2-01～02完了、03以降未実施 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.7、design.md Ver.1.9 |
+| 基準 | requirements.md Ver.2.7、design.md Ver.1.10 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -158,7 +158,7 @@ curl.exe -i "$base/db-sample"
 
 1. SQL番号重複と既存テーブルの有無を確認。既存V2テーブルがあれば構造を照合し、DROPで作り直さない。
 2. DES-V2-17～19に従い、会話テーブルと往復テーブルをBEGIN/COMMITで作成する。BIGINT IDENTITY ALWAYS、PK、FK ON DELETE RESTRICT、TIMESTAMPTZ、タイトル1～40、質問1～2000・非空、回答非空、排他2列のNULL整合CHECK、指定の2索引を設定する。
-3. Neon SQL Editorで隔離ブランチ名を確認後に適用する。V1 ai_qa_logsは変更しない。
+3. Neon SQL Editorまたは接続先を照合したpg接続で隔離DBを確認後に適用する。今回はTASK-V2-01で記録した専用DB ai_v2_developmentを使用する（productionブランチ内、既存neondbとは別DB）。V1 ai_qa_logsは変更しない。
 4. 制約試験は個別トランザクションまたはSAVEPOINTで行いROLLBACKする。孤立往復、空回答、長すぎる質問、片方だけの排他列を拒否することを確認。後続用のA・Bは次工程で試験fixtureとして作る。
 
 **確認方法・期待結果**
@@ -177,8 +177,8 @@ WHERE tablename IN ('ai_conversations','ai_conversation_turns');
 
 **次へ進む条件**：DDL・制約・索引を確認し、隔離DBで不正登録拒否を記録。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：[04_test_results.md](04_test_results.md) TASK-V2-02、evidence/task-v2-02-migration.json・task-v2-02-database.json。DB27項目（node:test表示28件）合格。
+- 判定：2026-12-07完了。DDL・制約・索引・不正登録拒否・ROLLBACK・既存表の内容不変を確認。TASK-V2-03は未着手。
 
 ### TASK-V2-03：V2 Router・停止制御・入力検証
 
@@ -523,7 +523,7 @@ git diff --check
 | TEST-DRAFT-37 | L/U | 20、33 | 期限切れ旧トークンを保持した処理を新取得後に復帰させる | 安全失効・旧処理保存禁止 |  |  |
 | TEST-DRAFT-38 | L/U | 20、33 | 独立接続で保存トランザクションと失効取得を競合させる | 二重所有・不正解除なし |  |  |
 | TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし |  |  |
-| TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし |  |  |
+| TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | TASK-V2-02、結果文書・DB証跡参照 | DB部分合格、API/UIは後続 |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし |  |  |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 |  | 未実施 |
 | TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 |  |  |
@@ -578,7 +578,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | 未コミット、feature/ai-app-v2の起点は上記基準SHA |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02は未コミット、DDLハッシュを証跡に記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
@@ -593,7 +593,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-01完了。実AI201・保存／履歴一致・停止503を含む27チェック合格。02以降未実施 |
+| 総合判定 | TASK-V2-01～02完了。V1基準27項目・DB27項目・既存試験71件合格。03以降未実施 |
 
 ## 5. 標準課題と発展課題
 
@@ -627,3 +627,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.5 | 2026-12-04 | 原本未取得時の代替試験採用と記録・移行条件を追加 |
 | 1.6 | 2026-12-06 | 代替採用範囲の限定・正式採用後のDRAFT接頭辞の定義 |
 | 1.7 | 2026-12-07 | TASK-V2-01実施記録・現行57件正式採用と工程参照更新。未完了条件を明示 |
+| 1.8 | 2026-12-07 | TASK-V2-01コミット・pushとTASK-V2-02 DDL・実DB試験完了を記録 |

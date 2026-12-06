@@ -6,7 +6,7 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.9 |
+| バージョン | 1.10 |
 | 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
 | 根拠 | `docs/ai/v2/requirements.md` Ver.2.7、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
@@ -62,7 +62,7 @@ V2の追加先・役割を以下に示す。既存ファイルはV1の構成を�
 | `src/apps/ai/v2/aiV2Lock.ts` | 新規：排他・期限・失効 |
 | `src/apps/ai/v2/aiV2Error.ts` | 新規：固定エラー・安全なログ |
 | `sql/ai/v2/040_create_ai_v2_tables.sql` | 新規：V2テーブル・制約 |
-| `tests/ai/v2/` | 新規：validation、conversations、turns、context、concurrency、middleware、ui の各 `.test.cjs` |
+| `tests/ai/v2/` | 新規：validation、conversations、turns、context、concurrency、middleware、ui の各 `.test.cjs`（予定）および database.test.cjs（TASK-V2-02実装済み・実DBオプトイン） |
 | `docs/ai/v2/` | request.md、requirements.md、design.md、tasks.md、04_test_results.md |
 
 V1の `public/ai/index.html`、`app.js`、`src/apps/ai/` の既存Router・Controller・Service・Model・Middleware・Error、`sql/ai/030_create_ai_qa_logs.sql`、既存文書・テストは維持する。V2ファイル名は設計案。SQL番号の重複・V1未確認ファイルは第9章参照。V1の単発専用 `generateAiAnswer()` は変更せず設定を継承する。
@@ -243,7 +243,7 @@ HTTPステータスのみで保存成否を判断しない。通信断・応答�
 | processing_token | UUID | 可 | 所有権トークン |
 | processing_expires_at | TIMESTAMPTZ | 可 | 失効期限 |
 
-排他用2列は双方NULLまたは双方非NULL。40コードポイントは設計案。
+排他用2列は双方NULLまたは双方非NULL。40コードポイントをTASK-V2-02で採用し、DB境界試験済み。
 
 ### DES-V2-18：往復テーブル定義
 
@@ -860,20 +860,20 @@ DES番号はDES-V2-に続く番号を示す。
 |---|---|---|
 | OPEN-V2-01 | 共有会話の適用範囲 | 要確認 |
 | OPEN-V2-02 | 初回会話作成 | 要件採用案に従う |
-| OPEN-V2-03 | 名称最大文字数 | 40コードポイント案 |
+| OPEN-V2-03 | 名称最大文字数 | 40コードポイント採用、TASK-V2-02のDB境界試験合格 |
 | OPEN-V2-04 | 一覧上限・保持期間 | 全件取得案・保持未決定 |
 | OPEN-V2-05 | V1関連ファイル | 2026-12-07：Controller・Error・UI・Model・Router・SQL・既存試験の配置と実装を確認。実HTTP27チェック合格、実AI201と保存／履歴一致を含む（04_test_results.md） |
 | OPEN-V2-06 | SDK・モデル | V1継承・V2未検証 |
 | OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
 | OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
 | OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
-| OPEN-V2-10 | ブランチ | 2026-12-07作成済み：feature/ai-app-v2、起点68593ce。未push |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387でpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
 | OPEN-V2-14 | TEST-V2-01～48 | 2026-12-07：現行57件正式採用済み（DES-V2-48）。旧版原文・枝番・Ver.1.8差分は未取得、照合0件。旧版未照合のみを理由とする移行保留は不要。原本取得後にIDを維持して追記 |
 | OPEN-V2-15 | 残留リスク | 2026-12-07：DEC-V2-12として04_test_results.mdに記録。期限2026-12-13、残り32.5時間を確保する条件付き計画 |
-| OPEN-V2-16 | SQL番号・配置 | 2026-12-07：既存000・010・020・030を確認、040は未使用。V2 DDLはTASK-V2-02で作成 |
+| OPEN-V2-16 | SQL番号・配置 | 2026-12-07：既存000・010・020・030と重複なし。040をTASK-V2-02で作成・専用DBへ適用、制約・索引試験合格 |
 | OPEN-V2-17 | 設計書名 | design.mdに統一済み（要件Ver.2.0） |
 | OPEN-V2-18 | 保存不能文字 | 拒否方針決定・実装試験待ち |
 | OPEN-V2-19 | HTTPエラー仕様 | V1命名・形式整合要確認 |
@@ -908,3 +908,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.7 | 2026-12-04 | 原本未取得時の現行試験採用手順を追加。要件Ver.2.5に対応 |
 | 1.8 | 2026-12-06 | 代替採用範囲の限定・正式採用後のDRAFT接頭辞の定義。要件Ver.2.6に対応 |
 | 1.9 | 2026-12-07 | TASK-V2-01：原本調査・現行57件正式採用、REQ/DES対応表、実行環境・ブランチ記録 |
+| 1.10 | 2026-12-07 | TASK-V2-02のSQL040・DB試験と名称40コードポイント採用、ブランチpush状況を記録 |
