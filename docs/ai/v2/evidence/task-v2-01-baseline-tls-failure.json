@@ -1,0 +1,111 @@
+{
+  "task": "TASK-V2-01",
+  "startedAt": "2026-12-06T16:17:12.268Z",
+  "checks": [
+    {
+      "name": "configuration-present",
+      "status": "pass"
+    },
+    {
+      "name": "isolated-target-match",
+      "status": "pass"
+    },
+    {
+      "name": "isolation-confirmed",
+      "status": "pass"
+    },
+    {
+      "name": "build-present",
+      "status": "pass"
+    },
+    {
+      "name": "port-3000-free",
+      "status": "pass"
+    },
+    {
+      "name": "database-identity",
+      "status": "pass"
+    },
+    {
+      "name": "start-enabled",
+      "status": "pass"
+    },
+    {
+      "name": "page:/",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "page:/todo",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "page:/db-sample",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "page:/ai",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "page:/ai/",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "db-check",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "todo-list",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "todo-create",
+      "status": "pass",
+      "http": 201
+    },
+    {
+      "name": "todo-update",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "todo-read-created",
+      "status": "pass"
+    },
+    {
+      "name": "todo-delete-created-only",
+      "status": "pass",
+      "http": 204
+    },
+    {
+      "name": "history-enabled",
+      "status": "pass",
+      "http": 200
+    },
+    {
+      "name": "real-ai-201",
+      "status": "fail",
+      "http": 502,
+      "elapsedMs": 469,
+      "errorCode": "AI_UNAVAILABLE"
+    }
+  ],
+  "status": "incomplete",
+  "commit": "68593ce7d336418df236700fa4bf7225a5177480",
+  "branch": "feature/ai-app-v2",
+  "node": "v24.23.0",
+  "before": {
+    "ai": 0,
+    "todo": 0,
+    "products": 3
+  },
+  "failureStage": "real-ai",
+  "finishedAt": "2026-12-06T16:17:16.926Z"
+}

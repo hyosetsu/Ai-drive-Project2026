@@ -6,10 +6,10 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.8 |
-| 最終改訂日 | 2026年12月6日 |
+| バージョン | 1.9 |
+| 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
-| 根拠 | `docs/ai/v2/requirements.md` Ver.2.6、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
+| 根拠 | `docs/ai/v2/requirements.md` Ver.2.7、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
 | 状態 | 設計レビュー前 |
 
 要件・保証範囲はrequirements.md、実装工程・実行手順はtasks.mdを正とする。本書は設計・試験仕様を定義する。コード・DB・デプロイは変更しない。
@@ -618,13 +618,15 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 
 **対応REQ：REQ-V2-01～39**
 
-レビュー報告により従来のTEST-V2-01～48の所在はVer.1.6第14章と判明した。Ver.1.6原文およびVer.1.8との差分・枝番は本改訂で未取得。以下は暫定試験であり、原本照合までTEST-DRAFT番号を使用し、既存IDを再割り当てしない。TASK-V2-01と並行して旧ID・暫定ID・枝番・対応REQ/AC・差分を照合し、対応表を本節に確定する。追加試験は既存IDと衝突しないIDを付ける。TASK-V2-02開始前にtasks.mdの工程別試験参照と記録表も更新する。原本の一部でも取得できる場合は、Ver.1.6第14章（14.2・14.3を含む）の確認可能な全旧ID・枝番を優先して照合し、対応表に記録する。Ver.1.8が未取得でもVer.1.6との照合を省略しない。代替採用は原本未取得またはVer.1.8との差分未確認の範囲に限定し、確認済みの対応を維持する。原本が全く取得できない場合に限り現行57件全体を代替採用する。 代替採用対象のID文字列は変更しない。正式採用後のTEST-DRAFT-接頭辞は参照・証跡維持のための識別子であり、暫定・未確定・未承認を意味しない。試験仕様の確定状態と試験結果の合否は別々に管理する。全REQ・ACと対応DESの網羅性を確認し、不足は衝突しないA系列の追加試験で補う。採用理由、判断日、未確認の旧ID・枝番・版差分を記録する。原本照合済みとは扱わず、後日取得した場合は対応表で関連付け、既存証跡のIDを維持する。採用後は本節およびtasks.mdの暫定表記を現行正式試験に更新する。
+2026-12-07にTASK-V2-01操作8により現行57件（TEST-DRAFT-01～48、A01～A09）を正式採用した。ID文字列は変更しない。DRAFTは証跡を維持する識別子であり未確定を意味しない。試験仕様の確定と実測の合否は別に管理し、V2試験は全件未実施である。
 
-| 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
+原本調査：originをfetchし、全取得済みブランチのMarkdown履歴とV2ファイルを検索した。最古のV2要件書はコミット79c3d96のdocs/ai/v2/request.md（Ver.1.9）、次はbc96d75（Ver.2.0）、c32df43のrequirements.mdはVer.2.1だった。指定された要件書Ver.1.6第14章（14.2・14.3）およびVer.1.8は取得できなかった。design.md Ver.1.6／1.8は別文書であり原本の代用にしない。レビュー報告の旧33・34・35・36・44・46・47は原文ではないため照合済みとは扱わない。外部の未提供資料、旧48件の本文・全枝番、Ver.1.8との差分は未確認。確認可能な原本が0件のため57件全体を代替採用する。後日原本が得られた場合は既存IDを維持して対応表を追記する。
+
+| 現行正式試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
 |---|---|---|---|
 | TEST-DRAFT-01 | 01 | V2画面表示 | 必要要素・注意事項表示 |
-| TEST-DRAFT-02 | 02、21、22 | 新規開始のみ | DB会話件数増加なし |
-| TEST-DRAFT-03 | 03 | 同名含む3件以上 | IDで識別・選択可能 |
+| TEST-DRAFT-02 | 02、21、22 | 新規開始・未送信入力の放棄確認／中止・未保存のまま再読み込み | 空会話・往復の登録なし、確認中止時は入力保持 |
+| TEST-DRAFT-03 | 03、22、31 | 同名3件以上・改行／連続空白・絵文字を含む名称の40コードポイント境界 | IDで識別・選択可能、未保存会話を除外、名称生成の追加AI呼出0回 |
 | TEST-DRAFT-04 | 04、09 | A・B切替 | 選択会話の履歴のみ |
 | TEST-DRAFT-05 | 05 | 再読み込み後の再開 | 一覧から選択・追加質問可能 |
 | TEST-DRAFT-06 | 06、25、28 | 21往復以上 | APIは最新20往復降順・画面は古い順 |
@@ -663,7 +665,7 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | TEST-DRAFT-39 | 17、18、33 | AI・ブラウザ・サーバー期限 | 所定期限・自動再送なし |
 | TEST-DRAFT-40 | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし |
 | TEST-DRAFT-41 | 30 | SQLインジェクション・XSS | 不正操作・実行なし |
-| TEST-DRAFT-42 | 31、32 | 秘密値・キャッシュ | 露出なし・no-store |
+| TEST-DRAFT-42 | 31、32 | 秘密値・配信ファイル・ログ・ブラウザ保存領域、no-store、戻る／進む・復元と停止後取得 | 秘密値露出・古い応答混入なし、復元時に許可状態を再確認し停止時消去 |
 | TEST-DRAFT-43 | 35、38 | Production停止 | 全API503・AI/DB0回 |
 | TEST-DRAFT-44 | 36、38 | 未許可・対象外 | 全API503・停止画面 |
 | TEST-DRAFT-45 | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ |
@@ -673,9 +675,9 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 
 45・47の正常系およびA06の実環境有効化操作はPreviewを動作対象とする場合のみ実施。ローカルのみでもPreview・Production停止を確認し、A06の運用順序は模擬確認する。
 
-#### レビュー指摘による補足試験（暫定・正式IDを再割当しない）
+#### レビュー指摘による補足試験（正式採用済み・ID維持）
 
-| 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
+| 現行正式試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
 |---|---|---|---|
 | TEST-DRAFT-A01 | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる |
 | TEST-DRAFT-A02 | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 |
@@ -698,6 +700,55 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | 44（枝番未確認） | 39 | A05 |
 | 46 | 45、46 | A06 |
 | 47 | 37、38 | A07 |
+
+
+#### 2026-12-07 現行試験採用・網羅性対応表
+
+判断：操作8による全57件の代替採用。旧版の照合済み範囲は0件、未確認範囲は旧48件・全枝番・Ver.1.8との差分。旧IDとの同一性は推定しない。以下のDES番号はDES-V2-の接尾番号。57件の対応REQとDES-V2-51を照合し、39要件すべてに試験を割り当てた。試験02・03・42には放棄／再読み込み、名称生成、ブラウザ復元の具体条件を補記した。追加IDは不要。Unicode・JSON・ID境界はDES-V2-49、6件のACはDES-V2-50を併用する。
+
+| 対応REQ | 対応DES | 現行正式試験ID |
+|---|---|---|
+| REQ-V2-01 | 01、05、41、45 | TEST-DRAFT-01 |
+| REQ-V2-02 | 05～07、11、28 | TEST-DRAFT-02 |
+| REQ-V2-03 | 05、07、10、17、20 | TEST-DRAFT-03、TEST-DRAFT-07 |
+| REQ-V2-04 | 06、07、12 | TEST-DRAFT-04 |
+| REQ-V2-05 | 07、10、12 | TEST-DRAFT-05 |
+| REQ-V2-06 | 05、07、12、21 | TEST-DRAFT-06 |
+| REQ-V2-07 | 11、13、26、28、29 | TEST-DRAFT-08、TEST-DRAFT-09 |
+| REQ-V2-08 | 13、21、26、27 | TEST-DRAFT-10、TEST-DRAFT-11、TEST-DRAFT-A01、TEST-DRAFT-A09 |
+| REQ-V2-09 | 07、08、12、13、21、29、30、32 | TEST-DRAFT-04、TEST-DRAFT-12、TEST-DRAFT-35 |
+| REQ-V2-10 | 11、13、22、28、29、33、36 | TEST-DRAFT-08、TEST-DRAFT-09、TEST-DRAFT-13 |
+| REQ-V2-11 | 06、28～30 | TEST-DRAFT-32 |
+| REQ-V2-12 | 14、19、23、25、49 | TEST-DRAFT-14、TEST-DRAFT-15、TEST-DRAFT-16、TEST-DRAFT-17、TEST-DRAFT-A08 |
+| REQ-V2-13 | 15、26、27、34、36、38 | TEST-DRAFT-22、TEST-DRAFT-23、TEST-DRAFT-24、TEST-DRAFT-25、TEST-DRAFT-A04、TEST-DRAFT-A07、TEST-DRAFT-A08、TEST-DRAFT-A09 |
+| REQ-V2-14 | 12～15、24 | TEST-DRAFT-18、TEST-DRAFT-19 |
+| REQ-V2-15 | 06、07、10、12、38 | TEST-DRAFT-07、TEST-DRAFT-22、TEST-DRAFT-23 |
+| REQ-V2-16 | 11、22、33～36、38 | TEST-DRAFT-25、TEST-DRAFT-26、TEST-DRAFT-27、TEST-DRAFT-A04、TEST-DRAFT-A05、TEST-DRAFT-A08 |
+| REQ-V2-17 | 31～37、50 | TEST-DRAFT-28、TEST-DRAFT-29、TEST-DRAFT-30、TEST-DRAFT-31、TEST-DRAFT-39、TEST-DRAFT-A02、TEST-DRAFT-A07 |
+| REQ-V2-18 | 27、30、37、38 | TEST-DRAFT-25、TEST-DRAFT-31、TEST-DRAFT-39 |
+| REQ-V2-19 | 06、08、30 | TEST-DRAFT-33、TEST-DRAFT-A02 |
+| REQ-V2-20 | 13、31～35 | TEST-DRAFT-34、TEST-DRAFT-35、TEST-DRAFT-36、TEST-DRAFT-37、TEST-DRAFT-38、TEST-DRAFT-47、TEST-DRAFT-A01、TEST-DRAFT-A02、TEST-DRAFT-A07 |
+| REQ-V2-21 | 06、07、22、30、37 | TEST-DRAFT-02、TEST-DRAFT-29、TEST-DRAFT-30、TEST-DRAFT-A04 |
+| REQ-V2-22 | 11、16、17、20、22 | TEST-DRAFT-02、TEST-DRAFT-03、TEST-DRAFT-08、TEST-DRAFT-26、TEST-DRAFT-A05 |
+| REQ-V2-23 | 16、18、22、33 | TEST-DRAFT-08、TEST-DRAFT-09、TEST-DRAFT-27、TEST-DRAFT-28 |
+| REQ-V2-24 | 18、19、22、24 | TEST-DRAFT-19、TEST-DRAFT-40 |
+| REQ-V2-25 | 10、12、19、21 | TEST-DRAFT-06、TEST-DRAFT-40 |
+| REQ-V2-26 | 21、26、27 | TEST-DRAFT-10、TEST-DRAFT-11、TEST-DRAFT-24、TEST-DRAFT-A01、TEST-DRAFT-A09 |
+| REQ-V2-27 | 02、03、16、19、26、46 | TEST-DRAFT-12、TEST-DRAFT-48 |
+| REQ-V2-28 | 16、21 | TEST-DRAFT-06、TEST-DRAFT-40 |
+| REQ-V2-29 | 14、15、25、49 | TEST-DRAFT-20、TEST-DRAFT-21 |
+| REQ-V2-30 | 08、19、24、39 | TEST-DRAFT-41、TEST-DRAFT-A08 |
+| REQ-V2-31 | 08、27、40～42 | TEST-DRAFT-03、TEST-DRAFT-42、TEST-DRAFT-A09 |
+| REQ-V2-32 | 06、08、30、41、45 | TEST-DRAFT-33、TEST-DRAFT-42 |
+| REQ-V2-33 | 27、31～35 | TEST-DRAFT-37、TEST-DRAFT-38、TEST-DRAFT-39、TEST-DRAFT-47、TEST-DRAFT-A02、TEST-DRAFT-A05、TEST-DRAFT-A07、TEST-DRAFT-A09 |
+| REQ-V2-34 | 02、03、15、25、38、46 | TEST-DRAFT-21、TEST-DRAFT-48 |
+| REQ-V2-35 | 42～45 | TEST-DRAFT-43、TEST-DRAFT-A06 |
+| REQ-V2-36 | 42～45 | TEST-DRAFT-44、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-37 | 41、43、44 | TEST-DRAFT-45、TEST-DRAFT-47、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-38 | 25、43、44 | TEST-DRAFT-43、TEST-DRAFT-44、TEST-DRAFT-46、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-39 | 02、03、42、46 | TEST-DRAFT-48 |
+
+AC-V2-17-01→28、02→29・30、03→29、04→31、05→30・31、06→30・36～38。ACの具体的な操作と期待結果はDES-V2-50およびtasks.md §4.3を正とする。現行要件に対する網羅性確認であり、旧版の欠落なしを証明するものではない。
 
 ### DES-V2-49：Unicode・JSON境界試験データ
 
@@ -738,7 +789,7 @@ UTF-16コードユニット数とUnicodeコードポイント数の違いを確�
 
 **対応REQ：REQ-V2-17、18、20、21**
 
-| AC ID | 対応DES-V2 | 暫定試験番号 | 内容 |
+| AC ID | 対応DES-V2 | 現行正式試験番号 | 内容 |
 |---|---|---|---|
 | AC-V2-17-01 | 36、37 | 28 | 保存済みの可能性表示 |
 | AC-V2-17-02 | 37 | 29、30 | 一覧・履歴確認案内 |
@@ -811,18 +862,18 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-02 | 初回会話作成 | 要件採用案に従う |
 | OPEN-V2-03 | 名称最大文字数 | 40コードポイント案 |
 | OPEN-V2-04 | 一覧上限・保持期間 | 全件取得案・保持未決定 |
-| OPEN-V2-05 | V1関連ファイル | Controller・Error・UI等要再確認 |
+| OPEN-V2-05 | V1関連ファイル | 2026-12-07：Controller・Error・UI・Model・Router・SQL・既存試験の配置と実装を確認。実HTTP27チェック合格、実AI201と保存／履歴一致を含む（04_test_results.md） |
 | OPEN-V2-06 | SDK・モデル | V1継承・V2未検証 |
 | OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
 | OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
-| OPEN-V2-09 | 実行環境 | ローカルのみ／Preview併用未決定。TASK-V2-01で決定 |
-| OPEN-V2-10 | ブランチ | feature/ai-app-v2に統一（実在・起点は開始時確認） |
+| OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
+| OPEN-V2-10 | ブランチ | 2026-12-07作成済み：feature/ai-app-v2、起点68593ce。未push |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
-| OPEN-V2-14 | TEST-V2-01～48 | 所在判明（Ver.1.6第14章・レビュー報告）、原文照合・枝番移管は未完了。TASK-V2-01と並行しTASK-V2-02開始前に照合または代替採用を決定。確認可能範囲は照合必須。代替採用時は現行試験の確定状態と旧版の照合済み・未確認範囲を区別 |
-| OPEN-V2-15 | 残留リスク | 要確認 |
-| OPEN-V2-16 | SQL番号・配置 | 重複確認必要 |
+| OPEN-V2-14 | TEST-V2-01～48 | 2026-12-07：現行57件正式採用済み（DES-V2-48）。旧版原文・枝番・Ver.1.8差分は未取得、照合0件。旧版未照合のみを理由とする移行保留は不要。原本取得後にIDを維持して追記 |
+| OPEN-V2-15 | 残留リスク | 2026-12-07：DEC-V2-12として04_test_results.mdに記録。期限2026-12-13、残り32.5時間を確保する条件付き計画 |
+| OPEN-V2-16 | SQL番号・配置 | 2026-12-07：既存000・010・020・030を確認、040は未使用。V2 DDLはTASK-V2-02で作成 |
 | OPEN-V2-17 | 設計書名 | design.mdに統一済み（要件Ver.2.0） |
 | OPEN-V2-18 | 保存不能文字 | 拒否方針決定・実装試験待ち |
 | OPEN-V2-19 | HTTPエラー仕様 | V1命名・形式整合要確認 |
@@ -856,3 +907,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.6 | 2026-12-04 | 正式試験ID・枝番の照合と文書反映をTASK-V2-02開始前へ前倒し。要件Ver.2.4に対応 |
 | 1.7 | 2026-12-04 | 原本未取得時の現行試験採用手順を追加。要件Ver.2.5に対応 |
 | 1.8 | 2026-12-06 | 代替採用範囲の限定・正式採用後のDRAFT接頭辞の定義。要件Ver.2.6に対応 |
+| 1.9 | 2026-12-07 | TASK-V2-01：原本調査・現行57件正式採用、REQ/DES対応表、実行環境・ブランチ記録 |
