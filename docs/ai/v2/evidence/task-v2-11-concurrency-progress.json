@@ -1,0 +1,36 @@
+{
+  "task": "TASK-V2-07",
+  "startedAt": "2026-12-07T22:10:17.477Z",
+  "checks": [],
+  "measurements": {},
+  "status": "running",
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtureIds": {
+    "A": "110",
+    "B": "111",
+    "wallA": "112",
+    "wallB": "113"
+  }
+}

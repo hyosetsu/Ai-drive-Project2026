@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: TASK-V2-07 expired recovery refuses unsafe DB state and preserves previously saved turn
+ok 1 - TASK-V2-07 expired recovery refuses unsafe DB state and preserves previously saved turn
+  ---
+  duration_ms: 8195.1866
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8997.4625

@@ -35,6 +35,7 @@ test('TASK-V2-07 independent DB ownership, recovery and wall-clock deadlines',{
     const {selectConversationContext}=require('../../../src/apps/ai/v2/aiV2Model.ts'),{createAiV2Router}=require('../../../src/apps/ai/v2/aiV2Router.ts');
     for(const title of ['TASK07 A','TASK07 B','TASK07 wall AI','TASK07 wall request'])owned.push((await reader.query('INSERT INTO public.ai_conversations(title) VALUES($1) RETURNING id',[title])).rows[0].id);
     const [a,b,wallA,wallB]=owned;report.fixtureIds={A:a,B:b,wallA,wallB};
+    if(process.env.AI_V2_RUN_AUDIT==='true')fs.writeFileSync('docs/ai/v2/evidence/task-v2-11-concurrency-progress.json',JSON.stringify({...report,status:'running'},null,2)+'\n');
     for(const [id,label]of [[a,'A'],[b,'B']])await reader.query('INSERT INTO public.ai_conversation_turns(conversation_id,prompt,response_text) VALUES($1,$2,$3)',[id,'seed '+label,'answer '+label]);
     const count=async id=>(await reader.query('SELECT count(*)::int AS n FROM public.ai_conversation_turns WHERE conversation_id=$1',[id])).rows[0].n;
     const state=async id=>(await reader.query('SELECT processing_token,processing_expires_at FROM public.ai_conversations WHERE id=$1',[id])).rows[0];

@@ -1,0 +1,119 @@
+TAP version 13
+# Subtest: TASK-V2-07 independent DB ownership, recovery and wall-clock deadlines
+    # Subtest: independent backends: exactly one concurrent lease owner
+    ok 1 - independent backends: exactly one concurrent lease owner
+      ---
+      duration_ms: 965.1225
+      type: 'test'
+      ...
+    # Subtest: same conversation: second HTTP POST 409 and no additional AI
+    ok 2 - same conversation: second HTTP POST 409 and no additional AI
+      ---
+      duration_ms: 3227.3663
+      type: 'test'
+      ...
+    # Subtest: different conversations run concurrently; no DB held during AI
+    ok 3 - different conversations run concurrently; no DB held during AI
+      ---
+      duration_ms: 1516.2199
+      type: 'test'
+      ...
+    # Subtest: post-COMMIT context includes preceding saved turn, no B/V1 mixture
+    ok 4 - post-COMMIT context includes preceding saved turn, no B/V1 mixture
+      ---
+      duration_ms: 2837.0743
+      type: 'test'
+      ...
+    # Subtest: invalid/missing IDs never call AI
+    ok 5 - invalid/missing IDs never call AI
+      ---
+      duration_ms: 389.7048
+      type: 'test'
+      ...
+    # Subtest: AI/context/empty-answer failures preserve history and release ownership
+    ok 6 - AI/context/empty-answer failures preserve history and release ownership
+      ---
+      duration_ms: 4524.9812
+      type: 'test'
+      ...
+    # Subtest: INSERT failure rolls back and unlocks; existing history unchanged
+    ok 7 - INSERT failure rolls back and unlocks; existing history unchanged
+      ---
+      duration_ms: 2139.7599
+      type: 'test'
+      ...
+    # Subtest: COMMIT acknowledgement loss preserves saved turn and unknown outcome
+    ok 8 - COMMIT acknowledgement loss preserves saved turn and unknown outcome
+      ---
+      duration_ms: 2491.0271
+      type: 'test'
+      ...
+    # Subtest: expired old process cannot save or clear new ownership
+    ok 9 - expired old process cannot save or clear new ownership
+      ---
+      duration_ms: 3273.4826
+      type: 'test'
+      ...
+    # Subtest: failed cleanup is unsafe; expiry plus locked GET permits safe recovery
+    ok 10 - failed cleanup is unsafe; expiry plus locked GET permits safe recovery
+      ---
+      duration_ms: 3785.4551
+      type: 'test'
+      ...
+    # Subtest: save/expiry contention: GET fails safely while row locked, takeover follows COMMIT
+    ok 11 - save/expiry contention: GET fails safely while row locked, takeover follows COMMIT
+      ---
+      duration_ms: 6092.4312
+      type: 'test'
+      ...
+    # Subtest: row-lock timeout prevents AI and recovers after blocker rollback
+    ok 12 - row-lock timeout prevents AI and recovers after blocker rollback
+      ---
+      duration_ms: 2981.7267
+      type: 'test'
+      ...
+    # Subtest: pool acquisition bounded at 3s; late client released and max=2 preserved
+    ok 13 - pool acquisition bounded at 3s; late client released and max=2 preserved
+      ---
+      duration_ms: 3167.4204
+      type: 'test'
+      ...
+    # Subtest: SQL cancels near 3s and transaction-local timeouts do not affect V1
+    ok 14 - SQL cancels near 3s and transaction-local timeouts do not affect V1
+      ---
+      duration_ms: 3503.7161
+      type: 'test'
+      ...
+    # Subtest: DB lease clock offset fits 250ms transmission margin
+    ok 15 - DB lease clock offset fits 250ms transmission margin
+      ---
+      duration_ms: 836.0733
+      type: 'test'
+      ...
+    # Subtest: real 30s AI / 45s browser / 60s server deadlines with no auto resend
+    ok 16 - real 30s AI / 45s browser / 60s server deadlines with no auto resend
+      ---
+      duration_ms: 60862.487
+      type: 'test'
+      ...
+    # Subtest: owned fixtures removed; V1/TODO/products and all prior content unchanged
+    ok 17 - owned fixtures removed; V1/TODO/products and all prior content unchanged
+      ---
+      duration_ms: 0.6339
+      type: 'test'
+      ...
+    1..17
+ok 1 - TASK-V2-07 independent DB ownership, recovery and wall-clock deadlines
+  ---
+  duration_ms: 106316.9109
+  type: 'test'
+  ...
+1..1
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107058.4679

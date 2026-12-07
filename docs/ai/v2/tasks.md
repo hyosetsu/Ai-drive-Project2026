@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.16 |
+| バージョン | 1.17 |
 | 最終改訂日 | 2026-12-08 |
-| 状態 | TASK-V2-01～10完了、11以降未実施 |
+| 状態 | TASK-V2-01～11のローカル工程完了、12以降未実施 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.9、design.md Ver.1.18 |
+| 基準 | requirements.md Ver.2.9、design.md Ver.1.19 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -415,12 +415,12 @@ if ($tests.Count -eq 0) { throw 'V2テストがありません' }
 $tests | ForEach-Object { node --test $_.FullName; if ($LASTEXITCODE -ne 0) { throw '試験失敗' } }
 git diff --check
 ```
-上記は各ファイル作成済み・node:test利用確認後の例。既存テストも確認済みの方式で実行する。期待：適用対象全件合格、秘密値なし。
+上記は各ファイル作成済み・node:test利用確認後の例。TASK-V2-11の再実行は隔離DBを確認し、AI_V2_DB_TEST_ENABLED=trueでnode scripts/ai/v2/run-task11.cjs、その後node scripts/ai/v2/audit-task11.cjsを実行する。runnerはDBを直列実行し、過去証跡の変更を専用ファイルへ複写して元のバイト列を戻す。中断時は所有fixture・DB状態を確認してから--resumeで未完了工程のみ再開する。未完了をpassに書き換えない。
 
 **次へ進む条件**：全適用試験に実測・証跡・判定があり、不合格・未実施・検証不能を合格扱いしない。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：[04_test_results.md](04_test_results.md) TASK-V2-11節、evidence/task-v2-11-run.json・task-v2-11-matrix.json・task-v2-11-summary.json。
+- 判定：2026-12-08、ローカル適用範囲で完了。全433件合格（単体／模擬345・隔離DB88）。57件すべてに実測・証跡・判定を対応。50件合格、4件は停止模擬のみ一部合格で実環境未実施、3件はPreview未採用の対象外。実環境未実施を合格にせずTASK-V2-12へ明記。実AI0回・既存データ不変。全体受入は未完了。
 
 ### TASK-V2-12：環境別停止・Preview確認（採用時のみ有効化）
 
@@ -578,7 +578,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は5039b16でpush済み。TASK-V2-09はbe5e90bでpush済み。TASK-V2-10は未コミット、ソースハッシュを証跡に記録 |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は5039b16でpush済み。TASK-V2-09はbe5e90bでpush済み。TASK-V2-10は1cfd469でpush済み。TASK-V2-11は未コミット、ソースハッシュを証跡に記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
@@ -593,7 +593,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-01～10完了。今回JS構文確認・ビルド・模擬／回帰345件と実ブラウザ＋隔離DB送信・復帰が合格。11以降未実施 |
+| 総合判定 | TASK-V2-11のローカル適用範囲完了。433件合格、正式57件は合格50・一部合格4（実環境未実施）・適用対象外3。TASK-V2-12以降と全体受入は未完了 |
 
 ## 5. 標準課題と発展課題
 
@@ -636,3 +636,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.14 | 2026-12-07 | TASK-V2-07 pushとTASK-V2-08の模擬／実AI統合確認完了を記録 |
 | 1.15 | 2026-12-08 | TASK-V2-08 pushとTASK-V2-09の一覧・履歴・切替・停止画面完了を記録 |
 | 1.16 | 2026-12-08 | TASK-V2-09 pushとTASK-V2-10のAC6条件・二重送信・入力復帰検証完了を記録 |
+| 1.17 | 2026-12-08 | TASK-V2-10 push、TASK-V2-11ローカル工程の完了とTASK-V2-12の未実施範囲を記録 |

@@ -1,0 +1,179 @@
+TAP version 13
+# Subtest: TASK-V2-02 isolated PostgreSQL schema and constraints
+    # Subtest: column types, nullability, identity ALWAYS and timestamp defaults
+    ok 1 - column types, nullability, identity ALWAYS and timestamp defaults
+      ---
+      duration_ms: 6.0677
+      type: 'test'
+      ...
+    # Subtest: both primary keys and FK ON DELETE RESTRICT
+    ok 2 - both primary keys and FK ON DELETE RESTRICT
+      ---
+      duration_ms: 0.5408
+      type: 'test'
+      ...
+    # Subtest: named descending indexes include required leading keys
+    ok 3 - named descending indexes include required leading keys
+      ---
+      duration_ms: 0.5673
+      type: 'test'
+      ...
+    # Subtest: duplicate titles allowed; generated BIGINT IDs remain strings
+    ok 4 - duplicate titles allowed; generated BIGINT IDs remain strings
+      ---
+      duration_ms: 0.4609
+      type: 'test'
+      ...
+    # Subtest: title rejects null
+    ok 5 - title rejects null
+      ---
+      duration_ms: 321.9962
+      type: 'test'
+      ...
+    # Subtest: title rejects empty
+    ok 6 - title rejects empty
+      ---
+      duration_ms: 333.689
+      type: 'test'
+      ...
+    # Subtest: title rejects 41 code points
+    ok 7 - title rejects 41 code points
+      ---
+      duration_ms: 321.2133
+      type: 'test'
+      ...
+    # Subtest: title permits 1 and 40 Unicode code points
+    ok 8 - title permits 1 and 40 Unicode code points
+      ---
+      duration_ms: 162.5728
+      type: 'test'
+      ...
+    # Subtest: conversation identity rejects explicit ID
+    ok 9 - conversation identity rejects explicit ID
+      ---
+      duration_ms: 333.4627
+      type: 'test'
+      ...
+    # Subtest: token alone rejected
+    ok 10 - token alone rejected
+      ---
+      duration_ms: 333.1478
+      type: 'test'
+      ...
+    # Subtest: expiry alone rejected
+    ok 11 - expiry alone rejected
+      ---
+      duration_ms: 321.2619
+      type: 'test'
+      ...
+    # Subtest: processing pair allows both non-null and both null
+    ok 12 - processing pair allows both non-null and both null
+      ---
+      duration_ms: 163.5972
+      type: 'test'
+      ...
+    # Subtest: orphan turn rejected
+    ok 13 - orphan turn rejected
+      ---
+      duration_ms: 322.7803
+      type: 'test'
+      ...
+    # Subtest: null conversation rejected
+    ok 14 - null conversation rejected
+      ---
+      duration_ms: 325.0066
+      type: 'test'
+      ...
+    # Subtest: prompt rejects null
+    ok 15 - prompt rejects null
+      ---
+      duration_ms: 321.9073
+      type: 'test'
+      ...
+    # Subtest: prompt rejects empty
+    ok 16 - prompt rejects empty
+      ---
+      duration_ms: 327.9495
+      type: 'test'
+      ...
+    # Subtest: prompt rejects spaces
+    ok 17 - prompt rejects spaces
+      ---
+      duration_ms: 333.5458
+      type: 'test'
+      ...
+    # Subtest: prompt rejects 2001 code points
+    ok 18 - prompt rejects 2001 code points
+      ---
+      duration_ms: 332.0176
+      type: 'test'
+      ...
+    # Subtest: response rejects null
+    ok 19 - response rejects null
+      ---
+      duration_ms: 325.0846
+      type: 'test'
+      ...
+    # Subtest: response rejects empty
+    ok 20 - response rejects empty
+      ---
+      duration_ms: 320.9501
+      type: 'test'
+      ...
+    # Subtest: response rejects spaces
+    ok 21 - response rejects spaces
+      ---
+      duration_ms: 323.509
+      type: 'test'
+      ...
+    # Subtest: valid prompt boundaries 1 and 2000 code points
+    ok 22 - valid prompt boundaries 1 and 2000 code points
+      ---
+      duration_ms: 162.9596
+      type: 'test'
+      ...
+    # Subtest: turn identity rejects explicit ID
+    ok 23 - turn identity rejects explicit ID
+      ---
+      duration_ms: 321.9615
+      type: 'test'
+      ...
+    # Subtest: parent deletion restricted while turns exist
+    ok 24 - parent deletion restricted while turns exist
+      ---
+      duration_ms: 328.13
+      type: 'test'
+      ...
+    # Subtest: 21 same-time turns: stable ID DESC, latest 20/context 5, no deletion
+    ok 25 - 21 same-time turns: stable ID DESC, latest 20/context 5, no deletion
+      ---
+      duration_ms: 420.6963
+      type: 'test'
+      ...
+    # Subtest: zero orphan turns
+    ok 26 - zero orphan turns
+      ---
+      duration_ms: 81.0458
+      type: 'test'
+      ...
+    # Subtest: rollback removed all fixtures; existing V1/TODO/products unchanged
+    ok 27 - rollback removed all fixtures; existing V1/TODO/products unchanged
+      ---
+      duration_ms: 0.4161
+      type: 'test'
+      ...
+    1..27
+ok 1 - TASK-V2-02 isolated PostgreSQL schema and constraints
+  ---
+  duration_ms: 8949.3435
+  type: 'test'
+  ...
+1..1
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9354.0644
