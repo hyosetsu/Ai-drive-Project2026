@@ -6,7 +6,7 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.10 |
+| バージョン | 1.11 |
 | 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
 | 根拠 | `docs/ai/v2/requirements.md` Ver.2.7、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
@@ -180,7 +180,9 @@ API-V2-04（POST）は `{ "prompt": "追加質問" }` を受理し、DES-V2-29�
 
 **対応REQ：REQ-V2-12～14、25、29～32**
 
-JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（設計案）。全APIはno-store、成功／失敗は `success: true/false`。
+JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（TASK-V2-03実装済み）。全APIはno-store、成功／失敗は `success: true/false`。
+
+TASK-V2-03時点では4 APIのDB／生成／保存処理は未実装。ローカル許可時は入力検証後に501 NOT_IMPLEMENTED（固定メッセージ・no-store・requestId、POSTはnot_saved）を返す開発途中の応答とする。停止時503を優先する。正式な成功・不存在応答は後続TASKで置き換える。
 
 ### DES-V2-15：HTTPステータス・異常応答
 
@@ -867,7 +869,7 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
 | OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
 | OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
-| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387でpush済み |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afeでpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
@@ -909,3 +911,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.8 | 2026-12-06 | 代替採用範囲の限定・正式採用後のDRAFT接頭辞の定義。要件Ver.2.6に対応 |
 | 1.9 | 2026-12-07 | TASK-V2-01：原本調査・現行57件正式採用、REQ/DES対応表、実行環境・ブランチ記録 |
 | 1.10 | 2026-12-07 | TASK-V2-02のSQL040・DB試験と名称40コードポイント採用、ブランチpush状況を記録 |
+| 1.11 | 2026-12-07 | TASK-V2-03の停止優先・入力検証と開発途中501応答を記録。V1と分離したRouterを追加 |

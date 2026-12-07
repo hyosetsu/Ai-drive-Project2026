@@ -3,11 +3,13 @@ import path from 'path';
 import { pool } from './db';
 import { todoRouter } from './src/apps/todo/todoRouter';
 import { aiRouter } from './src/apps/ai/aiRouter';
+import { aiV2Router } from './src/apps/ai/v2/aiV2Router';
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
 
 // AI APIは既存の本文解析・静的配信より前に登録する。
+app.use('/api/ai/v2', aiV2Router);
 app.use('/api/ai', aiRouter);
 
 // TASK-06: /ai と /ai/ は静的HTMLを明示的に配信する。

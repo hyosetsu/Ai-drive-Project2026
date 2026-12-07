@@ -1,0 +1,44 @@
+{
+  "task": "TASK-V2-03",
+  "dateJst": "2026-12-07",
+  "baseCommit": "a516afea239d327ad60f263ea017161101dbe86b",
+  "status": "pass",
+  "build": "npm run build: exit 0",
+  "tests": {
+    "total": 170,
+    "passed": 170,
+    "failed": 0,
+    "skipped": 0,
+    "v1Existing": 71,
+    "v2New": 99,
+    "report": "task-v2-03-tests.tap"
+  },
+  "scope": "Local and simulated environments; real Preview/Production not tested or enabled. DB schema tests not rerun because schema is unchanged.",
+  "assertions": {
+    "stoppedParserCalls": 0,
+    "v2DatabaseCalls": 0,
+    "v2SdkImportsAtInitialization": 0,
+    "v2GeneratedRequests": 0,
+    "validKnownRoutes": "501 NOT_IMPLEMENTED",
+    "unknownAllowedRoute": "404 NOT_FOUND",
+    "responseCache": "no-store"
+  },
+  "unimplemented": [
+    "conversation listing and history reads",
+    "conversation existence checks (valid but missing ID)",
+    "initial and additional generation/save",
+    "V2 page and disabled-screen UI",
+    "preview enablement"
+  ],
+  "sourceSha256": {
+    "index.ts": "01226628c74f3cf0fd811522e4ed561cb73407116da9fb412fd6e7cf16635c9a",
+    "src/apps/ai/v2/aiV2Controller.ts": "014231bd54d45842f960498fc79439872384c6a1c740ffc538254b0562d99410",
+    "src/apps/ai/v2/aiV2Error.ts": "e8dd40e473e0ebbd978dd013598d21384f3ec3a5c263256e93fb1d5bacabdd69",
+    "src/apps/ai/v2/aiV2Middleware.ts": "57edc6ff8f5383570df5878edc44c8c84a78d2111d7284ca618d72c46176743f",
+    "src/apps/ai/v2/aiV2Router.ts": "e24472a964fe06eda3a556f2458240ade63a26d4912317b22ceeb2fa06c4368a",
+    "src/apps/ai/v2/aiV2Validation.ts": "5c7518b9cf47a71069dc7930fc987f53a3d2f2cbf80dd05252abacac6d9b7d7a",
+    "tests/ai/v2/validation.test.cjs": "0719c7b9ca1e4a1cb7047949c1927d1d64c04f06f0d371d2b5939a18464c6528",
+    "tests/ai/v2/middleware.test.cjs": "f4b2ec53c3defa0a9b06f7dc59d47ad1f9686d911def0c8396409a503a782d98",
+    "tests/ai/v2/routing.test.cjs": "670f471f55b6e3bebafe23830b12fe65fe9a7638ad85be4748b91b1f60ceee20"
+  }
+}

@@ -1,6 +1,6 @@
 # AI質問アプリV2 テスト結果・開始条件記録
 
-記録日：2026-12-07（日本時間）。記録対象はTASK-V2-01～02。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-03以降は未実施。
+記録日：2026-12-07（日本時間）。記録対象はTASK-V2-01～03。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-04以降は未実施。
 
 ## TASK-V2-01：判定と開始条件
 
@@ -92,7 +92,7 @@ Preview正常系・複数サーバー実行単位の試験はローカル採用�
 | 12/13（日） | 12・13・提出準備 | 2時間 | 1時間 |
 | 合計 | 02～13 | 26時間 | 6.5時間 |
 
-これは工程見積りの配分であり、後続TASKの実施・自動着手・提出の許可を意味しない。TASK-V2-02は後続の明示依頼により実施した。03以降には着手しない。キー設定待ちは解消済み。以降の実測で期限・予備への影響を再評価する。
+これは工程見積りの配分であり、後続TASKの実施・自動着手・提出の許可を意味しない。TASK-V2-02は後続の明示依頼により実施した。TASK-V2-03は後続の明示依頼で実施した。04以降には着手しない。キー設定待ちは解消済み。以降の実測で期限・予備への影響を再評価する。
 
 ## 隔離DB確定後のV1基準試験
 
@@ -123,7 +123,7 @@ node scripts/ai/v2/check-v1-baseline.cjs
 
 ## TASK-V2-02：V2テーブル・制約の追加
 
-**2026-12-07完了。TASK-V2-03は未着手。** TASK-V2-01はコミット[25ab387](https://github.com/hyosetsu/Ai-drive-Project2026/commit/25ab387233ed6e45bd74b43a872a2bec9269549f)としてorigin/feature/ai-app-v2へpush済み。試験57件正式採用と文書反映を確認してから本工程へ着手した。
+**2026-12-07完了。TASK-V2-03の開始条件成立（後続結果は本書TASK-V2-03節）。** TASK-V2-01はコミット[25ab387](https://github.com/hyosetsu/Ai-drive-Project2026/commit/25ab387233ed6e45bd74b43a872a2bec9269549f)としてorigin/feature/ai-app-v2へpush済み。試験57件正式採用と文書反映を確認してから本工程へ着手した。
 
 | 対象・確認 | 実測・結果 | 判定 |
 |---|---|---|
@@ -161,6 +161,39 @@ git diff --check
 
 TEST-DRAFT-40の本工程分（DB制約・同日時順序・保存件数）を確認した。HTTP履歴・画面・実AI文脈は後続工程で検証し、V2全体の受入完了とは扱わない。
 
+## TASK-V2-03：V2 Router・停止制御・入力検証
+
+**2026-12-07完了。TASK-V2-04は未着手。** TASK-V2-02はコミット[a516afe](https://github.com/hyosetsu/Ai-drive-Project2026/commit/a516afe)としてorigin/feature/ai-app-v2へpush済み。本工程ではV1ファイルの本処理・DB・許可条件を変更していない。
+
+| 対象 | 実測・判定 |
+|---|---|
+| Router登録順 | index.tsで/api/ai/v2→/api/ai→既存本文解析・静的配信。コンパイル済みentryを使うHTTP回帰試験で、V2の501／400／404／503がV1へ流れないことを確認 |
+| 停止優先 | リクエストID・no-store→停止判定→Encoding→Content-Type→POST JSON→ID／質問検証→Controller→404→例外。停止条件12種類×各7リクエストで503、本文パーサー呼出0回 |
+| ローカル許可 | NODE_ENV=development・VERCEL_ENV未設定・AI_V2_DEMO_ENABLED=true・実接続元loopbackの全条件が必要。127.0.0.1／::1／IPv4-mapped IPv6で許可。転送ヘッダー偽装では有効化しない |
+| 環境停止 | 未設定・空・false・TRUE・1、production、Preview、対象外、非loopbackは停止。Preview許可フラグ・指定ブランチ・ホストを模擬しても停止 |
+| JSON・通信 | strict:true・inflate:false・16384バイト。16383／16384は検証通過後501、16385は413 PAYLOAD_TOO_LARGE。不正JSON／本文／Content-Type／非UTF-8 charsetは400、圧縮指定は415 |
+| 質問 | promptだけを許可。文字列以外・空・前後空白/U+200Bのみ・2001コードポイント・NUL・孤立サロゲートは400。ASCII／絵文字の1・2000を受理。内部空白と指定外不可視文字・結合文字列を保持 |
+| ID | 正のBIGINTの正規10進文字列。Numberへ変換せず最大値を受理。0・符号・先頭ゼロ・小数・指数・上限超過・非ASCII数字を拒否。形式不正400。正常形式の不存在判定は未実装 |
+| 副作用0 | V2初期importでpg／db／SDKを禁止する検証を通過。V2 HTTP後のDB query／connect・模擬Gemini要求は0回。V2にModel／Service／SDK importなし |
+| 応答保護 | 全V2応答no-store、固定コード・メッセージ・UUID requestId。入力拒否等のPOSTはnot_saved。未知例外の500で保存成否を断定せず、秘密のsentinel・生例外を応答へ反映しない |
+| 未完成ルート | 許可時の4 APIは入力検証後501 NOT_IMPLEMENTED。未定義APIは404 NOT_FOUND。質問成功・会話不存在404・一覧／履歴取得成功を偽装しない |
+| V1・既存回帰 | V2拒否後もコンパイル済みentryでTOP・TODO・DB確認／サンプル・V1画面200、TODO CRUD、模擬SDK生成→V1 201→履歴200、V1停止503を確認。実DB／実AIの追加利用なし |
+| 検証結果 | npm run build終了0。V2新規99件＋既存71件＝170件合格、失敗・skipとも0。git diff --check合格 |
+
+証跡：[試験TAP](evidence/task-v2-03-tests.tap)、[集計・基準コミット・ソースハッシュ](evidence/task-v2-03-summary.json)。試験はvalidation.test.cjs・middleware.test.cjs・routing.test.cjsと既存5ファイル。routing.test.cjsはビルド済みindex.jsを実行し、DBとGemini接続だけを模擬する。初回の回帰試験では模擬TODO更新のSQL引数取り違え（値にIDを使った）があり、模擬を修正して全件再試験した。実アプリのTODO仕様は変更していない。
+
+再実行（リポジトリ直下）：
+
+```powershell
+npm run build
+node --test tests/ai/v2/validation.test.cjs tests/ai/v2/middleware.test.cjs tests/ai/v2/routing.test.cjs tests/ai/task04-call-count.test.cjs tests/ai/task08-boundaries.test.cjs tests/ai/task09-failures.test.cjs tests/ai/task10-history.test.cjs tests/ai/task12-preview-gate.test.cjs
+git diff --check
+```
+
+一覧・履歴のDB読取はTASK-V2-04、初回生成・保存は05、追加質問の排他・保存は07、V2画面・停止表示は09で実装する。正常IDの実在確認・保存不能AI回答・実環境Preview／Production・画面状態は未検証。Previewは本実装で有効化できない。現在の501は開発途中の明示応答であり、受入条件の成功／不存在応答ではない。
+
+TEST-DRAFT-14～18・20・21・43・44・46・A03・A08のうち、本工程の入力／停止API部分を検証した。19（不存在404）、43／44の画面、A08のAI回答検証など残部分を合格にしない。
+
 ## 現行V2試験の記録表
 
 試験仕様は2026-12-07正式採用済み、実測結果は未実施。全57件の操作・期待結果・REQはtasks.md §4.1、DES・網羅性はdesign.md DES-V2-48～51を参照する。後続工程で各行の実測・判定・証跡を追記する。TEST-DRAFT-48のV1基準は今回の部分結果を参照するが、V2追加後の回帰合格とは扱わない。
@@ -181,14 +214,14 @@ TEST-DRAFT-40の本工程分（DB制約・同日時順序・保存件数）を�
 | TEST-DRAFT-11 | L/U | 08、26 | Aの2回目は[user,model,user]、B初回は[user]を捕捉 | user/model交互・最後user | 未実施 | 未実施 |
 | TEST-DRAFT-12 | L/U | 09、27 | A/B/V1に固有の文字列を置き、模擬contents・DB保存先・画面を比較 | 文脈・保存先混入なし | 未実施 | 未実施 |
 | TEST-DRAFT-13 | L/U | 10 | 保存前の応答 | COMMIT前201なし | 未実施 | 未実施 |
-| TEST-DRAFT-14 | L/U | 12 | 未指定・null・型不正 | 400・AI/保存0回 | 未実施 | 未実施 |
-| TEST-DRAFT-15 | L/U | 12 | 空・空白・U+200Bのみ | 400 | 未実施 | 未実施 |
-| TEST-DRAFT-16 | L/U | 12 | 1・2000・2001文字 | 許可・許可・拒否 | 未実施 | 未実施 |
-| TEST-DRAFT-17 | L/U | 12 | Unicode境界・内部空白 | コードポイント判定 | 未実施 | 未実施 |
-| TEST-DRAFT-18 | L/U | 14 | GET/POSTのIDに0、-1、001、1e3、上限超過を指定 | 400・AI/保存0回 | 未実施 | 未実施 |
+| TEST-DRAFT-14 | L/U | 12 | 未指定・null・型不正 | 400・AI/保存0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-15 | L/U | 12 | 空・空白・U+200Bのみ | 400 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-16 | L/U | 12 | 1・2000・2001文字 | 許可・許可・拒否 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-17 | L/U | 12 | Unicode境界・内部空白 | コードポイント判定 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-18 | L/U | 14 | GET/POSTのIDに0、-1、001、1e3、上限超過を指定 | 400・AI/保存0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-19 | L/U | 14、24 | GET/POSTに形式正常かつDBに存在しないIDを指定 | 404・AI/保存0回 | 未実施 | 未実施 |
-| TEST-DRAFT-20 | L/U | 29 | JSON境界 | 16384許可・16385拒否 | 未実施 | 未実施 |
-| TEST-DRAFT-21 | L/U | 29、34 | 不正JSON・通信形式 | 所定4xx | 未実施 | 未実施 |
+| TEST-DRAFT-20 | L/U | 29 | JSON境界 | 16384許可・16385拒否 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-21 | L/U | 29、34 | 不正JSON・通信形式 | 所定4xx | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-22 | L/U | 13、15 | 一覧DB障害 | 503・空状態と区別 | 未実施 | 未実施 |
 | TEST-DRAFT-23 | L/U | 13、15 | 履歴取得障害 | 503・失敗表示 | 未実施 | 未実施 |
 | TEST-DRAFT-24 | L/U | 13、26 | 文脈取得失敗 | Gemini0回 | 未実施 | 未実施 |
@@ -210,18 +243,18 @@ TEST-DRAFT-40の本工程分（DB制約・同日時順序・保存件数）を�
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | TASK-V2-02 DB27項目合格、証跡task-v2-02-database.json | DB部分合格（後続のAPI/UI未実施） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | 未実施 | 未実施 |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | 未実施 | 未実施 |
-| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | 未実施 | 未実施 |
-| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | 未実施 | 未実施 |
+| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
+| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | 未実施 | 未実施 |
-| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | 未実施 | 未実施 |
+| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | 未実施 | 未実施 |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | 未実施 | 未実施 |
 | TEST-DRAFT-A01 | L/U | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる | 未実施 | 未実施 |
 | TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | 未実施 | 未実施 |
-| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | 未実施 | 未実施 |
+| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | 未実施 | 未実施 |
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | 未実施 | 未実施 |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | 未実施 | 未実施 |
 | TEST-DRAFT-A07 | L/U | 13、17、20、33 | 期限後の復旧確認中にDB障害 | 後続503、AI0回、保存成否断定なし。復旧後再確認 | 未実施 | 未実施 |
-| TEST-DRAFT-A08 | L/U | 12、13、16、30 | NUL・孤立サロゲート・正常ペア、保存不能AI回答 | 不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし | 未実施 | 未実施 |
+| TEST-DRAFT-A08 | L/U | 12、13、16、30 | NUL・孤立サロゲート・正常ペア、保存不能AI回答 | 不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-A09 | L/U | 08、13、26、31、33 | 文脈・出力予算境界（設定確定後） | 入力超過422 CONTEXT_LIMIT_EXCEEDED・AI生成0回、出力途中終了503 AI_OUTPUT_LIMIT、いずれも往復保存なし・入力保持・新規会話案内・履歴切捨てなし | 未実施 | 未実施 |
