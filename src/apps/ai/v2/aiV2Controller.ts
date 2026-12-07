@@ -1,3 +1,4 @@
+import { AiV2BudgetError } from './aiV2Gemini';
 import type { RequestHandler } from 'express';
 import { sendAiV2Error } from './aiV2Error';
 import { selectConversations, insertInitialConversation, AiV2SaveError } from './aiV2Model';
@@ -68,6 +69,7 @@ export function createAdditionalConversationHandler(overrides: Partial<Additiona
       else if (error instanceof AiV2ConversationBusyError) sendAiV2Error(res, 409, 'CONVERSATION_BUSY', 'not_saved');
       else if (error instanceof AiV2SaveError) sendAiV2Error(res, 503, 'SAVE_FAILED', 'not_saved');
       else if (error instanceof AiV2RequestDeadlineError) sendAiV2Error(res, 504, 'REQUEST_TIMEOUT', 'not_saved');
+      else if (error instanceof AiV2BudgetError) sendAiV2Error(res, error.kind === 'input' ? 422 : 503, error.kind === 'input' ? 'CONTEXT_LIMIT_EXCEEDED' : 'AI_OUTPUT_LIMIT', 'not_saved');
       else if (error instanceof AiV2ContextError) sendAiV2Error(res, 503, 'CONTEXT_UNAVAILABLE', 'not_saved');
       else if (error instanceof AiV2GenerationError && error.kind === 'timeout') sendAiV2Error(res, 504, 'AI_TIMEOUT', 'not_saved');
       else sendAiV2Error(res, 503, 'AI_UNAVAILABLE', 'not_saved');
@@ -114,7 +116,9 @@ export function createInitialConversationHandler(overrides: Partial<InitialConve
       saveAttempted = true;
       result = await dependencies.save(prompt, answer.trim(), conversationTitle(prompt), canStart);
     } catch (error) {
-      if (error instanceof AiV2SaveError) {
+      if (error instanceof AiV2BudgetError) {
+        sendAiV2Error(res, error.kind === 'input' ? 422 : 503, error.kind === 'input' ? 'CONTEXT_LIMIT_EXCEEDED' : 'AI_OUTPUT_LIMIT', 'not_saved');
+      } else if (error instanceof AiV2SaveError) {
         sendAiV2Error(res, 503, error.kind === 'unknown' ? 'SAVE_RESULT_UNKNOWN' : 'SAVE_FAILED', error.kind === 'unknown' ? 'unknown' : 'not_saved');
       } else if (error instanceof AiV2RequestDeadlineError) {
         sendAiV2Error(res, 504, 'REQUEST_TIMEOUT', 'not_saved');

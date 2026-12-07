@@ -1,6 +1,6 @@
 # AI質問アプリV2 テスト結果・開始条件記録
 
-記録日：2026-12-07（日本時間）。記録対象はTASK-V2-01～07。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-08以降は未実施。
+記録日：2026-12-07（日本時間）。記録対象はTASK-V2-01～08。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-09以降は未実施。
 
 ## TASK-V2-01：判定と開始条件
 
@@ -362,6 +362,53 @@ node scripts/ai/v2/check-browser-deadline.cjs
 # 表示されたloopback URLをブラウザで開き、45秒のAbortError記録を確認
 ```
 
+## TASK-V2-08：実Gemini接続・API統合確認
+
+**2026-12-07完了。TASK-V2-09は未着手。** TASK-V2-07は[f2502db](https://github.com/hyosetsu/Ai-drive-Project2026/commit/f2502db)としてorigin/feature/ai-app-v2へpush済み。TASK-V2-08は未コミット。従来節の「実AI未接続」は各工程終了時の履歴であり、本節が現在の実装状況。
+
+### SDK・モデル・予算
+
+標準V2 Serviceを実Geminiへ接続した。SDKは既存の@google/genai 3.6.1、モデルはgemini-3.5-flash-liteを維持し、V1のServiceは変更していない。型チェックに加えて実モデルGETで入力上限1,048,576／出力上限65,536を確認した。初回は今回質問だけ、追加はサーバーが選んだ同会話の最新5往復＋今回質問。contents全体の比較は模擬試験を合否根拠とし、回答文の正しさで代用しない。
+
+実呼出し前にdesign.md DES-V2-27へ入力contents JSON 32,768 UTF-8バイト・8,192トークン、出力1,024トークン、実確認3生成・概算$0.02の予算を記録した。countTokensで全contentsを計測し、超過422 CONTEXT_LIMIT_EXCEEDED、出力MAX_TOKENS／CONTINUATION等は503 AI_OUTPUT_LIMIT。いずれもnot_savedで保存せず、追加時は自己排他解除。トークン数不明／計測失敗時も生成しない。予算のために履歴を削らない。入力保持・画面案内はTASK-V2-09・10で実装する。
+
+SDKは認証キー確認後に遅延ロードし、retryOptions.attempts=1、automaticContinuation=false、candidateCount=1、maxOutputTokens=1024を指定する。countTokensと生成で1つの30秒以内の待機予算を共有し、親の中断も伝達する。STOPの単一候補の平文だけを保存対象とし、thought・空白・保存不能文字・拒否・未完了・ツール回答を正常保存しない。SDKの生例外や応答本文を通常ログ・証跡に出していない。
+
+料金の根拠は[公式モデル・料金表](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)。確認時のStandard有料単価で1生成の上限概算$0.00502、3生成$0.0151。実際の請求／アカウント割当・無料枠適用は未取得であり、契約は変更していない。全利用者・日次の課金上限を保証する機能は含めず、ローカル限定・フラグ停止を採用条件とする。SDKの中断は提供者側の処理・課金停止を保証しない（[公式SDKのAbortSignal説明](https://googleapis.github.io/js-genai/release_docs/interfaces/types.GenerateContentConfig.html)）。
+
+### 実測・検証
+
+| 確認 | 結果 |
+|---|---|
+| ビルド・模擬／回帰 | build成功、288件合格（新規41件）。予算境界、終了理由、SDK設定、認証欠如、HTTP障害分類、計測・生成中断、初回／追加の未保存分類、既存V1回帰を含む |
+| 模擬SDK＋実DB | 5件合格（親含む）。初回／追加の入力・出力超過4条件で件数不変・processing:false・入力超過の生成0回 |
+| 実Gemini＋API＋実DB | 5件合格（親含む）。A初回201→A追加201→B初回201、A=65に2往復、B=66に1往復。会話2・往復3、一覧・履歴・保存本文一致 |
+| 実生成回数・時間 | 3回のみ（countTokensも3回）。生成部分639／549／484ms、API各検証1.870／2.096／1.125秒。いずれも30秒以内、STOP、再試行・自動継続なし |
+| 利用量 | 入力21+36+11=68、出力2+3+2=7トークン。上記単価による参考概算$0.0000379、実請求額ではない |
+| データ保全 | 所有fixtureのみ削除。前後のV1=1、TODO=0、products=3、V2会話=0／往復=0、全内容ハッシュ一致 |
+| 実行環境 | Node 24.23.0・Windows・ローカル単一プロセス・既存専用DB ai_v2_development。Preview有効化・デプロイなし |
+
+最初の実接続はモデル情報GET前のTLS証明書エラーで失敗し、生成0回・DB不変だった。秘密値を含まない分類でUNABLE_TO_VERIFY_LEAF_SIGNATUREを確認し、Node --use-system-caでモデルGET成功後に再実行して全件合格。失敗証跡task-v2-08-live-attempt1.json/.tapも保持する。TLS検証は無効化していない。
+
+追加した標準Service呼出し試験はtsxの読取専用exportを差し替えようとして失敗したため、生成済みCommonJSのテスト境界へ修正し、全288件を再実行して合格した。製品の制限値は緩和していない。
+
+証跡：[task-v2-08-summary.json](evidence/task-v2-08-summary.json)、task-v2-08-tests.tap、task-v2-08-db-mock.json/.tap、task-v2-08-live.json/.tap。実API試験はサーバー側factoryに実SDKの計測用ラッパーを注入し、同じ製品の生成関数を使用した。標準Serviceからその生成関数への委譲もビルド済みコードで模擬確認済み。ブラウザ用のmock切替や秘密値の公開は追加していない。
+
+再実行手順（DB試験は直列、実AI試験は明示的に有効化した場合のみ課金が発生し得る）：
+
+```powershell
+npm run build
+node --test tests/ai/v2/gemini.test.cjs tests/ai/v2/concurrency.test.cjs tests/ai/v2/context.test.cjs tests/ai/v2/initial.test.cjs tests/ai/v2/validation.test.cjs tests/ai/v2/middleware.test.cjs tests/ai/v2/routing.test.cjs tests/ai/v2/conversations.test.cjs tests/ai/task04-call-count.test.cjs tests/ai/task08-boundaries.test.cjs tests/ai/task09-failures.test.cjs tests/ai/task10-history.test.cjs tests/ai/task12-preview-gate.test.cjs
+$env:AI_V2_DB_TEST_ENABLED='true'
+node --test tests/ai/v2/gemini.integration.test.cjs
+$env:AI_V2_REAL_AI_TEST_ENABLED='true'
+node --use-system-ca --test tests/ai/v2/gemini.integration.test.cjs
+Remove-Item Env:AI_V2_REAL_AI_TEST_ENABLED
+Remove-Item Env:AI_V2_DB_TEST_ENABLED
+```
+
+手動起動で同じWindows証明書環境を使う場合は、PowerShellで起動前に $env:NODE_USE_SYSTEM_CA='1' を設定してからnpm run devを実行する。dotenv読み込み後の設定だけではNode起動時の証明書設定は変わらない。今回終了時の.envのV2許可フラグはfalse、試験サーバーは停止済み。
+
 ## 現行V2試験の記録表
 
 試験仕様は2026-12-07正式採用済み。実測は各工程の該当部分のみ記録する。全57件の操作・期待結果・REQはtasks.md §4.1、DES・網羅性はdesign.md DES-V2-48～51を参照する。後続工程で各行の実測・判定・証跡を追記する。TEST-DRAFT-48のV1基準は今回の部分結果を参照するが、V2追加後の回帰合格とは扱わない。
@@ -376,12 +423,12 @@ node scripts/ai/v2/check-browser-deadline.cjs
 | TEST-DRAFT-05 | L/U | 05 | 再読み込み後の再開 | 一覧から選択・追加質問可能 | 未実施 | 未実施 |
 | TEST-DRAFT-06 | L/U | 06、25、28 | 21往復以上 | API降順・画面古い順 | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
 | TEST-DRAFT-07 | L/U | 03、15 | 一覧0件 | 200・空配列 | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
-| TEST-DRAFT-08 | L/U | 07、10、22、23 | 初回質問 | 会話1・往復1・201 | TASK-V2-05、初回API／DB証跡参照 | 初回API／保存部分合格、UI・追加質問は後続 |
-| TEST-DRAFT-09 | L/U | 07、10、23 | A初回後に同じIDへ追加POST、DB行数と模擬contentsを確認 | 同じ会話に往復1・201 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-10 | L/U | 08、26 | 0/1/5/6往復をfixtureで用意し追加質問のcontentsを比較 | 文脈0・1・5・5往復 | TASK-V2-06、contents全体・TAP証跡参照 | 文脈単体部分合格、保存先・UI等は後続 |
-| TEST-DRAFT-11 | L/U | 08、26 | Aの2回目は[user,model,user]、B初回は[user]を捕捉 | user/model交互・最後user | TASK-V2-06、contents全体・TAP証跡参照 | 文脈単体部分合格、保存先・UI等は後続 |
-| TEST-DRAFT-12 | L/U | 09、27 | A/B/V1に固有の文字列を置き、模擬contents・DB保存先・画面を比較 | 文脈・保存先混入なし | TASK-V2-06、contents全体・TAP証跡参照 | 文脈単体部分合格、保存先・UI等は後続 |
-| TEST-DRAFT-13 | L/U | 10 | 保存前の応答 | COMMIT前201なし | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
+| TEST-DRAFT-08 | L/U | 07、10、22、23 | 初回質問 | 会話1・往復1・201 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-09 | L/U | 07、10、23 | A初回後に同じIDへ追加POST、DB行数と模擬contentsを確認 | 同じ会話に往復1・201 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-10 | L/U | 08、26 | 0/1/5/6往復をfixtureで用意し追加質問のcontentsを比較 | 文脈0・1・5・5往復 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-11 | L/U | 08、26 | Aの2回目は[user,model,user]、B初回は[user]を捕捉 | user/model交互・最後user | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-12 | L/U | 09、27 | A/B/V1に固有の文字列を置き、模擬contents・DB保存先・画面を比較 | 文脈・保存先混入なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-13 | L/U | 10 | 保存前の応答 | COMMIT前201なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-14 | L/U | 12 | 未指定・null・型不正 | 400・AI/保存0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-15 | L/U | 12 | 空・空白・U+200Bのみ | 400 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-16 | L/U | 12 | 1・2000・2001文字 | 許可・許可・拒否 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
@@ -393,7 +440,7 @@ node scripts/ai/v2/check-browser-deadline.cjs
 | TEST-DRAFT-22 | L/U | 13、15 | 一覧DB障害 | 503・空状態と区別 | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
 | TEST-DRAFT-23 | L/U | 13、15 | 履歴取得障害 | 503・失敗表示 | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
 | TEST-DRAFT-24 | L/U | 13、26 | 文脈取得失敗 | Gemini0回 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-25 | L/U | 13、16、18 | 模擬AI例外と空白回答を別々に注入 | 保存・再試行なし | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
+| TEST-DRAFT-25 | L/U | 13、16、18 | 模擬AI例外と空白回答を別々に注入 | 保存・再試行なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-26 | L/U | 16、22 | 初回の会話INSERT成功後、往復INSERTを失敗させROLLBACK確認 | 部分保存なし | TASK-V2-05、初回API／DB証跡参照 | 初回API／保存部分合格、UI・追加質問は後続 |
 | TEST-DRAFT-27 | L/U | 16、23 | 追加往復INSERT失敗を注入し前後の履歴を比較 | 既存履歴維持 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-28 | L/U | 17、23 | COMMIT成功後にHTTP応答を遮断しDB保存とUI結果不明を確認 | 保存維持・結果不明 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
@@ -407,7 +454,7 @@ node scripts/ai/v2/check-browser-deadline.cjs
 | TEST-DRAFT-36 | L/U | 20 | 正常・失敗後排他解除 | 安全に追加質問可能 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-37 | L/U | 20、33 | 期限切れ旧トークンを保持した処理を新取得後に復帰させる | 安全失効・旧処理保存禁止 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-38 | L/U | 20、33 | 独立接続で保存トランザクションと失効取得を競合させる | 二重所有・不正解除なし | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
+| TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | 未実施 | 未実施 |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | 未実施 | 未実施 |
@@ -424,5 +471,5 @@ node scripts/ai/v2/check-browser-deadline.cjs
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | 未実施 | 未実施 |
 | TEST-DRAFT-A07 | L/U | 13、17、20、33 | 期限後の復旧確認中にDB障害 | 後続503、AI0回、保存成否断定なし。復旧後再確認 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-A08 | L/U | 12、13、16、30 | NUL・孤立サロゲート・正常ペア、保存不能AI回答 | 不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
-| TEST-DRAFT-A09 | L/U | 08、13、26、31、33 | 文脈・出力予算境界（設定確定後） | 入力超過422 CONTEXT_LIMIT_EXCEEDED・AI生成0回、出力途中終了503 AI_OUTPUT_LIMIT、いずれも往復保存なし・入力保持・新規会話案内・履歴切捨てなし | 未実施 | 未実施 |
+| TEST-DRAFT-A08 | L/U | 12、13、16、30 | NUL・孤立サロゲート・正常ペア、保存不能AI回答 | 不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-A09 | L/U | 08、13、26、31、33 | 文脈・出力予算境界（設定確定後） | 入力超過422 CONTEXT_LIMIT_EXCEEDED・AI生成0回、出力途中終了503 AI_OUTPUT_LIMIT、いずれも往復保存なし・入力保持・新規会話案内・履歴切捨てなし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |

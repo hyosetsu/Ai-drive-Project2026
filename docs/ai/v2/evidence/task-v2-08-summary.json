@@ -1,0 +1,55 @@
+{
+  "task": "TASK-V2-08",
+  "status": "pass",
+  "recordedAt": "2026-12-07T09:26:24.040Z",
+  "baseCommit": "f2502db6805232239bd1ae1258487961187a94d9",
+  "workingChangesCommitted": false,
+  "build": "pass",
+  "mockRegressionTests": 288,
+  "dbMockNodeTests": 5,
+  "liveNodeTests": 5,
+  "realGenerationCalls": 3,
+  "realCountTokensCalls": 3,
+  "model": {
+    "name": "models/gemini-3.5-flash-lite",
+    "inputTokenLimit": 1048576,
+    "outputTokenLimit": 65536
+  },
+  "sdkVersion": "3.6.1",
+  "inputBytes": 32768,
+  "inputTokens": 8192,
+  "outputTokens": 1024,
+  "validationBudgetUsd": 0.02,
+  "observedTokenPriceEstimateUsd": 0.0000379,
+  "actualBillVerified": false,
+  "previewEnabled": false,
+  "nextTaskStarted": false,
+  "sourceSha256": {
+    "src/apps/ai/v2/aiV2Controller.ts": "bf0bc7737ad66d90106852f33eb1f67081d6fb294f97ebe3e87f03ae87612724",
+    "src/apps/ai/v2/aiV2Error.ts": "3b59242c7a6e449ee5fd1a324f15e94edeb42fcaf6ba709133374d46c071b162",
+    "src/apps/ai/v2/aiV2Gemini.ts": "48e6ac5c22ebdec352312519020d5292e53b08d5a21282e3b540d8cace537344",
+    "src/apps/ai/v2/aiV2Service.ts": "c47ed22cd970c45e993db26855122c875dd0610dbdf50be710ba3f8d6cc66c57",
+    "tests/ai/v2/gemini.integration.test.cjs": "99cfa9993787ea4800f8ef81013c259f3a2f0fcad9a1b26419092a731d7e66f3",
+    "tests/ai/v2/gemini.test.cjs": "291cdec60884aad5c6fea294c5244a26b448bcb174ddd9e713795a400bf8ca8f"
+  },
+  "evidence": [
+    "task-v2-08-tests.tap",
+    "task-v2-08-db-mock.json",
+    "task-v2-08-db-mock.tap",
+    "task-v2-08-live.json",
+    "task-v2-08-live.tap"
+  ],
+  "initialFailure": {
+    "stage": "model metadata GET",
+    "generationCalls": 0,
+    "causeCode": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+    "resolution": "Node --use-system-ca, TLS verification retained",
+    "evidence": "task-v2-08-live-attempt1.json"
+  },
+  "limitations": [
+    "V2 UI input preservation and browser integration remain TASK-V2-09/10",
+    "SDK abort does not guarantee remote generation or billing cancellation",
+    "Account-specific billing/quota was not read or modified",
+    "Adopted environment remains local single process; V2 flags false"
+  ]
+}

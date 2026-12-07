@@ -3,7 +3,7 @@ import type { ErrorRequestHandler, Response } from 'express';
 type AiV2ErrorCode = 'DEMO_DISABLED' | 'UNSUPPORTED_CONTENT_ENCODING'
   | 'INVALID_BODY' | 'INVALID_PROMPT' | 'INVALID_CONVERSATION_ID'
   | 'CONVERSATION_NOT_FOUND' | 'CONVERSATIONS_UNAVAILABLE' | 'HISTORY_UNAVAILABLE'
-  | 'AI_UNAVAILABLE' | 'AI_TIMEOUT' | 'REQUEST_TIMEOUT' | 'SAVE_FAILED' | 'SAVE_RESULT_UNKNOWN'
+  | 'CONTEXT_LIMIT_EXCEEDED' | 'AI_OUTPUT_LIMIT' | 'AI_UNAVAILABLE' | 'AI_TIMEOUT' | 'REQUEST_TIMEOUT' | 'SAVE_FAILED' | 'SAVE_RESULT_UNKNOWN'
   | 'CONVERSATION_BUSY' | 'CONVERSATION_STATE_UNAVAILABLE' | 'CONTEXT_UNAVAILABLE'
   | 'PAYLOAD_TOO_LARGE' | 'NOT_FOUND' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED';
 
@@ -16,6 +16,8 @@ const messages: Record<AiV2ErrorCode, string> = {
   CONVERSATION_NOT_FOUND: '会話が見つかりません',
   CONVERSATIONS_UNAVAILABLE: '会話一覧を取得できませんでした',
   HISTORY_UNAVAILABLE: '履歴を取得できませんでした',
+  CONTEXT_LIMIT_EXCEEDED: '会話が入力上限を超えています。質問を短くするか新しい会話を開始してください',
+  AI_OUTPUT_LIMIT: '回答が出力上限に達しました。質問を修正するか新しい会話を開始してください',
   AI_UNAVAILABLE: 'AIの回答を取得できませんでした',
   CONVERSATION_BUSY: 'この会話は処理中です。履歴を確認してください',
   CONVERSATION_STATE_UNAVAILABLE: '会話の処理状態を確認できません。しばらくして履歴を確認してください',

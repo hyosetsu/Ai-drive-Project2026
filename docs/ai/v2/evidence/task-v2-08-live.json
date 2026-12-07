@@ -1,0 +1,105 @@
+{
+  "task": "TASK-V2-08",
+  "mode": "live",
+  "status": "pass",
+  "startedAt": "2026-12-07T09:22:45.561Z",
+  "checks": [
+    {
+      "name": "A initial real Gemini: committed conversation and one turn",
+      "status": "pass"
+    },
+    {
+      "name": "A additional real Gemini: same conversation, prior contents and atomic save",
+      "status": "pass"
+    },
+    {
+      "name": "B initial real Gemini: separate conversation",
+      "status": "pass"
+    },
+    {
+      "name": "API list and persisted A/B history agree; no V1 save",
+      "status": "pass"
+    }
+  ],
+  "countCalls": 3,
+  "generationCalls": 3,
+  "usage": [
+    {
+      "elapsedMs": 639.4005,
+      "promptTokens": 21,
+      "candidateTokens": 2,
+      "totalTokens": 23,
+      "finishReason": "STOP"
+    },
+    {
+      "elapsedMs": 548.5856000000003,
+      "promptTokens": 36,
+      "candidateTokens": 3,
+      "totalTokens": 39,
+      "finishReason": "STOP"
+    },
+    {
+      "elapsedMs": 483.64879999999994,
+      "promptTokens": 11,
+      "candidateTokens": 2,
+      "totalTokens": 13,
+      "finishReason": "STOP"
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "modelMetadata": {
+    "name": "models/gemini-3.5-flash-lite",
+    "inputTokenLimit": 1048576,
+    "outputTokenLimit": 65536
+  },
+  "fixtureIds": [
+    "65",
+    "66"
+  ],
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "cleanup": "pass",
+  "finishedAt": "2026-12-07T09:22:54.985Z"
+}

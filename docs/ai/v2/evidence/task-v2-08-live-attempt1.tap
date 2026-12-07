@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: TASK-V2-08 Gemini API and isolated DB integration
+not ok 1 - TASK-V2-08 Gemini API and isolated DB integration
+  ---
+  duration_ms: 1831.8826
+  type: 'test'
+  location: 'D:\\Users\\user\\Desktop\\Ai\\Ai-drive-Project2026\\tests\\ai\\v2\\gemini.integration.test.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'fail' !== 'pass'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pass'
+  actual: 'fail'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\Users\user\Desktop\Ai\Ai-drive-Project2026\tests\ai\v2\gemini.integration.test.cjs:69:289)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2542.8574

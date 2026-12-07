@@ -6,10 +6,10 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.15 |
+| バージョン | 1.16 |
 | 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
-| 根拠 | `docs/ai/v2/requirements.md` Ver.2.8、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
+| 根拠 | `docs/ai/v2/requirements.md` Ver.2.9、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
 | 状態 | 設計レビュー前 |
 
 要件・保証範囲はrequirements.md、実装工程・実行手順はtasks.mdを正とする。本書は設計・試験仕様を定義する。コード・DB・デプロイは変更しない。
@@ -319,7 +319,7 @@ TASK-V2-06でselectConversationContext（Model）・additionalContents（Service
 [{"role":"user","parts":[{"text":"過去質問"}]},{"role":"model","parts":[{"text":"過去回答"}]},{"role":"user","parts":[{"text":"今回質問"}]}]
 ```
 
-文脈総量とモデルの入力上限・出力上限・費用予算はOPEN-V2-21で決定する。最新5往復を無断で切り捨てない。入力予算超過時はAI生成前に422 CONTEXT_LIMIT_EXCEEDED（saveState: not_saved）で拒否し、取得済みの自己排他を安全に解除する。入力保持・質問短縮または新規会話を案内する。出力上限による途中終了は503 AI_OUTPUT_LIMIT（saveState: not_saved、未保存確定時）とし、部分回答を保存しない。入力予算の計測方式・上限値・出力上限・費用は開発者が実AI接続前に確定する。計測は追加の回答生成を行わず、計測失敗時は生成を中止する。
+文脈総量とモデルの入力上限・出力上限・費用予算はTASK-V2-08で決定・検証済み（DES-V2-27）。最新5往復を無断で切り捨てない。入力予算超過時はAI生成前に422 CONTEXT_LIMIT_EXCEEDED（saveState: not_saved）で拒否し、取得済みの自己排他を安全に解除する。入力保持・質問短縮または新規会話を案内する。出力上限による途中終了は503 AI_OUTPUT_LIMIT（saveState: not_saved、未保存確定時）とし、部分回答を保存しない。入力予算の計測方式・上限値・出力上限・費用は開発者が実AI接続前に確定する。計測は追加の回答生成を行わず、計測失敗時は生成を中止する。
 
 文脈取得失敗時はAI生成を中止し、単発質問への代替処理や別会話・V1履歴の使用は禁止。
 
@@ -327,7 +327,13 @@ TASK-V2-06でselectConversationContext（Model）・additionalContents（Service
 
 **対応REQ：REQ-V2-08、10、13、18、31、33**
 
-V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`、生成時に遅延SDK初期化。`models.generateContent` に `contents` を渡し、`retryOptions.attempts: 1`（再試行なし）、`automaticContinuation: false`、`abortSignal` を使用する。30秒を参考とし期限はDES-V2-31。非ストリーミング・平文回答、trim後空文字や取得失敗は保存しない。SDK互換性・モデル利用可否は要確認。生の例外・応答全体のログ出力は禁止。
+V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`、生成時に遅延SDK初期化。`models.generateContent` に `contents` を渡し、`retryOptions.attempts: 1`（再試行なし）、`automaticContinuation: false`、`abortSignal` を使用する。30秒を参考とし期限はDES-V2-31。非ストリーミング・平文回答、trim後空文字や取得失敗は保存しない。TASK-V2-08でSDK 3.6.1の型・模擬試験・実モデル情報・実生成3回が合格。生の例外・応答全体のログ出力は禁止。
+
+TASK-V2-08開始時の予算決定（2026-12-07）：テキストのみ、入力contents全体のUTF-8 JSON 32,768バイト以下、countTokensで8,192トークン以下、maxOutputTokens=1,024、candidateCount=1。直近5往復を予算のために削らない。バイト／トークン超過は422 CONTEXT_LIMIT_EXCEEDED、MAX_TOKENS・CONTINUATION等の未完了回答は503 AI_OUTPUT_LIMIT。いずれも保存なし・自己排他解除・自動再試行なし。UIの入力保持はTASK-V2-09・10で実装する。countTokensと生成を合計して既存AI待機30秒／サーバー残時間以内に収める。countTokens失敗は生成しない。SDKは3.6.1を維持する。
+
+費用条件：公式モデルページ（https://aistudio.google.com/docs/models/gemini-3.5-flash-lite 、2026-12-07参照）のStandard有料単価は入力$0.30／出力（thinking込み）$2.50 per 1M tokens。モデル上限は入力1,048,576／出力65,536。採用上限で1生成あたり約$0.00502、本工程の実生成3回は概算$0.0151以内（税・為替・提供者の実請求は別）。無料枠適用を仮定せず、実確認予算を$0.02とする。課金契約は変更せず、APIのアカウント別割当・請求額はこのアプリでは確認できない。ツール・検索・キャッシュ・自動継続を使わない。日次・全利用者の費用上限を実装したという意味ではなく、ローカル限定・手動停止を採用条件とする。
+
+実測・採用条件：実Gemini生成3回はSTOPで完了し、生成部分0.484～0.639秒、初回／追加APIの試験全体1.125～2.096秒で30秒以内。Windowsの同一証明書環境ではNode 24の --use-system-ca または起動前の NODE_USE_SYSTEM_CA=1 を使用する。TLS検証は維持する。生成失敗時に別モデルへ切り替えたり自動再送したりしない。SDKのAbortSignalはクライアント側の中断で、提供者側の処理停止・課金停止を保証しない（[公式SDK](https://googleapis.github.io/js-genai/release_docs/interfaces/types.GenerateContentConfig.html)）。
 
 ### DES-V2-28：初回質問シーケンス
 
@@ -869,11 +875,11 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-03 | 名称最大文字数 | 40コードポイント採用、TASK-V2-02のDB境界試験合格 |
 | OPEN-V2-04 | 一覧上限・保持期間 | 2026-12-07：今週のローカル専用DBで全件取得・自動削除なし。長期／大規模運用は対象外、必要時に要件見直し |
 | OPEN-V2-05 | V1関連ファイル | 2026-12-07：Controller・Error・UI・Model・Router・SQL・既存試験の配置と実装を確認。実HTTP27チェック合格、実AI201と保存／履歴一致を含む（04_test_results.md） |
-| OPEN-V2-06 | SDK・モデル | V1継承・V2未検証 |
+| OPEN-V2-06 | SDK・モデル | TASK-V2-08でSDK 3.6.1／gemini-3.5-flash-liteの実接続合格。WindowsではNode --use-system-caが必要 |
 | OPEN-V2-07 | 期限 | TASK-V2-07で30・45・60秒をローカル採用・実測済み。DES-V2-31参照 |
 | OPEN-V2-08 | Vercel実行時間上限 | ローカルのみ採用のため対象外。Preview有効化前に再確認 |
 | OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
-| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769df、04は6574bbf、05はd304593、06は630a641でpush済み |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769df、04は6574bbf、05はd304593、06は630a641、07はf2502dbでpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | TASK-V2-07で接続3秒・SQL3秒・ロック1秒・ドライバ4秒・アイドルTX5秒採用、実測済み |
 | OPEN-V2-13 | 排他・時刻整合性 | TASK-V2-07でローカル・独立DB接続の競合／旧処理復帰／復旧を検証済み。Preview複数実行単位は対象外 |
@@ -884,7 +890,7 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-18 | 保存不能文字 | 拒否方針決定・実装試験待ち |
 | OPEN-V2-19 | HTTPエラー仕様 | V1命名・形式整合要確認 |
 | OPEN-V2-20 | 授業時間内実現性 | TASK-V2-01でDEC-V2-11・12を記録し工程見積り。ローカル先行を推奨 |
-| OPEN-V2-21 | 文脈総量・Gemini入力／出力上限・費用 | モデルとSDKの上限、出力上限、入力予算を実AI接続前に確認・決定 |
+| OPEN-V2-21 | 文脈総量・Gemini入力／出力上限・費用 | TASK-V2-08で入力32KiB・8,192トークン、出力1,024トークン採用、境界／実接続合格。費用と保証条件はDES-V2-27 |
 
 要件保証範囲を変更する場合は要件定義書を更新し、設計だけで無断変更しない。
 
@@ -920,3 +926,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.13 | 2026-12-07 | TASK-V2-05初回POST・原子保存・期限確認、模擬AI注入と実接続未実装範囲を記録 |
 | 1.14 | 2026-12-07 | TASK-V2-06の文脈Model・Serviceと0/1/5/6往復contents検証、07での統合条件を記録 |
 | 1.15 | 2026-12-07 | 追加POST・DB排他・安全な履歴復旧、DB待機上限と期限実測を記録 |
+| 1.16 | 2026-12-07 | TASK-V2-08の実SDK接続・予算・中断条件・Windows起動条件を記録 |

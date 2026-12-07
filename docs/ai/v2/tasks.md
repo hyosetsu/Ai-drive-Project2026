@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.13 |
+| バージョン | 1.14 |
 | 最終改訂日 | 2026-12-07 |
-| 状態 | TASK-V2-01～07完了、08以降未実施 |
+| 状態 | TASK-V2-01～08完了、09以降未実施 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.8、design.md Ver.1.15 |
+| 基準 | requirements.md Ver.2.9、design.md Ver.1.16 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -341,8 +341,8 @@ curl.exe -i "$root/$B/turns"
 
 **次へ進む条件**：模擬試験と必要最小限の実AI確認を記録。SDK・モデル・期限が成立しない場合は設計確認へ戻る。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：[04_test_results.md](04_test_results.md) TASK-V2-08節、evidence/task-v2-08-summary.json。
+- 判定：2026-12-07完了。SDK・モデル・期限・入力／出力予算・固定エラーを確認。模擬／回帰288件、隔離DB模擬5件・実Gemini統合5件合格。実生成3回。Windowsでは起動前にNODE_USE_SYSTEM_CA=1を設定。V2画面・Preview正常系は今回対象外。TASK-V2-09未着手。
 
 ### TASK-V2-09：V2画面・一覧・切替・再開
 
@@ -578,7 +578,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07は未コミット、ソースハッシュを証跡に記録 |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は未コミット、ソースハッシュを証跡に記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
@@ -587,13 +587,13 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 試験確定方式・判断日・原本対応・枝番・未確認範囲 | 2026-12-07操作8：現行57件正式採用。旧版本文・全枝番・Ver.1.8差分は未取得、照合0件。design.md DES-V2-48参照 |
 | 代替採用理由・REQ/AC/DES網羅性確認・追加試験 | 原本未取得。39REQ・6ACとDES対応確認。02・03・42の条件補記、追加IDなし。実測は未実施 |
 | 開発者の方針記録（DEC-V2-01、08、11、12：日付・結果・条件） | 2026-12-07：01・08継承、11ローカル単一プロセス、12残留リスク記録。詳細・未確認条件は04_test_results.md |
-| 文脈総量・入出力上限・費用予算 | 未決定 |
+| 文脈総量・入出力上限・費用予算 | TASK-V2-08：contents JSON 32KiB・8,192入力トークン・1,024出力トークン。実生成3回・概算上限$0.02。課金契約変更なし |
 | 授業時間内の実現性・対象環境・工程別見積り（TASK-V2-01） | 期限2026-12-13（日）、残り26時間＋予備6.5時間＝32.5時間。1日平均約4.7時間を確保する条件付きで実施。日別配分は04_test_results.md参照 |
 | 期限実測・Vercel上限（Preview併用時のみ、TASK-V2-07） | ローカル実測合格。Preview正常系未採用につきVercel上限確認は対象外 |
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-01～07完了。今回ビルド・模擬／単体247件・実DB39件・ブラウザ期限プローブ合格。08以降未実施 |
+| 総合判定 | TASK-V2-01～08完了。TASK-V2-08のビルド・模擬／回帰288件、DB模擬5件・実Gemini統合5件合格。09以降未実施 |
 
 ## 5. 標準課題と発展課題
 
@@ -633,3 +633,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.11 | 2026-12-07 | TASK-V2-04 pushとTASK-V2-05初回作成・原子保存・失敗分類・模擬AI試験完了を記録 |
 | 1.12 | 2026-12-07 | TASK-V2-05 pushとTASK-V2-06文脈構築・contents全体の単体試験完了を記録 |
 | 1.13 | 2026-12-07 | TASK-V2-06 pushとTASK-V2-07の排他・期限・原子保存・復旧完了を記録 |
+| 1.14 | 2026-12-07 | TASK-V2-07 pushとTASK-V2-08の模擬／実AI統合確認完了を記録 |
