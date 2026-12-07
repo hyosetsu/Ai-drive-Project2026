@@ -47,6 +47,10 @@ textarea { width: 100%; resize: vertical; border: 1px solid #b9c8be; border-radi
 textarea:disabled { background: #f3f5f1; }
 .composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .6rem; }
 .error { color: #8e2e25; background: #fff2ec; border-radius: 6px; padding: .7rem; overflow-wrap: anywhere; }
+.unknown-save { background: #fff7e4; border: 1px solid #c7a55b; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+.unknown-save h3 { font-size: 1rem; }
+.unknown-save p { font-size: .88rem; margin-bottom: .65rem; }
+.recovery-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
 [hidden] { display: none !important; }
 footer { font-size: .8rem; color: #61716b; margin-top: 1.4rem; }
 @media (max-width: 760px) { .workspace { grid-template-columns: minmax(0, 1fr); } .conversation-list { max-height: 260px; } .panel { padding: 1rem; } .section-heading { flex-wrap: wrap; } nav { margin-bottom: 1.3rem; } }

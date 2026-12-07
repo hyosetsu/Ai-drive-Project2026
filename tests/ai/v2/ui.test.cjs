@@ -10,23 +10,7 @@ const list=(items=[conversation('1'),conversation('2'),conversation('3')])=>json
 const history=(id='1',items=[turn('1',id)],processing=false)=>json({success:true,conversationId:id,items,processing});
 const stopped=()=>new Response(JSON.stringify({success:false,error:{code:'DEMO_DISABLED'}}),{status:503,headers:{'Content-Type':'application/json'}});
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
-function screen(fetcher){
-  class Element{
-    constructor(tag='div'){this.tag=tag;this.children=[];this.value='';this.hidden=false;this.disabled=false;this.dataset={};this.attributes={};this.events={};this.ownText='';}
-    set textContent(v){this.ownText=v;this.children=[];}get textContent(){return this.ownText+this.children.map(c=>c.textContent).join('');}
-    set innerHTML(_v){throw Error('HTML injection forbidden');}
-    append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.ownText='';this.children=nodes;}
-    setAttribute(k,v){this.attributes[k]=v;}
-    addEventListener(k,fn){(this.events[k]??=[]).push(fn);}
-    dispatch(k,event={}){if(k==='click'&&this.disabled)return;for(const fn of this.events[k]??[])fn(event);}
-    querySelectorAll(tag){return this.children.flatMap(c=>[...(c.tag===tag?[c]:[]),...c.querySelectorAll(tag)]);}
-  }
-  const elements=new Map(),events={},calls=[],confirms=[];let confirm=true;
-  const get=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
-  const window={confirm(message){confirms.push(message);return confirm;},addEventListener(k,fn){events[k]=fn;}};
-  vm.runInNewContext(source,{document:{getElementById:get,createElement:tag=>new Element(tag)},window,fetch:async(path,options)=>{calls.push({path,options});return fetcher(path,options);},AbortController,setTimeout,clearTimeout});
-  return {get,calls,confirms,confirm:value=>{confirm=value;},event:(name,arg={})=>events[name](arg),buttons:()=>get('conversation-list').querySelectorAll('button'),choose:id=>get('conversation-list').querySelectorAll('button').find(b=>b.dataset.conversationId===id).dispatch('click'),draft:value=>{get('prompt').value=value;get('prompt').dispatch('input');}};
-}
+const {screen}=require('./ui-fixture.cjs');
 test('initial state disabled until successful list, same titles retain distinct IDs/dates and no automatic selection',async()=>{
   const gate=deferred(),s=screen(()=>gate.promise);assert.equal(s.get('prompt').disabled,true);assert.equal(s.get('new-conversation').disabled,true);gate.resolve(list());await tick();assert.equal(s.buttons().length,3);assert.match(s.buttons()[1].textContent,/ID 2/);assert.equal(s.get('prompt').disabled,false);assert.equal(s.get('question-submit').disabled,true);assert.equal(s.get('history-reload').disabled,true);assert.match(s.get('conversation-heading').textContent,/未保存/);assert.equal(s.calls.length,1);assert.equal(s.calls[0].options.cache,'no-store');assert.equal(s.calls[0].options.method,'GET');
 });
@@ -62,7 +46,7 @@ for(const [name,response]of [['wrong conversation',()=>history('2')],['missing p
 test('HTML/SQL and long text stay literal; no browser storage or URL restoration',async()=>{
   const attack='<img src=x onerror=alert(1)>',t=turn('1');t.prompt=attack;t.response="'; DROP TABLE ai_conversations; --\n"+'x'.repeat(5000);const s=screen(p=>p.endsWith('turns')?history('1',[t]):list([conversation('1',attack)]));await tick();s.choose('1');await tick();assert.ok(s.get('turn-list').textContent.includes(attack));assert.ok(s.get('turn-list').textContent.includes('DROP TABLE'));assert.equal(s.get('conversation-list').querySelectorAll('img').length,0);assert.doesNotMatch(source,/localStorage|sessionStorage|indexedDB|document\.cookie|location\./);
 });
-test('draft Unicode count, switch cancel, processing state and submit performs no POST',async()=>{
+test('draft Unicode count, switch cancel and processing state blocks submission',async()=>{
   const s=screen(p=>p.endsWith('turns')?history('1',[],true):list());await tick();s.choose('1');await tick();assert.match(s.get('history-status').textContent,/処理中/);s.draft(' \u200B😀日 \u200B');assert.equal(s.get('prompt-count').textContent,'2 / 2,000文字');s.confirm(false);const calls=s.calls.length;s.choose('2');assert.equal(s.calls.length,calls);assert.equal(s.get('prompt').value,' \u200B😀日 \u200B');let prevented=false;s.get('question-form').dispatch('submit',{preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(s.calls.length,calls);
 });
 test('initial and late DEMO_DISABLED erase all data/draft and cannot be undone by late success',async()=>{

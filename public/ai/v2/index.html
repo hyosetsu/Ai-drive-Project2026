@@ -38,11 +38,20 @@
         <p id="history-status" role="status" aria-live="polite"></p>
         <p id="history-error" class="error" role="alert" hidden></p>
         <ol id="turn-list" class="turn-list" aria-label="質問と回答の履歴"></ol>
+        <p id="submit-status" role="status" aria-live="polite"></p>
+        <p id="submit-error" class="error" role="alert" hidden></p>
+        <section id="unknown-save" class="unknown-save" aria-labelledby="unknown-heading" hidden>
+          <h3 id="unknown-heading">保存結果を確認できませんでした</h3>
+          <p>質問と回答が保存されている可能性があります。履歴に見つからなくても、未保存とは断定できません。</p>
+          <p id="unknown-guide"></p>
+          <div class="recovery-actions"><button id="unknown-list" class="secondary" type="button">会話一覧を確認</button><button id="unknown-history" class="secondary" type="button">対象会話の履歴を確認</button></div>
+          <p>同じ内容の質問や会話が重複して保存される可能性があります。確認後に通常の「送信する」を押すと、重複リスクの確認が表示されます。自動再送はしません。</p>
+        </section>
         <form id="question-form" class="composer">
           <label for="prompt">質問の下書き</label>
           <textarea id="prompt" name="prompt" rows="4" disabled aria-describedby="prompt-hint prompt-count" placeholder="質問を入力してください"></textarea>
           <div class="composer-footer"><p id="prompt-count" class="meta">0 / 2,000文字</p><button id="question-submit" class="primary" type="submit" disabled>送信する</button></div>
-          <p id="prompt-hint" class="hint">質問送信は現在準備中です。下書きはこの画面内だけに保持され、再読み込みすると消えます。</p>
+          <p id="prompt-hint" class="hint">前後の空白を除いて1～2,000文字。下書きと保存結果不明の注意はこの画面内だけに保持され、再読み込みすると消えます。結果不明の場合は先に一覧・履歴を確認してください。</p>
         </form>
       </main>
     </div>

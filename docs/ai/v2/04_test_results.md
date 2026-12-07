@@ -1,6 +1,6 @@
 # AI質問アプリV2 テスト結果・開始条件記録
 
-記録日：2026-12-07～08（日本時間）。記録対象はTASK-V2-01～09。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-10以降は未実施。
+記録日：2026-12-07～08（日本時間）。記録対象はTASK-V2-01～10。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-11以降は未実施。
 
 ## TASK-V2-01：判定と開始条件
 
@@ -457,6 +457,62 @@ node scripts/ai/v2/serve-ui-fixture.cjs
 # Set-Content -LiteralPath <表示されたcontrolPath> -Value 'finish' -NoNewline
 ```
 
+## TASK-V2-10：質問送信UI・失敗時の操作復帰
+
+**2026-12-08完了。TASK-V2-11は未着手。** TASK-V2-09は[be5e90b](https://github.com/hyosetsu/Ai-drive-Project2026/commit/be5e90b)としてorigin/feature/ai-app-v2へpush済み。TASK-V2-10は未コミット。実AI呼出し0回。前節の送信UI未実装は前工程時点の履歴であり、現在は初回・追加の通常送信が可能。
+
+### 変更と検証範囲
+
+未保存ならPOST /conversations、選択済みならPOST /conversations/:id/turnsへpromptだけを送る。前後のECMAScript空白・U+200B除去、1～2,000コードポイント、NUL・孤立サロゲート拒否はサーバーと同じ。送信先ID・本文・要求番号を固定し、送信開始と同時に入力・送信・切替・新規・再取得を無効化する。45秒の待機上限とAbortを適用し、遅延応答・停止・pagehideの古い応答は画面へ反映しない。
+
+正常201は会話／往復の文字列ID・送信先・正規化済み質問・非空回答・日時まで検証する。保存成功後は回答を直ちに表示し、初回IDを選択、入力を消去して一覧・履歴を再取得する。再取得だけの失敗は保存成功を取り消さず、保存済み回答と成功表示を維持する。追加送信は最新履歴の取得成功・processing:falseが必要。
+
+未保存確定は、対応するHTTP・既知エラーコード・requestId・saveState:not_savedが整合する場合だけ。入力を保持して編集・通常送信へ戻す。通信断、HTML／壊れたJSON／不正201、保存状態欠落、未知のエラー、COMMIT不明、排他状態不明は結果不明。生のサーバーエラーは表示しない。結果不明の注意は新規開始・会話切替・再取得だけでは解除しない。発生元が初回なら一覧、追加なら発生元IDの履歴と処理終了を確認し、通常送信前の重複リスクconfirmに了承した場合だけ次の送信を始める。中止時はAPI0回。専用再送・自動再送なし。
+
+### 受入条件の結果
+
+| 条件 | 証拠・結果 |
+|---|---|
+| AC-V2-17-01 保存結果不明 | 初回と追加で実COMMIT後のレスポンスsocketを遮断。DB保存を維持し、画面には保存済みの可能性を表示。未保存と断定しない |
+| AC-V2-17-02 履歴確認 | 初回は一覧再取得で会話80を発見。追加は対象80の最新3往復を確認。確認前は送信不可 |
+| AC-V2-17-03 会話再開 | 初回応答を失った保存済み会話80を選択して履歴を表示し、通常の追加送信へ復帰 |
+| AC-V2-17-04 再送禁止 | 応答遮断・45秒中断後も自動POSTなし。質問を即時再実行する専用ボタンなし。連打も1 POST・1保存 |
+| AC-V2-17-05 重複確認 | 一覧確認・選択・会話切替でも注意を保持。confirm中止後のPOSTは5回のまま増加せず、了承後の通常送信のみ6回目として保存 |
+| AC-V2-17-06 追加整合性 | 対象履歴取得失敗・processing:trueでは送信不可。実DBの有効排他fixtureでも禁止を確認。自己fixture解除後に履歴falseを確認し、重複確認を経て201へ復帰 |
+
+以上はTASK-V2-10の該当範囲の合格であり、後続TASK-V2-11の全57件総合試験を代行したものではない。別タブ・再読み込み後の結果不明状態の復元は保証外。停止時は入力・一覧・履歴・送信状態・注意を消去する。
+
+### 模擬・実ブラウザ・実DBの実測
+
+JS構文確認・build成功。新規送信UI35件、既存画面22件と既存回帰288件で計345件合格。正規化・境界、初回／追加201、連打、既知の未保存障害、未知結果、確認中止0 API、発生元の処理状態確認、再取得失敗、pagehide・停止後の遅延201無視を含む。
+
+実ブラウザはChatGPT in-app browser（Windows）から、loopback試験サーバーの製品Router・Model・排他・保存を通し、専用DB ai_v2_developmentへ接続した。生成だけはサーバー側factoryで模擬し、製品にmock切替を公開していない。seed A=77（1往復）・B=78（空）、通常初回79、応答喪失初回80。合計POST10回、生成関数10回、保存8往復。保存失敗注入1回・待機中断1回は追加保存なし。COMMIT後の応答遮断2回の保存行も清掃前に実在を照合した。終了時9往復はseed1＋今回保存8で、自動再送による余分な保存なし。
+
+ダブルクリックでは送信中の入力・送信・新規・全選択ボタンがdisabledとなり、slowモードのPOSTは1件、履歴は2→3往復。未保存確定時は原文の下書き・編集可能状態を保持。保存成功後にGETだけ503を注入しても、保存成功表示・回答を維持した。
+
+45秒のブラウザ試験では、サーバー受信からHTTP接続closeまで45.032秒を観測し、製品画面は結果不明と入力保持へ移行した。サーバー側は60秒期限でREQUEST_TIMEOUTとなり保存なし。AI30秒よりブラウザ45秒の方を先に切らせる分離試験のため、追加ControllerのaiTimeoutMsだけ90秒に注入し、requestTimeoutMs=60秒を維持した。製品AI30／ブラウザ45／サーバー60秒は変更していない。模擬の中断通知は生成開始から59.027秒で記録された。
+
+ブラウザでの履歴再確認が60秒の処理終了後になり、最初のprocessing:true待機は一致せず、正常な履歴falseを確認した。このため、処理中UIの確認は別途B=78へ試験専用の有効なUUID排他を置いて実施した。最新履歴でprocessing:trueを得ると送信ボタン無効、元の注意を保持。自己UUIDを条件にfixture解除後、false取得・重複確認・通常送信が成功。45秒中断直後に先行処理を維持する条件自体はTASK-V2-07の実DB試験でも確認済みであり、この追加fixtureを元の待機処理が継続していた証拠とは扱わない。
+
+試験側の「saveState欠落」fixtureが関数の既定引数でnot_savedを補っていたため1件失敗し、欠落JSONを明示するよう修正して全345件を再実行・合格。製品の分類を緩めてはいない。連打後の短いブラウザ待機も一度タイムアウトしたが、続く画面観測とDB記録で3往復・1 POSTを確認した。
+
+サーバー終了後、所有ID77～80のfixtureだけを削除。前後のV1=1、TODO=0、products=3、V2会話=0・往復=0、全内容ハッシュ一致。V2許可フラグは.envでfalseを維持、デプロイ・Preview有効化なし。実AIのSDK呼出しは本工程0回で、実Gemini接続の確認はTASK-V2-08の証跡を継承する。
+
+証跡：[task-v2-10-summary.json](evidence/task-v2-10-summary.json)、task-v2-10-tests.tap、task-v2-10-browser-observations.json、task-v2-10-browser-db.json、task-v2-10-busy-fixture.json。
+
+再実行：
+
+```powershell
+node --check public/ai/v2/app.js
+npm run build
+node --test tests/ai/v2/ui-submit.test.cjs tests/ai/v2/ui.test.cjs tests/ai/v2/gemini.test.cjs tests/ai/v2/concurrency.test.cjs tests/ai/v2/context.test.cjs tests/ai/v2/initial.test.cjs tests/ai/v2/validation.test.cjs tests/ai/v2/middleware.test.cjs tests/ai/v2/routing.test.cjs tests/ai/v2/conversations.test.cjs tests/ai/task04-call-count.test.cjs tests/ai/task08-boundaries.test.cjs tests/ai/task09-failures.test.cjs tests/ai/task10-history.test.cjs tests/ai/task12-preview-gate.test.cjs
+$env:AI_V2_DB_TEST_ENABLED='true'
+node scripts/ai/v2/serve-submit-fixture.cjs
+# 表示URLで操作。表示されたcontrolPathへ normal / slow / lost / hold /
+# save-failure / ai-failure / refresh-failure / stop を書いて障害等を注入。
+# 最後は必ずfinishを書き、cleanup:passとサーバー終了を確認する。
+```
+
 ## 現行V2試験の記録表
 
 試験仕様は2026-12-07正式採用済み。実測は各工程の該当部分のみ記録する。全57件の操作・期待結果・REQはtasks.md §4.1、DES・網羅性はdesign.md DES-V2-48～51を参照する。後続工程で各行の実測・判定・証跡を追記する。TEST-DRAFT-48のV1基準は今回の部分結果を参照するが、V2追加後の回帰合格とは扱わない。
@@ -471,8 +527,8 @@ node scripts/ai/v2/serve-ui-fixture.cjs
 | TEST-DRAFT-05 | L/U | 05 | 再読み込み後の再開 | 一覧から選択・追加質問可能 | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
 | TEST-DRAFT-06 | L/U | 06、25、28 | 21往復以上 | API降順・画面古い順 | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
 | TEST-DRAFT-07 | L/U | 03、15 | 一覧0件 | 200・空配列 | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
-| TEST-DRAFT-08 | L/U | 07、10、22、23 | 初回質問 | 会話1・往復1・201 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
-| TEST-DRAFT-09 | L/U | 07、10、23 | A初回後に同じIDへ追加POST、DB行数と模擬contentsを確認 | 同じ会話に往復1・201 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-08 | L/U | 07、10、22、23 | 初回質問 | 会話1・往復1・201 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-09 | L/U | 07、10、23 | A初回後に同じIDへ追加POST、DB行数と模擬contentsを確認 | 同じ会話に往復1・201 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-10 | L/U | 08、26 | 0/1/5/6往復をfixtureで用意し追加質問のcontentsを比較 | 文脈0・1・5・5往復 | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-11 | L/U | 08、26 | Aの2回目は[user,model,user]、B初回は[user]を捕捉 | user/model交互・最後user | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-12 | L/U | 09、27 | A/B/V1に固有の文字列を置き、模擬contents・DB保存先・画面を比較 | 文脈・保存先混入なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
@@ -491,31 +547,31 @@ node scripts/ai/v2/serve-ui-fixture.cjs
 | TEST-DRAFT-25 | L/U | 13、16、18 | 模擬AI例外と空白回答を別々に注入 | 保存・再試行なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
 | TEST-DRAFT-26 | L/U | 16、22 | 初回の会話INSERT成功後、往復INSERTを失敗させROLLBACK確認 | 部分保存なし | TASK-V2-05、初回API／DB証跡参照 | 初回API／保存部分合格、UI・追加質問は後続 |
 | TEST-DRAFT-27 | L/U | 16、23 | 追加往復INSERT失敗を注入し前後の履歴を比較 | 既存履歴維持 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-28 | L/U | 17、23 | COMMIT成功後にHTTP応答を遮断しDB保存とUI結果不明を確認 | 保存維持・結果不明 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-29 | L/U | 17、21 | 初回結果不明 | 一覧確認・再開可能 | 未実施 | 未実施 |
-| TEST-DRAFT-30 | L/U | 17、21 | 追加結果不明 | 履歴・重複確認後通常送信 | 未実施 | 未実施 |
-| TEST-DRAFT-31 | L/U | 17、18 | 確認中止・再送制御 | API0回・自動再送なし | 未実施 | 未実施 |
-| TEST-DRAFT-32 | L/U | 11 | 送信連打 | 質問API1回 | 未実施 | 未実施 |
-| TEST-DRAFT-33 | L/U | 19、32 | 送信中切替・遅延応答 | 切替不可・混入なし | 未実施 | 未実施 |
+| TEST-DRAFT-28 | L/U | 17、23 | COMMIT成功後にHTTP応答を遮断しDB保存とUI結果不明を確認 | 保存維持・結果不明 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-29 | L/U | 17、21 | 初回結果不明 | 一覧確認・再開可能 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-30 | L/U | 17、21 | 追加結果不明 | 履歴・重複確認後通常送信 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-31 | L/U | 17、18 | 確認中止・再送制御 | API0回・自動再送なし | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-32 | L/U | 11 | 送信連打 | 質問API1回 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
+| TEST-DRAFT-33 | L/U | 19、32 | 送信中切替・遅延応答 | 切替不可・混入なし | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-34 | L/U | 20 | 模擬AIを待機させ同じIDへ並行POST | 1件のみAI処理へ | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-35 | L/U | 09、20 | 別会話同時送信 | 独立処理 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-36 | L/U | 20 | 正常・失敗後排他解除 | 安全に追加質問可能 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-37 | L/U | 20、33 | 期限切れ旧トークンを保持した処理を新取得後に復帰させる | 安全失効・旧処理保存禁止 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-38 | L/U | 20、33 | 独立接続で保存トランザクションと失効取得を競合させる | 二重所有・不正解除なし | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし | TASK-V2-08、SDK・予算・API統合の証跡参照 | API／Service該当部分合格、V2画面の総合受入は後続 |
+| TEST-DRAFT-39 | L/U | 17、18、33 | AI・ブラウザ・サーバー期限を個別に遅延注入して検証 | 所定期限・自動再送なし | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | TASK-V2-04、API／DB証跡参照 | API／DB該当部分合格（画面・POST等は後続） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
 | TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
-| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | TASK-V2-09、画面・配信・API／DB観測記録参照 | 閲覧・切替・停止の該当部分合格、質問送信等の総合受入は後続 |
+| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | 未実施 | 未実施 |
 | TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | DEC-V2-11：ローカルのみ採用 | Preview正常系・複数実行単位は対象外 |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | 未実施 | 未実施 |
 | TEST-DRAFT-A01 | L/U | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
-| TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
+| TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | TASK-V2-03、170件試験の該当項目参照 | 本工程の入力／停止API部分合格、残部分は後続 |
-| TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | 未実施 | 未実施 |
+| TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | TASK-V2-10、送信UI・AC6条件・実DB／ブラウザ証跡参照 | 該当送信・復帰部分合格、全件総合試験はTASK-V2-11 |
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | 未実施 | 未実施 |
 | TEST-DRAFT-A07 | L/U | 13、17、20、33 | 期限後の復旧確認中にDB障害 | 後続503、AI0回、保存成否断定なし。復旧後再確認 | TASK-V2-07、排他・期限・保存・復旧の証跡参照 | API／DB該当部分合格、V2画面・実AIを含む総合受入は後続 |
