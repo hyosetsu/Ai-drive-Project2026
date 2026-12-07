@@ -3,6 +3,7 @@ import type { ErrorRequestHandler, Response } from 'express';
 type AiV2ErrorCode = 'DEMO_DISABLED' | 'UNSUPPORTED_CONTENT_ENCODING'
   | 'INVALID_BODY' | 'INVALID_PROMPT' | 'INVALID_CONVERSATION_ID'
   | 'CONVERSATION_NOT_FOUND' | 'CONVERSATIONS_UNAVAILABLE' | 'HISTORY_UNAVAILABLE'
+  | 'AI_UNAVAILABLE' | 'AI_TIMEOUT' | 'REQUEST_TIMEOUT' | 'SAVE_FAILED' | 'SAVE_RESULT_UNKNOWN'
   | 'PAYLOAD_TOO_LARGE' | 'NOT_FOUND' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED';
 
 const messages: Record<AiV2ErrorCode, string> = {
@@ -14,6 +15,11 @@ const messages: Record<AiV2ErrorCode, string> = {
   CONVERSATION_NOT_FOUND: '会話が見つかりません',
   CONVERSATIONS_UNAVAILABLE: '会話一覧を取得できませんでした',
   HISTORY_UNAVAILABLE: '履歴を取得できませんでした',
+  AI_UNAVAILABLE: 'AIの回答を取得できませんでした',
+  AI_TIMEOUT: 'AIの応答が制限時間を超えました',
+  REQUEST_TIMEOUT: '処理期限を超えました',
+  SAVE_FAILED: '質問と回答を保存できませんでした',
+  SAVE_RESULT_UNKNOWN: '保存結果を確認できませんでした。一覧または履歴を確認してください',
   PAYLOAD_TOO_LARGE: 'リクエスト本文が大きすぎます',
   NOT_FOUND: '指定されたURLは存在しません',
   INTERNAL_ERROR: 'サーバー内部エラーが発生しました',

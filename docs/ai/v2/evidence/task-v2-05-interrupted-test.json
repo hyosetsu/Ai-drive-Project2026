@@ -1,0 +1,14 @@
+{
+  "task": "TASK-V2-05",
+  "event": "interrupted integration fixture cleanup",
+  "reason": "Test-only Pool.connect wrapper did not support callback-based Pool.query; separate GET connection added, HTTP timeout bounded.",
+  "removedOwnedConversationId": "19",
+  "removedOwnedTurnId": "88",
+  "after": {
+    "conversations": 0,
+    "turns": 0
+  },
+  "status": "cleaned",
+  "time": "2026-12-07T04:02:16.007Z",
+  "removedOwnedEmptyFixtureId": "20"
+}

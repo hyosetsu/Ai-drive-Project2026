@@ -1,11 +1,67 @@
 // Keep pool loading behind the enabled, validated read path. No SDK imports.
 import type { Pool } from 'pg';
+import { AiV2RequestDeadlineError } from './aiV2Service';
 
 function getPool(): Pool {
   // The application is CommonJS. Reuse its one cached pool in tsx and dist.
   return (require('../../../../db') as { pool: Pool }).pool;
 }
 interface ConversationRow { id: string; title: string; created_at: Date }
+interface TurnRow { id: string; conversation_id: string; prompt: string; response_text: string; created_at: Date }
+
+export class AiV2SaveError extends Error {
+  constructor(public readonly kind: 'failed' | 'unknown') { super(kind); }
+}
+
+export async function insertInitialConversation(prompt: string, response: string, title: string, canStart: () => boolean) {
+  if (!canStart()) throw new AiV2RequestDeadlineError();
+  let client;
+  try { client = await getPool().connect(); }
+  catch { throw new AiV2SaveError('failed'); }
+  let began = false;
+  let commitAttempted = false;
+  let destroy = false;
+  const onError = () => { destroy = true; };
+  client.on('error', onError);
+  try {
+    if (!canStart()) throw new AiV2RequestDeadlineError();
+    began = true;
+    await client.query('BEGIN');
+    // No new INSERT after the deadline, including time spent acquiring a connection.
+    if (!canStart()) throw new AiV2RequestDeadlineError();
+    const conversation = await client.query<ConversationRow>(`
+      INSERT INTO public.ai_conversations (title) VALUES ($1)
+      RETURNING id, title, created_at
+    `, [title]);
+    if (conversation.rowCount !== 1) throw new Error('Unexpected conversation row count');
+    const c = conversation.rows[0];
+    const turn = await client.query<TurnRow>(`
+      INSERT INTO public.ai_conversation_turns (conversation_id, prompt, response_text)
+      VALUES ($1, $2, $3) RETURNING id, conversation_id, prompt, response_text, created_at
+    `, [c.id, prompt, response]);
+    if (turn.rowCount !== 1) throw new Error('Unexpected turn row count');
+    const t = turn.rows[0];
+    const result = {
+      conversation: { id: c.id, title: c.title, createdAt: c.created_at.toISOString() },
+      item: { id: t.id, conversationId: t.conversation_id, prompt: t.prompt, response: t.response_text, createdAt: t.created_at.toISOString() },
+    };
+    // Once persistence starts in time, atomic completion beyond the deadline is allowed.
+    commitAttempted = true;
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    if (commitAttempted) { destroy = true; throw new AiV2SaveError('unknown'); }
+    if (began) {
+      try { await client.query('ROLLBACK'); }
+      catch { destroy = true; throw new AiV2SaveError('unknown'); }
+    }
+    if (error instanceof AiV2RequestDeadlineError) throw error;
+    throw new AiV2SaveError('failed');
+  } finally {
+    client.removeListener('error', onError);
+    client.release(destroy);
+  }
+}
 interface HistoryRow {
   conversation_id: string;
   processing: boolean;

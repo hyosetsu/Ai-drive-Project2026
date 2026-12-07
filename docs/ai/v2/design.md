@@ -6,7 +6,7 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.12 |
+| バージョン | 1.13 |
 | 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
 | 根拠 | `docs/ai/v2/requirements.md` Ver.2.7、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
@@ -182,7 +182,7 @@ API-V2-04（POST）は `{ "prompt": "追加質問" }` を受理し、DES-V2-29�
 
 JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（TASK-V2-03実装済み）。全APIはno-store、成功／失敗は `success: true/false`。
 
-TASK-V2-04時点ではGET一覧・履歴を実装済み（200／不存在404／取得失敗503）。2つのPOSTは入力検証後501 NOT_IMPLEMENTED（固定メッセージ・no-store・requestId・not_saved）を継続し、後続TASKで生成／保存を実装する。停止時503を常に優先する。
+TASK-V2-05時点：GET一覧・履歴と初回POSTの処理を実装済み。模擬AIはサーバー側factoryから試験内でのみ注入する。標準のAI生成ServiceはTASK-V2-08まで未接続のため初回POSTは503 AI_UNAVAILABLE／not_saved、追加POSTは501 NOT_IMPLEMENTEDを継続する。停止時503を常に優先し、公開APIに模擬切替を追加しない。
 
 ### DES-V2-15：HTTPステータス・異常応答
 
@@ -303,7 +303,7 @@ DDLはトランザクション内で適用する。厳密なUnicode正規化は�
 
 **対応REQ：REQ-V2-10、16、21～24、33**
 
-AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RETURNING id,title,created_at → 取得IDで往復INSERT RETURNING id,conversation_id,prompt,response_text,created_at → COMMIT`。各SQLは独立したパラメーター配列を使用。COMMIT前異常はROLLBACK、未保存確定時のみ失敗確定。COMMIT応答不明は保存結果不明（DES-V2-36）。
+AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RETURNING id,title,created_at → 取得IDで往復INSERT RETURNING id,conversation_id,prompt,response_text,created_at → COMMIT`。各SQLは独立したパラメーター配列を使用。COMMIT前異常はROLLBACK、未保存確定時のみ失敗確定。COMMIT応答不明は保存結果不明（DES-V2-36）。TASK-V2-05で実装・試験済み。接続取得後と最初のINSERT直前にも期限を確認し、期限内にINSERT開始後は原子保存の完了を許容する。ROLLBACK未確認時も結果不明、COMMIT結果不明時は接続を破棄し成功済みデータを削除しない。
 
 ## 5. 質問送信・Gemini連携設計
 
@@ -869,7 +869,7 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
 | OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
 | OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
-| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769dfでpush済み |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769df、04は6574bbfでpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
@@ -913,3 +913,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.10 | 2026-12-07 | TASK-V2-02のSQL040・DB試験と名称40コードポイント採用、ブランチpush状況を記録 |
 | 1.11 | 2026-12-07 | TASK-V2-03の停止優先・入力検証と開発途中501応答を記録。V1と分離したRouterを追加 |
 | 1.12 | 2026-12-07 | TASK-V2-04一覧・履歴の単一SQLスナップショットと安全側processing、一覧規模・保持方針を記録 |
+| 1.13 | 2026-12-07 | TASK-V2-05初回POST・原子保存・期限確認、模擬AI注入と実接続未実装範囲を記録 |

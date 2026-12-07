@@ -92,10 +92,10 @@ for (const [label,change] of [
   }
   assert.equal(parsed,0);assert.equal(ids.size,disabledRoutes.length);
 });
-for (const address of ['127.0.0.1','::1','::ffff:127.0.0.1']) test('local '+address+' permits reads while POST remains unfinished',async()=>{
+for (const address of ['127.0.0.1','::1','::ffff:127.0.0.1']) test('local '+address+' permits reads; unconfigured initial AI fails closed',async()=>{
   peer=address;
   const list=await send('GET',root);assert.equal(list.status,200);assert.deepEqual(list.json.items,[]);
-  expectError(await send('POST',root,'{"prompt":"q"}'),501,'NOT_IMPLEMENTED',1);
+  expectError(await send('POST',root,'{"prompt":"q"}'),503,'AI_UNAVAILABLE',1);
   expectError(await send('GET',root+'/1/turns'),404,'CONVERSATION_NOT_FOUND',2);
   expectError(await send('POST',root+'/1/turns','{"prompt":"q"}'),501,'NOT_IMPLEMENTED',2);
 });
@@ -125,10 +125,10 @@ for(const body of ['{bad','null','1','"q"','[]','{}','{"prompt":null}','{"prompt
 }
 for (const size of [16383,16384,16385]) test('UTF-8 JSON body '+size+' bytes',async()=>{
   const base=JSON.stringify({prompt:'😀'});const body=base+' '.repeat(size-Buffer.byteLength(base));assert.equal(Buffer.byteLength(body),size);
-  expectError(await send('POST',root,body),size>16384?413:501,size>16384?'PAYLOAD_TOO_LARGE':'NOT_IMPLEMENTED');
+  expectError(await send('POST',root,body),size>16384?413:503,size>16384?'PAYLOAD_TOO_LARGE':'AI_UNAVAILABLE');
 });
 for(const length of [1,2000,2001]) test('HTTP emoji '+length+' code points',async()=>{
-  expectError(await send('POST',root,JSON.stringify({prompt:'😀'.repeat(length)})),length>2000?400:501,length>2000?'INVALID_PROMPT':'NOT_IMPLEMENTED');
+  expectError(await send('POST',root,JSON.stringify({prompt:'😀'.repeat(length)})),length>2000?400:503,length>2000?'INVALID_PROMPT':'AI_UNAVAILABLE');
 });
 test('wrong Content-Type, charset and compression reject before controller',async()=>{
   expectError(await send('POST',root,'{"prompt":"q"}',{'Content-Type':'text/plain'}),400,'INVALID_BODY');
