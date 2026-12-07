@@ -1,16 +1,20 @@
 import express, { Request, Response } from 'express';
 import path from 'path';
-import { pool } from './db';
-import { todoRouter } from './src/apps/todo/todoRouter';
-import { aiRouter } from './src/apps/ai/aiRouter';
 import { aiV2Router } from './src/apps/ai/v2/aiV2Router';
+
+// A stopped V2 deployment needs neither DB configuration nor legacy app modules.
+// Data routes still use the same shared pool and routers when requested.
+const getPool = () => (require('./db') as typeof import('./db')).pool;
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
 
 // AI APIは既存の本文解析・静的配信より前に登録する。
 app.use('/api/ai/v2', aiV2Router);
-app.use('/api/ai', aiRouter);
+app.use('/api/ai', (req, res, next) => {
+  const { aiRouter } = require('./src/apps/ai/aiRouter') as typeof import('./src/apps/ai/aiRouter');
+  aiRouter(req, res, next);
+});
 
 // V2 documents and assets must bypass the cacheable generic static handler.
 app.use('/ai/v2', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -44,7 +48,7 @@ app.get('/', (req: Request, res: Response): void => {
 
 app.get('/api/db-check', async (_req, res) => {
   try {
-    const result = await pool.query('SELECT 1 AS connection_test');
+    const result = await getPool().query('SELECT 1 AS connection_test');
     res.json({
       status: 'ok',
       database: result.rows[0].connection_test === 1 ? 'connected' : 'error',
@@ -60,7 +64,7 @@ type Product = { id: number; name: string; price: number };
 // 商品一覧表示
 app.get('/db-sample', async (_req, res) => {
   try {
-    const result = await pool.query<Product>(
+    const result = await getPool().query<Product>(
       'SELECT id, name, price FROM products ORDER BY id'
     );
     res.render('db-sample', { products: result.rows });
@@ -84,12 +88,12 @@ app.post('/db-sample', async (req, res) => {
   const { name, price } = req.body;
   try {
     // 1. 現在の最大のidを取得し、次のID（最大値 + 1）を計算する
-    const maxIdResult = await pool.query('SELECT MAX(id) as max_id FROM products');
+    const maxIdResult = await getPool().query('SELECT MAX(id) as max_id FROM products');
     // テーブルが空（データが0件）の場合は 0 になるため、+1 して 1 からスタートする
     const newId = (maxIdResult.rows[0].max_id || 0) + 1;
 
     // 2. 採番したidを含めてデータベースに挿入する
-    await pool.query(
+    await getPool().query(
       'INSERT INTO products (id, name, price) VALUES ($1, $2, $3)',
       [newId, name, price]
     );
@@ -109,7 +113,7 @@ app.post('/db-sample', async (req, res) => {
 app.post('/db-sample/:id/delete', async (req, res) => {
   const { id } = req.params;
   try {
-    await pool.query('DELETE FROM products WHERE id = $1', [id]);
+    await getPool().query('DELETE FROM products WHERE id = $1', [id]);
     res.redirect('/db-sample'); // 削除後は一覧画面へリダイレクト
   } catch (error) {
     console.error('商品の削除に失敗しました', error);
@@ -118,7 +122,11 @@ app.post('/db-sample/:id/delete', async (req, res) => {
 });
 
 // TODO Routerを登録
-app.use(todoRouter);
+app.use((req, res, next) => {
+  if (!/^\/(?:todo(?:\/|$)|api\/v1\/todos(?:\/|$))/i.test(req.path)) { next(); return; }
+  const { todoRouter } = require('./src/apps/todo/todoRouter') as typeof import('./src/apps/todo/todoRouter');
+  todoRouter(req, res, next);
+});
 
 // ------------------------------
 // サーバー起動

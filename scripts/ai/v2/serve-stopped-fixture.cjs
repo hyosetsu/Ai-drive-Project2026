@@ -1,0 +1,8 @@
+'use strict';
+const {fork}=require('node:child_process'),fs=require('node:fs'),path=require('node:path');
+const controlPath=path.join(require('os').tmpdir(),'ai-v2-stopped-'+process.pid+'.mode');
+const child=fork(path.resolve('tests/ai/v2/environment-probe.cjs'),[],{windowsHide:true,stdio:['ignore','ignore','ignore','ipc'],env:{...process.env,DATABASE_URL:'',GEMINI_API_KEY:'',GOOGLE_API_KEY:'',NODE_ENV:'production',VERCEL:'1',VERCEL_ENV:'preview',AI_V2_DEMO_ENABLED:'true',AI_V2_PREVIEW_ENABLED:'true'}});
+let timer,finishing=false;const report={task:'TASK-V2-12',status:'running',startedAt:new Date().toISOString(),databaseConfigured:false,simulatedEnvironment:'preview',bothOptIns:true};
+child.on('message',message=>{if(message.ready){fs.writeFileSync(controlPath,'running');console.log(JSON.stringify({url:'http://127.0.0.1:'+message.port+'/ai/v2/',controlPath}));timer=setInterval(()=>{if(!finishing&&fs.readFileSync(controlPath,'utf8').trim()==='finish'){finishing=true;child.send('stats');}},200);}else if(message.forbiddenImports!==undefined){Object.assign(report,{status:message.forbiddenImports===0&&message.generated===0&&message.parsed===0?'pass':'fail',stats:message,finishedAt:new Date().toISOString()});clearInterval(timer);fs.writeFileSync('docs/ai/v2/evidence/task-v2-12-browser-local.json',JSON.stringify(report,null,2)+'\n');if(fs.existsSync(controlPath))fs.unlinkSync(controlPath);child.send('finish');}});
+child.on('exit',code=>{clearInterval(timer);console.log(JSON.stringify({status:report.status,exitCode:code}));process.exitCode=code;});
+setTimeout(()=>{if(!finishing&&child.connected){finishing=true;child.send('stats');}},300000).unref();
