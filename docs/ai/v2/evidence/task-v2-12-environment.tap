@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: deployed entry stopped: Production no DB
+ok 1 - deployed entry stopped: Production no DB
+  ---
+  duration_ms: 800.2513
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: Preview opt-ins no DB
+ok 2 - deployed entry stopped: Preview opt-ins no DB
+  ---
+  duration_ms: 761.8759
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag unset
+ok 3 - deployed entry stopped: flag unset
+  ---
+  duration_ms: 757.0002
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag empty
+ok 4 - deployed entry stopped: flag empty
+  ---
+  duration_ms: 720.3006
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag false
+ok 5 - deployed entry stopped: flag false
+  ---
+  duration_ms: 768.2126
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag TRUE
+ok 6 - deployed entry stopped: flag TRUE
+  ---
+  duration_ms: 780.3033
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag 1
+ok 7 - deployed entry stopped: flag 1
+  ---
+  duration_ms: 849.0711
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: other environment
+ok 8 - deployed entry stopped: other environment
+  ---
+  duration_ms: 797.6465
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: empty Vercel environment
+ok 9 - deployed entry stopped: empty Vercel environment
+  ---
+  duration_ms: 798.0237
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: non-loopback spoof
+ok 10 - deployed entry stopped: non-loopback spoof
+  ---
+  duration_ms: 803.7592
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8354.9945

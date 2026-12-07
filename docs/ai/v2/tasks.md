@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.17 |
+| バージョン | 1.18 |
 | 最終改訂日 | 2026-12-08 |
-| 状態 | TASK-V2-01～11のローカル工程完了、12以降未実施 |
+| 状態 | TASK-V2-01～12の採用範囲完了、13未実施。Production V2未配置・実環境未検証 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.9、design.md Ver.1.19 |
+| 基準 | requirements.md Ver.2.9、design.md Ver.1.20 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -444,8 +444,8 @@ git diff --check
 
 **次へ進む条件**：対象環境の正常/異常・停止・費用・保護の条件が成立。未確認の環境は有効化しない。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：04_test_results.md TASK-V2-12節。ローカル371件合格、Preview停止修正038c7bdをpush。認証付きGET503/no-store、画面200、未認証10要求の保護拒否を確認。
+- 判定：採用範囲で完了。Preview正常系は未採用・有効化なし。Production V2未配置、認証後Preview POST直接未実測を明記。全環境合格とはしない。
 
 ### TASK-V2-13：記録・レビュー・提出
 
@@ -578,12 +578,12 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は5039b16でpush済み。TASK-V2-09はbe5e90bでpush済み。TASK-V2-10は1cfd469でpush済み。TASK-V2-11は未コミット、ソースハッシュを証跡に記録 |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は5039b16でpush済み。TASK-V2-09はbe5e90bでpush済み。TASK-V2-10は1cfd469でpush済み。TASK-V2-11はd575519でpush済み。TASK-V2-12停止修正は038c7bdでpush済み、最終証跡・文書は本コミットに記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
 | AI/ブラウザ/サーバー/DB待機設定・実測 | 30/45/60秒採用。AI30.011秒・ブラウザプローブ45.015秒・サーバー504到着60.600秒。DB上限と条件はdesign.md DES-V2-31 |
-| Preview保護・実行時間・停止確認 | |
+| Preview保護・実行時間・停止確認 | TASK12：既存Previewの保護拒否10件、認証付きGET503/no-store、画面200。正常系・実行期限未採用。Production V2未配置 |
 | 試験確定方式・判断日・原本対応・枝番・未確認範囲 | 2026-12-07操作8：現行57件正式採用。旧版本文・全枝番・Ver.1.8差分は未取得、照合0件。design.md DES-V2-48参照 |
 | 代替採用理由・REQ/AC/DES網羅性確認・追加試験 | 原本未取得。39REQ・6ACとDES対応確認。02・03・42の条件補記、追加IDなし。実測は未実施 |
 | 開発者の方針記録（DEC-V2-01、08、11、12：日付・結果・条件） | 2026-12-07：01・08継承、11ローカル単一プロセス、12残留リスク記録。詳細・未確認条件は04_test_results.md |
@@ -593,7 +593,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-11のローカル適用範囲完了。433件合格、正式57件は合格50・一部合格4（実環境未実施）・適用対象外3。TASK-V2-12以降と全体受入は未完了 |
+| 総合判定 | TASK-V2-11のローカル適用範囲完了。433件合格、正式57件は合格50・一部合格4（実環境未実施）・適用対象外3。TASK-V2-12採用範囲完了。Production V2・認証後Preview POSTの未検証を維持。TASK-V2-13と全体受入は未完了 |
 
 ## 5. 標準課題と発展課題
 
@@ -637,3 +637,5 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.15 | 2026-12-08 | TASK-V2-08 pushとTASK-V2-09の一覧・履歴・切替・停止画面完了を記録 |
 | 1.16 | 2026-12-08 | TASK-V2-09 pushとTASK-V2-10のAC6条件・二重送信・入力復帰検証完了を記録 |
 | 1.17 | 2026-12-08 | TASK-V2-10 push、TASK-V2-11ローカル工程の完了とTASK-V2-12の未実施範囲を記録 |
+
+| 1.18 | 2026-12-08 | TASK-V2-11 push、TASK-V2-12のDBなし起動修正・371件・既存Preview停止と未検証範囲を記録 |

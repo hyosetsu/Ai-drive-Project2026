@@ -1,6 +1,6 @@
 # AI質問アプリV2 テスト結果・開始条件記録
 
-記録日：2026-12-07～08（日本時間）。記録対象はTASK-V2-01～11。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-12以降は未実施。
+記録日：2026-12-07～08（日本時間）。記録対象はTASK-V2-01～12。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-12は採用環境の範囲で完了。ProductionのV2は未配置・実環境未検証。TASK-V2-13は未実施。
 
 ## TASK-V2-01：判定と開始条件
 
@@ -515,7 +515,7 @@ node scripts/ai/v2/serve-submit-fixture.cjs
 
 ## TASK-V2-11：単体・API・DB・UI・回帰試験
 
-**2026-12-08、ローカル適用範囲の試験・記録を完了。TASK-V2-12は未着手。** TASK-V2-10は[1cfd469](https://github.com/hyosetsu/Ai-drive-Project2026/commit/1cfd469)としてorigin/feature/ai-app-v2へpush済み。TASK-V2-11は未コミット。全体受入や実環境の確認を完了したという意味ではない。
+**2026-12-08、ローカル適用範囲の試験・記録を完了。TASK-V2-12は未着手。** TASK-V2-10は[1cfd469](https://github.com/hyosetsu/Ai-drive-Project2026/commit/1cfd469)としてorigin/feature/ai-app-v2へpush済み。TASK-V2-11は当時未コミット（現在はd575519でpush済み）。全体受入や実環境の確認を完了したという意味ではない。
 
 ### 57件の適用・判定
 
@@ -577,6 +577,28 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 証跡の起点：[task-v2-11-run.json](evidence/task-v2-11-run.json)、[task-v2-11-matrix.json](evidence/task-v2-11-matrix.json)、[task-v2-11-summary.json](evidence/task-v2-11-summary.json)。対応表の一部合格・未実施・対象外の理由を維持してTASK-V2-12へ進むこと。
 
+## TASK-V2-12：環境別停止・Preview確認
+
+**2026-12-08、ローカル採用範囲と既存Previewの停止確認を完了。** TASK-V2-11は[d575519](https://github.com/hyosetsu/Ai-drive-Project2026/commit/d575519)でcommit・push済み。Preview停止の修正は[038c7bd](https://github.com/hyosetsu/Ai-drive-Project2026/commit/038c7bd)として同じ開発ブランチへpushし、自動Previewで確認した。Productionへの新規配置・mainマージ・V2有効化は実施していない。TASK-V2-13は未着手。
+
+| 確認 | 実測・判定 |
+|---|---|
+| 開始時の既存Preview | TASK11の配置は認証付きGETで500 FUNCTION_INVOCATION_FAILED。停止合格としない。[修正前記録](evidence/task-v2-12-authenticated-preview.json) |
+| 原因と修正 | 共通DB・V1・TODOの起動時読込を、該当リクエスト時へ遅延。DB設定がない状態の起動失敗をローカル再現し、V2停止API・画面が先に動くよう修正。クラウドログの原因断定ではなく、配置設定と再現試験による診断。[修正前失敗](evidence/task-v2-12-bootstrap-before.tap) |
+| 停止境界10条件 | Production／Preview両許可true、未設定・空・false・TRUE・1、対象外環境、空VERCEL_ENV、非loopback偽装。各条件で4 API・不正JSON・不正ID・未知APIが503/no-store。DB/SDK読込・本文解析・生成0回。HTML/JS/CSSも200。[環境試験](evidence/task-v2-12-environment.tap) |
+| 既存機能回帰 | build・JS構文確認、単体/模擬355件＋隔離DBフロー16件＝371件合格、失敗・skip 0。実AI0回。旧TASK06/11証跡を復元し、過去実測を書き換えない。[実行記録](evidence/task-v2-12-local.json)、[DBフロー](evidence/task-v2-12-flow.json) |
+| ローカル実ブラウザ | DB/キーなし・Preview模擬・両許可trueで停止文言、空一覧、入力・ボタン無効。サーバー終了0、DB/SDK読込・解析・生成0回。[画面確認記録](evidence/task-v2-12-browser-local.json) |
+| 修正後Preview | deployment dpl_7CHq8WCkPLGLEVZgXX628BF4GEnF／038c7bd。固定URLとブランチURLの認証付き一覧GETが503 DEMO_DISABLED/no-store、画面200。固定URLの不正ID・未知API GETも503、JS200。[配置実測](evidence/task-v2-12-deployed.json) |
+| Preview保護 | 2 URL×5要求＝10件合格。未認証GETは302でVercel認証へ、POSTは401。アプリ到達後POSTの直接実測とは区別。[保護実測](evidence/task-v2-12-protection-after.json) |
+| キャッシュ差 | ローカルは画面・静的もno-store。Vercelの画面・JSはpublic,max-age=0,must-revalidateへ変更される。APIはno-storeを維持。クラウド画面もno-storeだったとは記録しない |
+| Production | main/V1基準68593ceの配置を維持。公開URLのV2画面404、保護URLは認証転送。V2未配置のため実環境の503・停止画面は未検証。TASK12操作5に従い将来の許可済み公開工程で確認する。404を停止合格へ読み替えない |
+| 採用環境・期限・費用 | DEC-V2-11のローカル単一プロセスを維持。TASK07の30/45/60秒、TASK08の入力8192/出力1024トークン・contents 32KiBを継承。追加実AI0回。Vercel契約・実AI費用・期限・複数実行単位の正常系は未確認のためPreview正常系を採用しない。ビルド/HTTP自体の利用費が0とは保証しない |
+| 設定・資格情報 | AI_V2_*のクラウド設定なし、ローカル.envの許可falseを維持。V1設定・本番DB・保護設定を変更しない。認証付きGETにはVercelコネクターが生成/再利用する23時間の一時共有資格情報を使用し、値は記録しない |
+
+再現：`node scripts/ai/v2/run-task12-local.cjs`（隔離DB用.envが必要）、`node --use-system-ca scripts/ai/v2/check-task12-protection.cjs`。後者は記録した固定PreviewとブランチURLの未認証境界を調べる。初回はNodeの証明書検証で中断したためWindows証明書ストアを使用し、TLS検証は無効化していない。POST保護の期待値を実際の401へ修正後、全10件合格。
+
+残る実測範囲：認証後Preview POSTはコネクターがGET専用のため未実施。クラウドでAI/DB呼出回数を計測しておらず、0回の直接計測はローカルのみ。ProductionはV2未配置。正式ID43・44・46・A03はこの制約を残して一部合格を維持し、全環境合格とはしない。45・47・A06はPreview正常系未採用の対象外を維持。将来Previewを採用する場合は保護全URL、隔離DB、費用、期限、認証後4 API、複数実行単位の確認を完了してから有効化する。
+
 ## 現行V2試験の記録表
 
 試験仕様は2026-12-07正式採用済み。実測は各工程の該当部分のみ記録する。全57件の操作・期待結果・REQはtasks.md §4.1、DES・網羅性はdesign.md DES-V2-48～51を参照する。後続工程で各行の実測・判定・証跡を追記する。TEST-DRAFT-48のV1基準は今回の部分結果を参照するが、V2追加後の回帰合格とは扱わない。
@@ -626,15 +648,15 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) schema・reads・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow・unit | 合格（ローカル適用範囲） |
-| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit | 一部合格（未実施（TASK-V2-12）） |
-| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit | 一部合格（未実施（TASK-V2-12）） |
+| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
+| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
 | TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
-| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit | 一部合格（未実施（TASK-V2-12）） |
+| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A01 | L/U | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
-| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit | 一部合格（未実施（TASK-V2-12）） |
+| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
 | TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) initial・unit | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |

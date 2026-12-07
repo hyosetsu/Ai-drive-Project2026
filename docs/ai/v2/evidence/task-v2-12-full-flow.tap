@@ -1,0 +1,108 @@
+TAP version 13
+# Server started: http://localhost:3000
+# Subtest: TASK-V2-11 compiled app, UI, isolated DB and existing app regressions
+    # Subtest: UI initial and additional POST -> actual API/DB -> rendered answers
+    ok 1 - UI initial and additional POST -> actual API/DB -> rendered answers
+      ---
+      duration_ms: 4493.8077
+      type: 'test'
+      ...
+    # Subtest: reload is unselected; stored conversation can be selected and extended
+    ok 2 - reload is unselected; stored conversation can be selected and extended
+      ---
+      duration_ms: 2964.2017
+      type: 'test'
+      ...
+    # Subtest: 40-codepoint titles, collapsed whitespace, three identical titles, one generation per POST
+    ok 3 - 40-codepoint titles, collapsed whitespace, three identical titles, one generation per POST
+      ---
+      duration_ms: 2118.1602
+      type: 'test'
+      ...
+    # Subtest: SQL and HTML payloads round-trip literally through API, DB and UI
+    ok 4 - SQL and HTML payloads round-trip literally through API, DB and UI
+      ---
+      duration_ms: 1709.5553
+      type: 'test'
+      ...
+    # Subtest: six saved turns -> latest five contents, no B/V1 mixture and no DB truncation
+    ok 5 - six saved turns -> latest five contents, no B/V1 mixture and no DB truncation
+      ---
+      duration_ms: 2011.2408
+      type: 'test'
+      ...
+    # Subtest: UI input-limit preserves input/DB and recovers through normal submit
+    ok 6 - UI input-limit preserves input/DB and recovers through normal submit
+      ---
+      duration_ms: 4352.478
+      type: 'test'
+      ...
+    # Subtest: UI output-limit preserves input/DB and recovers through normal submit
+    ok 7 - UI output-limit preserves input/DB and recovers through normal submit
+      ---
+      duration_ms: 4330.0415
+      type: 'test'
+      ...
+    # Subtest: UI invalid-answer preserves input/DB and recovers through normal submit
+    ok 8 - UI invalid-answer preserves input/DB and recovers through normal submit
+      ---
+      duration_ms: 4324.867
+      type: 'test'
+      ...
+    # Subtest: UI ai-failure preserves input/DB and recovers through normal submit
+    ok 9 - UI ai-failure preserves input/DB and recovers through normal submit
+      ---
+      duration_ms: 4323.0711
+      type: 'test'
+      ...
+    # Subtest: actual read acquisition failure -> 503/UI error; recovery is manual and not empty
+    ok 10 - actual read acquisition failure -> 503/UI error; recovery is manual and not empty
+      ---
+      duration_ms: 382.7749
+      type: 'test'
+      ...
+    # Subtest: served V2 assets are no-store and never expose env, credentials, DB source or SDK
+    ok 11 - served V2 assets are no-store and never expose env, credentials, DB source or SDK
+      ---
+      duration_ms: 135.3559
+      type: 'test'
+      ...
+    # Subtest: real V1/TOP/TODO/DB/products regression after V2 normal
+    ok 12 - real V1/TOP/TODO/DB/products regression after V2 normal
+      ---
+      duration_ms: 1389.8407
+      type: 'test'
+      ...
+    # Subtest: real V1/TOP/TODO/DB/products regression after V2 ai-failure
+    ok 13 - real V1/TOP/TODO/DB/products regression after V2 ai-failure
+      ---
+      duration_ms: 949.783
+      type: 'test'
+      ...
+    # Subtest: real V1/TOP/TODO/DB/products regression after V2 stopped
+    ok 14 - real V1/TOP/TODO/DB/products regression after V2 stopped
+      ---
+      duration_ms: 903.5885
+      type: 'test'
+      ...
+    # Subtest: V1 stop still bypasses generation and V2 cannot enable it
+    ok 15 - V1 stop still bypasses generation and V2 cannot enable it
+      ---
+      duration_ms: 37.5541
+      type: 'test'
+      ...
+    1..15
+ok 1 - TASK-V2-11 compiled app, UI, isolated DB and existing app regressions
+  ---
+  duration_ms: 38412.3081
+  type: 'test'
+  ...
+1..1
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39238.8058
