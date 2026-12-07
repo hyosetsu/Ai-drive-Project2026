@@ -8,7 +8,7 @@ const {pool}=require('../../../db.ts');
 const {aiV2Router}=require('../../../src/apps/ai/v2/aiV2Router.ts');
 let server;let rows;let fail;let calls;
 pool.query=async(sql,params)=>{calls.push({sql,params});if(fail)throw new Error('secret-database-sentinel');return {rows};};
-pool.connect=async()=>{throw new Error('Reads must not acquire a transaction connection');};
+pool.connect=async()=>require('./db-fixture.cjs').readClient(pool.query);
 test.before(async()=>{const app=express();app.use('/api/ai/v2',aiV2Router);server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});});
 test.after(async()=>{await new Promise(resolve=>server.close(resolve));await pool.end();});
 test.beforeEach(()=>{Object.assign(process.env,{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'true'});delete process.env.VERCEL_ENV;rows=[];fail=false;calls=[];});

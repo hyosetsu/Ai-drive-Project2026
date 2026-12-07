@@ -12,6 +12,9 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
   let generated=0;let connected=0;let queries=0;let history=[];let todos=[];
   const { pool }=require('../../../dist/db.js');
   const fakeQuery=async(sql,values=[])=>{
+    if(typeof sql!=='string'){values=sql.values;sql=sql.text;}
+    if(/^(BEGIN|COMMIT|ROLLBACK)/.test(sql)||sql.includes('set_config'))return {rows:[],rowCount:0};
+    if(sql.endsWith('FOR SHARE'))return {rows:[{id:values[0]}],rowCount:1};
     queries++;
     if(sql.includes('INSERT INTO ai_qa_logs')) {
       const row={id:'1',prompt:values[0],response_text:values[1],created_at:new Date('2026-12-07T00:00:00Z')};history=[row];return {rows:[row]};
@@ -43,7 +46,7 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
     const text=await r.text();let json;try{json=JSON.parse(text);}catch{}
     return {status:r.status,text,json,cache:r.headers.get('cache-control')};
   };
-  assert.equal((await send('/api/ai/v2/conversations')).status,200);assert.equal(queries,1);queries=0;
+  assert.equal((await send('/api/ai/v2/conversations')).status,200);assert.equal(queries,1);queries=0;connected=0;
   assert.equal((await send('/api/ai/v2/conversations','POST',{prompt:''})).status,400);
   assert.equal((await send('/api/ai/v2/unknown')).status,404);
   process.env.AI_V2_DEMO_ENABLED='false';

@@ -23,6 +23,8 @@ pool.connect=async()=>{
   if(behavior.afterConnect)behavior.afterConnect();
   const client=new EventEmitter();
   client.query=async(statement,values)=>{
+    if(typeof statement!=='string'){values=statement.values;statement=statement.text;}
+    if(statement.includes('set_config'))return {rows:[],rowCount:0};
     const kind=statement.trim().startsWith('INSERT INTO public.ai_conversations')?'conversation':statement.trim().startsWith('INSERT INTO public.ai_conversation_turns')?'turn':statement.trim();
     sql.push({kind,values});
     if(behavior.failAt===kind)throw new Error('database-secret');

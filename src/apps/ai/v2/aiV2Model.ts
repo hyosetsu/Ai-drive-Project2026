@@ -1,17 +1,14 @@
 // Keep pool loading behind the enabled, validated read path. No SDK imports.
-import type { Pool } from 'pg';
+import type { PoolClient } from 'pg';
+import { acquireV2Client, beginV2, queryV2, readV2 } from './aiV2Db';
 import { AiV2RequestDeadlineError } from './aiV2Service';
 
-function getPool(): Pool {
-  // The application is CommonJS. Reuse its one cached pool in tsx and dist.
-  return (require('../../../../db') as { pool: Pool }).pool;
-}
 interface ConversationRow { id: string; title: string; created_at: Date }
 interface TurnRow { id: string; conversation_id: string; prompt: string; response_text: string; created_at: Date }
 export interface ContextTurn { id: string; conversationId: string; prompt: string; response: string }
 
 export async function selectConversationContext(conversationId: string): Promise<ContextTurn[]> {
-  const result = await getPool().query<TurnRow>(`
+  const result = await readV2<TurnRow>(`
     SELECT id, conversation_id, prompt, response_text, created_at
     FROM public.ai_conversation_turns
     WHERE conversation_id = $1
@@ -30,7 +27,7 @@ export class AiV2SaveError extends Error {
 export async function insertInitialConversation(prompt: string, response: string, title: string, canStart: () => boolean) {
   if (!canStart()) throw new AiV2RequestDeadlineError();
   let client;
-  try { client = await getPool().connect(); }
+  try { client = await acquireV2Client(); }
   catch { throw new AiV2SaveError('failed'); }
   let began = false;
   let commitAttempted = false;
@@ -40,16 +37,16 @@ export async function insertInitialConversation(prompt: string, response: string
   try {
     if (!canStart()) throw new AiV2RequestDeadlineError();
     began = true;
-    await client.query('BEGIN');
+    await beginV2(client);
     // No new INSERT after the deadline, including time spent acquiring a connection.
     if (!canStart()) throw new AiV2RequestDeadlineError();
-    const conversation = await client.query<ConversationRow>(`
+    const conversation = await queryV2<ConversationRow>(client,`
       INSERT INTO public.ai_conversations (title) VALUES ($1)
       RETURNING id, title, created_at
     `, [title]);
     if (conversation.rowCount !== 1) throw new Error('Unexpected conversation row count');
     const c = conversation.rows[0];
-    const turn = await client.query<TurnRow>(`
+    const turn = await queryV2<TurnRow>(client,`
       INSERT INTO public.ai_conversation_turns (conversation_id, prompt, response_text)
       VALUES ($1, $2, $3) RETURNING id, conversation_id, prompt, response_text, created_at
     `, [c.id, prompt, response]);
@@ -61,12 +58,12 @@ export async function insertInitialConversation(prompt: string, response: string
     };
     // Once persistence starts in time, atomic completion beyond the deadline is allowed.
     commitAttempted = true;
-    await client.query('COMMIT');
+    await queryV2(client, 'COMMIT');
     return result;
   } catch (error) {
     if (commitAttempted) { destroy = true; throw new AiV2SaveError('unknown'); }
     if (began) {
-      try { await client.query('ROLLBACK'); }
+      try { await queryV2(client, 'ROLLBACK'); }
       catch { destroy = true; throw new AiV2SaveError('unknown'); }
     }
     if (error instanceof AiV2RequestDeadlineError) throw error;
@@ -86,21 +83,20 @@ interface HistoryRow {
 }
 
 export async function selectConversations() {
-  const pool = getPool();
-  const result = await pool.query<ConversationRow>(`
+  const result = await readV2<ConversationRow>(`
     SELECT id, title, created_at FROM public.ai_conversations
     ORDER BY created_at DESC, id DESC
   `);
   return result.rows.map(row => ({ id: row.id, title: row.title, createdAt: row.created_at.toISOString() }));
 }
 
-export async function selectConversationHistory(conversationId: string) {
-  const pool = getPool();
+export async function selectConversationHistory(conversationId: string, client?: PoolClient, safeExpiry = false) {
   // One statement: existence, lock state and turns share one MVCC snapshot.
-  // Even an expired token stays busy until TASK-V2-07 implements safe recovery.
-  const result = await pool.query<HistoryRow>(`
+  // Only a caller holding the SHARE guard may interpret an expired lease as idle.
+  const execute = client ? (text: string, values: unknown[]) => queryV2<HistoryRow>(client, text, values) : readV2<HistoryRow>;
+  const result = await execute(`
     SELECT c.id AS conversation_id,
-      (c.processing_token IS NOT NULL OR c.processing_expires_at IS NOT NULL) AS processing,
+      (c.processing_token IS NOT NULL OR c.processing_expires_at IS NOT NULL)${safeExpiry ? ' AND c.processing_expires_at>clock_timestamp()' : ''} AS processing,
       t.id, t.prompt, t.response_text, t.created_at
     FROM public.ai_conversations c
     LEFT JOIN LATERAL (

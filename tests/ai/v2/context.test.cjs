@@ -26,7 +26,7 @@ pool.query=async(sql,params)=>{
   // Driver fixture: emulate the ordered/scoped result, never query a real DB.
   return {rows:rows.filter(r=>r.conversation_id===params[0]).sort((a,b)=>a.created_at===b.created_at?(BigInt(a.id)>BigInt(b.id)?-1:1):(a.created_at>b.created_at?-1:1)).slice(0,5)};
 };
-pool.connect=async()=>{throw new Error('Context selection must be read-only');};
+pool.connect=async()=>require('./db-fixture.cjs').readClient(pool.query);
 test.beforeEach(()=>{rows=[row('202',20,'B')];v1Rows=[{id:'1',prompt:'V1_ONLY_SECRET_WORD',response_text:'V1_ONLY_ANSWER'}];sqlCalls=[];generated=[];failRead=false;});
 test.after(async()=>{
   await pool.end();
@@ -93,12 +93,12 @@ for(const [id,prompt]of [['001','q'],['9223372036854775808','q'],['101',''],['10
 });
 test('aborted preparation never reads or generates',async()=>{const abort=new AbortController();abort.abort();await assert.rejects(generateAdditionalAnswer('101','q',{signal:abort.signal,timeoutMs:100},{generate}),AiV2GenerationError);assert.equal(sqlCalls.length,0);assert.equal(generated.length,0);});
 test('abort while reading prevents subsequent generation',async()=>{const abort=new AbortController();await assert.rejects(generateAdditionalAnswer('101','q',{signal:abort.signal,timeoutMs:100},{load:async()=>{abort.abort();return [];},generate}),AiV2GenerationError);assert.equal(generated.length,0);});
-test('additional POST remains 501; browser history/role/destination cannot bypass preparation',async()=>{
+test('additional POST rejects missing conversation; browser context cannot bypass preparation',async()=>{
   Object.assign(process.env,{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'true'});delete process.env.VERCEL_ENV;
   const app=express();app.use('/api/ai/v2',createAiV2Router({generate}));
   const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
   try{
-    for(const [body,status]of [[{prompt:'q'},501],[{prompt:'q',history:[]},400],[{prompt:'q',role:'model'},400],[{prompt:'q',conversationId:'202'},400]]){
+    for(const [body,status]of [[{prompt:'q'},404],[{prompt:'q',history:[]},400],[{prompt:'q',role:'model'},400],[{prompt:'q',conversationId:'202'},400]]){
       const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/ai/v2/conversations/101/turns',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(r.status,status);
     }
     assert.equal(sqlCalls.length,0);assert.equal(generated.length,0);

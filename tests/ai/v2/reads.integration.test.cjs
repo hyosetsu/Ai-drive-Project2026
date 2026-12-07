@@ -13,7 +13,8 @@ test('TASK-V2-04 real isolated DB and HTTP read APIs',{
   skip:process.env.AI_V2_DB_TEST_ENABLED!=='true'?'Explicit isolated DB opt-in required':false,timeout:60000,
 },async t=>{
   const evidence={task:'TASK-V2-04',startedAt:new Date().toISOString(),checks:[],status:'incomplete'};
-  let client;let pool;let originalQuery;let server;let inTransaction=false;let outage=false;let apiQueries=[];
+  let client;
+  let originalConnect;let pool;let originalQuery;let server;let inTransaction=false;let outage=false;let apiQueries=[];
   const snapshot=async()=>{
     const result={};for(const table of ['ai_qa_logs','todo_tasks','products','ai_conversations','ai_conversation_turns']){
       const rows=(await client.query('SELECT * FROM public.'+table+' ORDER BY id')).rows;
@@ -27,8 +28,18 @@ test('TASK-V2-04 real isolated DB and HTTP read APIs',{
     assert.equal((await client.query('SELECT current_database() AS name')).rows[0].name,'ai_v2_development');
     evidence.database='ai_v2_development';evidence.baseCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim();evidence.before=await snapshot();
     assert.equal(evidence.before.ai_conversations.count,0);assert.equal(evidence.before.ai_conversation_turns.count,0);
-    ({pool}=require('../../../db.ts'));originalQuery=pool.query;
-    pool.query=async(sql,params)=>{apiQueries.push({sql,params});if(outage)throw new Error('integration-outage-sentinel');return client.query(sql,params);};
+    ({pool}=require('../../../db.ts'));originalQuery=pool.query;originalConnect=pool.connect;
+    pool.connect=async()=>{
+      const proxy=new (require('node:events').EventEmitter)();proxy.release=()=>{};
+      proxy.query=async config=>{
+        const sql=typeof config==='string'?config:config.text,params=typeof config==='string'?[]:config.values;
+        if(sql.startsWith('BEGIN'))return client.query('SAVEPOINT api_read');
+        if(sql==='COMMIT')return client.query('RELEASE SAVEPOINT api_read');
+        if(sql==='ROLLBACK'){await client.query('ROLLBACK TO SAVEPOINT api_read');return client.query('RELEASE SAVEPOINT api_read');}
+        if(sql.includes('set_config'))return {rows:[],rowCount:0};
+        apiQueries.push({sql,params});if(outage)throw new Error('integration-outage-sentinel');return client.query(sql,params);
+      };return proxy;
+    };
     const {aiV2Router}=require('../../../src/apps/ai/v2/aiV2Router.ts');
     Object.assign(process.env,{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'true'});delete process.env.VERCEL_ENV;
     const app=express();app.use('/api/ai/v2',aiV2Router);server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
@@ -54,10 +65,10 @@ test('TASK-V2-04 real isolated DB and HTTP read APIs',{
     await verify('invalid ID 400 without SQL; nonexistent valid ID 404',async()=>{
       const count=apiQueries.length;assert.equal((await get(root+'/001/turns')).http,400);assert.equal(apiQueries.length,count);const r=await get(root+'/9223372036854775807/turns');assert.equal(r.http,404);assert.equal(r.json.error.code,'CONVERSATION_NOT_FOUND');
     });
-    await verify('active and expired processing both remain true; GET never clears tokens',async()=>{
+    await verify('active processing true, safely expired processing false; GET never clears tokens',async()=>{
       for(const expiry of ['2099-01-01T00:00:00Z','2000-01-01T00:00:00Z']){
         await client.query('UPDATE public.ai_conversations SET processing_token=$2,processing_expires_at=$3 WHERE id=$1',[a,'00000000-0000-4000-8000-000000000001',expiry]);
-        const count=apiQueries.length;const r=await get(root+'/'+a+'/turns');assert.equal(r.http,200);assert.equal(r.json.processing,true);assert.equal(apiQueries.length,count+1);assert.deepEqual(r.json.items.map(x=>x.id),expected.slice(0,20));assert.equal((await client.query('SELECT processing_token IS NOT NULL AS present FROM public.ai_conversations WHERE id=$1',[a])).rows[0].present,true);
+        const count=apiQueries.length;const r=await get(root+'/'+a+'/turns');assert.equal(r.http,200);assert.equal(r.json.processing,expiry.startsWith('2099'));assert.equal(apiQueries.length,count+2);assert.deepEqual(r.json.items.map(x=>x.id),expected.slice(0,20));assert.equal((await client.query('SELECT processing_token IS NOT NULL AS present FROM public.ai_conversations WHERE id=$1',[a])).rows[0].present,true);
       }
     });
     await verify('DB outages return distinct fixed 503, recover without treating error as empty',async()=>{
@@ -73,9 +84,9 @@ test('TASK-V2-04 real isolated DB and HTTP read APIs',{
     evidence.status=evidence.checks.every(c=>c.status==='pass')?'pass':'fail';assert.equal(evidence.status,'pass');
   }catch{evidence.status='fail';throw new Error('Isolated DB read suite failed. Raw connection details suppressed.');}
   finally{
-    if(server)await new Promise(resolve=>server.close(resolve));if(pool)pool.query=originalQuery;
+    if(server)await new Promise(resolve=>server.close(resolve));if(pool){pool.query=originalQuery;pool.connect=originalConnect;}
     if(client){if(inTransaction)await client.query('ROLLBACK').catch(()=>{});await client.end();}
     if(pool)await pool.end();evidence.finishedAt=new Date().toISOString();
-    fs.writeFileSync('docs/ai/v2/evidence/task-v2-04-reads.json',JSON.stringify(evidence,null,2)+'\n');
+    fs.writeFileSync(process.env.AI_V2_REGRESSION_EVIDENCE==='true'?'docs/ai/v2/evidence/task-v2-07-reads-regression.json':'docs/ai/v2/evidence/task-v2-04-reads.json',JSON.stringify(evidence,null,2)+'\n');
   }
 });

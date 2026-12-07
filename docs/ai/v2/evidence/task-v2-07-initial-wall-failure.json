@@ -1,0 +1,135 @@
+{
+  "task": "TASK-V2-07",
+  "startedAt": "2026-12-07T08:58:55.140Z",
+  "checks": [
+    {
+      "name": "independent backends: exactly one concurrent lease owner",
+      "status": "pass"
+    },
+    {
+      "name": "same conversation: second HTTP POST 409 and no additional AI",
+      "status": "pass"
+    },
+    {
+      "name": "different conversations run concurrently; no DB held during AI",
+      "status": "pass"
+    },
+    {
+      "name": "post-COMMIT context includes preceding saved turn, no B/V1 mixture",
+      "status": "pass"
+    },
+    {
+      "name": "invalid/missing IDs never call AI",
+      "status": "pass"
+    },
+    {
+      "name": "AI/context/empty-answer failures preserve history and release ownership",
+      "status": "pass"
+    },
+    {
+      "name": "INSERT failure rolls back and unlocks; existing history unchanged",
+      "status": "pass"
+    },
+    {
+      "name": "COMMIT acknowledgement loss preserves saved turn and unknown outcome",
+      "status": "pass"
+    },
+    {
+      "name": "expired old process cannot save or clear new ownership",
+      "status": "pass"
+    },
+    {
+      "name": "failed cleanup is unsafe; expiry plus locked GET permits safe recovery",
+      "status": "pass"
+    },
+    {
+      "name": "save/expiry contention: GET fails safely while row locked, takeover follows COMMIT",
+      "status": "pass"
+    },
+    {
+      "name": "row-lock timeout prevents AI and recovers after blocker rollback",
+      "status": "pass"
+    },
+    {
+      "name": "pool acquisition bounded at 3s; late client released and max=2 preserved",
+      "status": "pass"
+    },
+    {
+      "name": "SQL cancels near 3s and transaction-local timeouts do not affect V1",
+      "status": "pass"
+    },
+    {
+      "name": "DB lease clock offset fits 250ms transmission margin",
+      "status": "pass"
+    },
+    {
+      "name": "real 30s AI / 45s browser / 60s server deadlines with no auto resend",
+      "status": "fail"
+    },
+    {
+      "name": "owned fixtures removed; V1/TODO/products and all prior content unchanged",
+      "status": "pass"
+    }
+  ],
+  "measurements": {
+    "historyLockWaitMs": 1846.8381000000008,
+    "acquireLockWaitMs": 1351.0642999999982,
+    "connectionWaitMs": 3012.820899999999,
+    "statementWaitMs": 3081.032999999996,
+    "leaseClockOffsetMs": 82.33900000000358
+  },
+  "status": "fail",
+  "baseCommit": "630a641985e4f19286fe1cdc60d3e60826768207",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtureIds": {
+    "A": "37",
+    "B": "38",
+    "wallA": "39",
+    "wallB": "40"
+  },
+  "independentBackendCount": 2,
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "finishedAt": "2026-12-07T09:00:39.966Z"
+}

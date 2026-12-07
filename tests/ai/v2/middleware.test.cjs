@@ -33,7 +33,7 @@ const { aiRouter } = require('../../../src/apps/ai/aiRouter.ts');
 const { aiV2FinalErrorHandler } = require('../../../src/apps/ai/v2/aiV2Error.ts');
 let dbCalls = 0;
 pool.query = async () => { dbCalls++; return { rows:[] }; };
-pool.connect = async () => { dbCalls++; throw new Error('DB access forbidden'); };
+pool.connect = async () => require('./db-fixture.cjs').readClient(pool.query);
 let server;
 let peer;
 test.before(async () => {
@@ -97,7 +97,7 @@ for (const address of ['127.0.0.1','::1','::ffff:127.0.0.1']) test('local '+addr
   const list=await send('GET',root);assert.equal(list.status,200);assert.deepEqual(list.json.items,[]);
   expectError(await send('POST',root,'{"prompt":"q"}'),503,'AI_UNAVAILABLE',1);
   expectError(await send('GET',root+'/1/turns'),404,'CONVERSATION_NOT_FOUND',2);
-  expectError(await send('POST',root+'/1/turns','{"prompt":"q"}'),501,'NOT_IMPLEMENTED',2);
+  expectError(await send('POST',root+'/1/turns','{"prompt":"q"}'),404,'CONVERSATION_NOT_FOUND',2);
 });
 test('V2 flags remain separate from V1, and unknown V2 does not fall through',async()=>{
   assert.equal((await send('GET',root)).status,200);assert.equal(dbCalls,1);dbCalls=0;
@@ -113,7 +113,7 @@ for (const id of ['0','-1','001','1e3','1.5','9223372036854775808','abc']) test(
 });
 test('maximum valid BIGINT ID is preserved and reaches scaffold',async()=>{
   expectError(await send('GET',root+'/9223372036854775807/turns'),404,'CONVERSATION_NOT_FOUND',1);
-  expectError(await send('POST',root+'/9223372036854775807/turns','{"prompt":"q"}'),501,'NOT_IMPLEMENTED',1);
+  expectError(await send('POST',root+'/9223372036854775807/turns','{"prompt":"q"}'),404,'CONVERSATION_NOT_FOUND',1);
 });
 test('malformed percent-encoded ID is a fixed 400 response',async()=>{
   expectError(await send('GET',root+'/%E0%A4%A/turns'),400,'INVALID_CONVERSATION_ID');

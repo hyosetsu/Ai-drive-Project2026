@@ -37,6 +37,7 @@ test('TASK-V2-05 mock AI plus real isolated transaction persistence',{
       return {
         on:client.on.bind(client),removeListener:client.removeListener.bind(client),release:client.release.bind(client),
         query:async(sql,params)=>{
+          if(typeof sql!=='string'){params=sql.values;sql=sql.text;}
           const kind=sql.trim().startsWith('INSERT INTO public.ai_conversations')?'conversation':sql.trim().startsWith('INSERT INTO public.ai_conversation_turns')?'turn':sql.trim();observed.push(kind);
           if(mode==='failTurn'&&kind==='turn')throw new Error('injected-turn-failure');
           const result=await client.query({text:sql,values:params,query_timeout:10000});
@@ -94,6 +95,6 @@ test('TASK-V2-05 mock AI plus real isolated transaction persistence',{
     }
     if(pool)await pool.end();
     if(report.status!=='fail')report.status=report.checks.every(c=>c.status==='pass')?'pass':'fail';report.finishedAt=new Date().toISOString();
-    fs.writeFileSync('docs/ai/v2/evidence/task-v2-05-initial.json',JSON.stringify(report,null,2)+'\n');
+    fs.writeFileSync(process.env.AI_V2_REGRESSION_EVIDENCE==='true'?'docs/ai/v2/evidence/task-v2-07-initial-regression.json':'docs/ai/v2/evidence/task-v2-05-initial.json',JSON.stringify(report,null,2)+'\n');
   }
 });
