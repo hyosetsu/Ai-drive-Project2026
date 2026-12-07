@@ -1,3 +1,6 @@
+import { isValidConversationId, validatePromptBody } from './aiV2Validation';
+import type { ContextTurn } from './aiV2Model';
+
 export interface AiV2Content {
   role: 'user' | 'model';
   parts: { text: string }[];
@@ -8,6 +11,46 @@ export class AiV2GenerationError extends Error {
   constructor(public readonly kind: 'unavailable' | 'timeout') { super(kind); }
 }
 export class AiV2RequestDeadlineError extends Error {}
+export class AiV2ContextError extends Error {
+  constructor(public readonly kind: 'invalid' | 'unavailable') { super(kind); }
+}
+export type AiV2ContextLoader = (conversationId: string) => Promise<ContextTurn[]>;
+
+const loadSavedContext: AiV2ContextLoader = conversationId => {
+  const model = require('./aiV2Model') as typeof import('./aiV2Model');
+  return model.selectConversationContext(conversationId);
+};
+
+export async function additionalContents(conversationId: string, prompt: string, load: AiV2ContextLoader = loadSavedContext): Promise<AiV2Content[]> {
+  const validated = validatePromptBody({ prompt });
+  if (!isValidConversationId(conversationId) || !validated.ok) throw new AiV2ContextError('invalid');
+  let turns: ContextTurn[];
+  try { turns = await load(conversationId); }
+  catch { throw new AiV2ContextError('unavailable'); }
+  // A scoped loader must return at most five chronological, complete saved turns.
+  // Reject violations rather than mixing conversations or silently dropping history.
+  if (!Array.isArray(turns) || turns.length > 5 || turns.some(turn => !turn
+    || turn.conversationId !== conversationId || !isValidConversationId(turn.id)
+    || !isPersistableAnswer(turn.prompt) || !isPersistableAnswer(turn.response))) {
+    throw new AiV2ContextError('unavailable');
+  }
+  const contents: AiV2Content[] = [];
+  for (const turn of turns) {
+    contents.push({ role: 'user', parts: [{ text: turn.prompt }] });
+    contents.push({ role: 'model', parts: [{ text: turn.response }] });
+  }
+  return [...contents, ...initialContents(validated.prompt)];
+}
+
+// Internal preparation/generation seam for TASK-V2-07: caller must acquire the
+// conversation lock and manage deadlines before using it. No POST route uses it yet.
+export async function generateAdditionalAnswer(conversationId: string, prompt: string,
+  options: Parameters<AiV2Generator>[1], dependencies: { load?: AiV2ContextLoader; generate?: AiV2Generator } = {}): Promise<string> {
+  if (options.signal.aborted) throw new AiV2GenerationError('timeout');
+  const contents = await additionalContents(conversationId, prompt, dependencies.load);
+  if (options.signal.aborted) throw new AiV2GenerationError('timeout');
+  return (dependencies.generate ?? generateAiV2Answer)(contents, options);
+}
 
 // Fail closed until TASK-V2-08. No SDK, credentials or network here.
 // Tests supply a generator through the server-side router factory only.

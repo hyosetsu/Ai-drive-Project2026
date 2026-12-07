@@ -1,0 +1,30 @@
+{
+  "task": "TASK-V2-06",
+  "dateJst": "2026-12-07",
+  "baseCommit": "d3045931d1d06fd087e9a3b9bbca7aeffd037604",
+  "status": "pass",
+  "build": "npm run build: exit 0",
+  "tests": {
+    "total": 229,
+    "passed": 229,
+    "failed": 0,
+    "skipped": 0,
+    "newContextCases": 24,
+    "report": "task-v2-06-tests.tap"
+  },
+  "contentsReport": "task-v2-06-context.json",
+  "realAiCalls": 0,
+  "realDbCalls": 0,
+  "additionalPost": "501 NOT_IMPLEMENTED until TASK-V2-07",
+  "unimplemented": [
+    "additional request existence/locking/save/recovery",
+    "real Gemini V2 integration",
+    "context token/cost budgets",
+    "V2 browser UI"
+  ],
+  "sourceSha256": {
+    "src/apps/ai/v2/aiV2Model.ts": "8186ae3a715aedb59a5456ee91dc1442c973599992940cb4e27691eb666baf6e",
+    "src/apps/ai/v2/aiV2Service.ts": "52b8e06d69d6644fd2bc5da7bf37af8ce3b4db0504cf7b77cadeac44fd5fd08e",
+    "tests/ai/v2/context.test.cjs": "f9e0369e69a9e433d79c935e2a2a432633061408c42cb5e2370cd7e55706bff2"
+  }
+}

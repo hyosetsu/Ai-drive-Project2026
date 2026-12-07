@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.11 |
+| バージョン | 1.12 |
 | 最終改訂日 | 2026-12-07 |
-| 状態 | TASK-V2-01～05完了、06以降未実施 |
+| 状態 | TASK-V2-01～06完了、07以降未実施 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.7、design.md Ver.1.13 |
+| 基準 | requirements.md Ver.2.7、design.md Ver.1.14 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -279,8 +279,8 @@ curl.exe -i "$root/0/turns"
 
 **次へ進む条件**：回答文ではなくcontentsの検証が合格。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：[04_test_results.md](04_test_results.md) TASK-V2-06、evidence/task-v2-06-context.json・task-v2-06-tests.tap・task-v2-06-summary.json。新規24件・全229件合格。
+- 判定：2026-12-07完了。0/1/5/6往復のcontents全体・role・順序・会話分離・取得失敗時の生成0回を確認。追加POSTは501、TASK-V2-07未着手。
 
 ### TASK-V2-07：追加質問API・DB排他・保存・安全な復旧
 
@@ -578,7 +578,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05は未コミット、ソースハッシュを証跡に記録 |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は未コミット、ソースハッシュを証跡に記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
@@ -593,7 +593,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-01～05完了。V1基準27項目・DB27項目・模擬／単体205件・初回実DB9件合格。06以降未実施 |
+| 総合判定 | TASK-V2-01～06完了。V1基準27項目・DB27項目・模擬／単体229件・初回実DB9件合格。07以降未実施 |
 
 ## 5. 標準課題と発展課題
 
@@ -631,3 +631,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.9 | 2026-12-07 | TASK-V2-02コミット・pushとTASK-V2-03 Router・停止／入力検証、170件試験完了を記録 |
 | 1.10 | 2026-12-07 | TASK-V2-03 pushとTASK-V2-04一覧・履歴API、空／障害／順序試験完了を記録 |
 | 1.11 | 2026-12-07 | TASK-V2-04 pushとTASK-V2-05初回作成・原子保存・失敗分類・模擬AI試験完了を記録 |
+| 1.12 | 2026-12-07 | TASK-V2-05 pushとTASK-V2-06文脈構築・contents全体の単体試験完了を記録 |

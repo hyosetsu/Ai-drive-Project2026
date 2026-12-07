@@ -8,6 +8,20 @@ function getPool(): Pool {
 }
 interface ConversationRow { id: string; title: string; created_at: Date }
 interface TurnRow { id: string; conversation_id: string; prompt: string; response_text: string; created_at: Date }
+export interface ContextTurn { id: string; conversationId: string; prompt: string; response: string }
+
+export async function selectConversationContext(conversationId: string): Promise<ContextTurn[]> {
+  const result = await getPool().query<TurnRow>(`
+    SELECT id, conversation_id, prompt, response_text, created_at
+    FROM public.ai_conversation_turns
+    WHERE conversation_id = $1
+    ORDER BY created_at DESC, id DESC LIMIT 5
+  `, [conversationId]);
+  // Reverse the DB order, never re-sort dates after losing timestamp precision.
+  return [...result.rows].reverse().map(row => ({
+    id: row.id, conversationId: row.conversation_id, prompt: row.prompt, response: row.response_text,
+  }));
+}
 
 export class AiV2SaveError extends Error {
   constructor(public readonly kind: 'failed' | 'unknown') { super(kind); }
