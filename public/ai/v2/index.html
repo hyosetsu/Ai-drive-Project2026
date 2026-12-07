@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AI質問アプリ V2 | 会話一覧・履歴</title>
+  <link rel="stylesheet" href="/ai/v2/style.css">
+  <script src="/ai/v2/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <nav aria-label="ページ移動"><a href="/">TOP</a><a href="/ai/">AI質問アプリ V1</a></nav>
+      <p class="eyebrow">CONVERSATIONS / V2</p>
+      <h1>会話を、続きから。</h1>
+      <p class="intro">AI質問アプリ V2 — 保存した会話を選び、これまでのやり取りを確認できます。</p>
+      <p class="notice">会話は利用者間で共有されます。個人情報・機密情報を入力しないでください。質問と直近5往復はAIへ送信されます。</p>
+    </header>
+
+    <p id="demo-status" class="banner" role="status" aria-live="polite">利用状態を確認しています…</p>
+    <div class="workspace">
+      <aside class="panel sidebar" aria-labelledby="list-heading">
+        <div class="section-heading"><h2 id="list-heading">保存した会話</h2><span id="conversation-count" class="count">—</span></div>
+        <button id="new-conversation" class="primary" type="button" disabled>＋ 新しい会話</button>
+        <button id="conversations-reload" class="secondary" type="button" disabled>一覧を再取得</button>
+        <p id="list-status" role="status" aria-live="polite"></p>
+        <p id="list-error" class="error" role="alert" hidden></p>
+        <ol id="conversation-list" class="conversation-list" aria-label="保存した会話"></ol>
+      </aside>
+
+      <main class="panel conversation" aria-labelledby="conversation-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">CONVERSATION</p><h2 id="conversation-heading">新しい会話（未保存）</h2><p id="conversation-meta" class="meta"></p></div>
+          <button id="history-reload" class="secondary" type="button" disabled>履歴を再取得</button>
+        </div>
+        <p class="hint">履歴は最新20往復を古い順に表示します。表示件数によって保存済みの会話は削除されません。</p>
+        <p id="history-status" role="status" aria-live="polite"></p>
+        <p id="history-error" class="error" role="alert" hidden></p>
+        <ol id="turn-list" class="turn-list" aria-label="質問と回答の履歴"></ol>
+        <form id="question-form" class="composer">
+          <label for="prompt">質問の下書き</label>
+          <textarea id="prompt" name="prompt" rows="4" disabled aria-describedby="prompt-hint prompt-count" placeholder="質問を入力してください"></textarea>
+          <div class="composer-footer"><p id="prompt-count" class="meta">0 / 2,000文字</p><button id="question-submit" class="primary" type="submit" disabled>送信する</button></div>
+          <p id="prompt-hint" class="hint">質問送信は現在準備中です。下書きはこの画面内だけに保持され、再読み込みすると消えます。</p>
+        </form>
+      </main>
+    </div>
+    <footer>再読み込み後は、一覧から会話を選び直してください。</footer>
+    <noscript><p class="error">会話を表示するにはJavaScriptを有効にしてください。</p></noscript>
+  </div>
+</body>
+</html>

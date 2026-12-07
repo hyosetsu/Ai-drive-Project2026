@@ -1,0 +1,34 @@
+{
+  "task": "TASK-V2-09",
+  "reason": "Previous browser fixture process ended between turns without final report",
+  "removedOwnedIds": [
+    "71",
+    "72",
+    "73"
+  ],
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "priorBaselineUnchanged": true,
+  "status": "pass",
+  "recordedAt": "2026-12-07T15:10:42.553Z"
+}

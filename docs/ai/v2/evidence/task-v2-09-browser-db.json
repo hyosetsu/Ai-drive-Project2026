@@ -1,0 +1,122 @@
+{
+  "task": "TASK-V2-09",
+  "status": "pass",
+  "startedAt": "2026-12-07T15:10:54.518Z",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/75/turns",
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/75/turns",
+      "mode": "history-failure"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/75/turns",
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "list-failure"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "empty"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "delay"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/74/turns",
+      "mode": "delay"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/75/turns",
+      "mode": "delay"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "stop"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "stop"
+    }
+  ],
+  "modes": [
+    "history-failure",
+    "normal",
+    "list-failure",
+    "empty",
+    "delay",
+    "stop"
+  ],
+  "realAiCalls": 0,
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtureIds": {
+    "A": "74",
+    "B": "75",
+    "empty": "76"
+  },
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "cleanup": "pass",
+  "finishedAt": "2026-12-07T15:12:37.437Z"
+}

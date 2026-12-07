@@ -1,0 +1,52 @@
+:root { color-scheme: light; font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; color: #203333; background: #f3f4f0; line-height: 1.65; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, textarea { font: inherit; }
+button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: .6rem .9rem; font-weight: 600; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid #a15c00; outline-offset: 3px; }
+a { color: #205c51; text-underline-offset: .2em; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); line-height: 1.35; letter-spacing: .02em; margin-bottom: .75rem; }
+h2 { font-size: 1.15rem; margin-bottom: .35rem; overflow-wrap: anywhere; }
+.page { max-width: 1280px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+nav { display: flex; gap: 1.4rem; margin-bottom: 2rem; font-size: .9rem; }
+.eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: #54716b; margin-bottom: .5rem; }
+.intro { color: #50635e; margin-bottom: 1rem; }
+.notice { max-width: 950px; padding-left: 1rem; border-left: 3px solid #879d7f; color: #50635e; font-size: .88rem; }
+.banner { border: 1px solid #d4ded4; background: #e8eee5; border-radius: 8px; padding: .7rem 1rem; font-size: .9rem; margin: 1.5rem 0; }
+.workspace { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.panel { background: #fff; border: 1px solid #d9dfd9; border-radius: 12px; padding: 1.4rem; min-width: 0; }
+.section-heading { display: flex; justify-content: space-between; gap: .75rem; align-items: start; }
+.count { font-size: .8rem; border-radius: 20px; padding: .1rem .55rem; background: #edf1eb; }
+.primary { background: #24594c; color: #fff; }
+.primary:not(:disabled):hover { background: #173f35; }
+.secondary { background: #fff; border-color: #c9d3cc; color: #345b50; font-size: .85rem; }
+.secondary:not(:disabled):hover { background: #edf3ec; }
+.sidebar > button { width: 100%; margin: .6rem 0 0; }
+.sidebar > p { margin: 1rem 0 .5rem; font-size: .85rem; }
+.conversation-list, .turn-list { padding: 0; margin: 0; list-style: none; }
+.conversation-list { max-height: 540px; overflow-y: auto; }
+.conversation-list li { margin-top: .65rem; }
+.conversation-choice { display: block; width: 100%; text-align: left; background: #f7f8f5; border: 1px solid #e0e6de; color: inherit; padding: .8rem; }
+.conversation-choice[aria-current="true"] { background: #e7efe4; border-color: #3f6e54; box-shadow: inset 3px 0 #3f6e54; }
+.conversation-title { display: block; font-size: .95rem; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversation-choice .meta { display: block; margin-top: .3rem; font-weight: 400; }
+.meta, .hint { font-size: .8rem; color: #61716b; overflow-wrap: anywhere; }
+.meta { margin-bottom: 0; }
+.hint { margin: .8rem 0; }
+.turn-list { margin-top: 1rem; }
+.turn { border-top: 1px solid #e3e8e0; padding: 1.2rem 0; }
+.turn h3 { font-size: .8rem; color: #546b61; margin: 0 0 .35rem; }
+.turn .answer-heading { margin-top: 1rem; }
+.message { margin-bottom: .3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question { padding: .7rem .9rem; background: #f0f4ed; border-radius: 8px; }
+.composer { border-top: 1px solid #dce4da; padding-top: 1.4rem; margin-top: 1.5rem; }
+label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .5rem; }
+textarea { width: 100%; resize: vertical; border: 1px solid #b9c8be; border-radius: 8px; padding: .8rem; color: inherit; background: #fff; }
+textarea:disabled { background: #f3f5f1; }
+.composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .6rem; }
+.error { color: #8e2e25; background: #fff2ec; border-radius: 6px; padding: .7rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+footer { font-size: .8rem; color: #61716b; margin-top: 1.4rem; }
+@media (max-width: 760px) { .workspace { grid-template-columns: minmax(0, 1fr); } .conversation-list { max-height: 260px; } .panel { padding: 1rem; } .section-heading { flex-wrap: wrap; } nav { margin-bottom: 1.3rem; } }

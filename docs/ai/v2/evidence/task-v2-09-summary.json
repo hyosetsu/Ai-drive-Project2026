@@ -1,0 +1,41 @@
+{
+  "task": "TASK-V2-09",
+  "status": "pass",
+  "recordedAt": "2026-12-07T15:14:45.073Z",
+  "baseCommit": "5039b16f878ae8a1a7b22fc33a27082f486984cb",
+  "workingChangesCommitted": false,
+  "syntaxCheck": "pass",
+  "build": "pass",
+  "mockRegressionTests": 310,
+  "newUiTests": 22,
+  "browserChecks": 12,
+  "realAiCalls": 0,
+  "fixtureDatabase": "webapp-class / production branch / dedicated ai_v2_development",
+  "databaseCleanup": "pass",
+  "existingContentHashesUnchanged": true,
+  "v2DemoEnabled": false,
+  "previewEnabled": false,
+  "fixtureServerStopped": true,
+  "nextTaskStarted": false,
+  "sourceSha256": {
+    "index.ts": "ee3ac9db728422aef807e0e32aa7d906e376638c804c241183979acd2173a6ae",
+    "public/ai/v2/app.js": "f79ec3f9ca7cd8264a33b4788003c9cbc01333cfd2175585170d60d76bcb5e42",
+    "public/ai/v2/index.html": "857582473e41ebad259211f358ab020a95d3227c8dd825db275c9e73a033738c",
+    "public/ai/v2/style.css": "d6dec6ac6607b06b7e0a919363f4da79e79a135582844ae4eedbd4a220b862e9",
+    "scripts/ai/v2/serve-ui-fixture.cjs": "0f92924bb4a3f0fb2ff21fc948efd159488341bb33d3825c092e7a9ab92a801b",
+    "tests/ai/v2/routing.test.cjs": "32c1aada507c5f06613be474337a45baaa28caeda1923f723a6179acc5414bae",
+    "tests/ai/v2/ui.test.cjs": "473153ba851353bf70e3febf3dbd6d5b8141169bc86a93c615c756c48223fef7"
+  },
+  "evidence": [
+    "task-v2-09-tests.tap",
+    "task-v2-09-browser-observations.json",
+    "task-v2-09-browser-db.json",
+    "task-v2-09-interrupted-cleanup.json"
+  ],
+  "limitations": [
+    "Question POST UI and unknown-save recovery remain TASK-V2-10; submit button disabled",
+    "BFCache event handling tested in DOM fixture; real browser BFCache activation not forced",
+    "Preview and production remain stopped; no deployment"
+  ],
+  "verificationFlow": "Browser list/select -> real API router -> isolated DB history -> safe text rendering"
+}

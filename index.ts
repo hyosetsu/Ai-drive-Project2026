@@ -12,6 +12,12 @@ const port: number = 3000; // ローカルで使用するポート番号
 app.use('/api/ai/v2', aiV2Router);
 app.use('/api/ai', aiRouter);
 
+// V2 documents and assets must bypass the cacheable generic static handler.
+app.use('/ai/v2', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+app.get(['/ai/v2', '/ai/v2/', '/ai/v2/index.html'], (_req: Request, res: Response): void => {
+  res.sendFile(path.join(process.cwd(), 'public', 'ai', 'v2', 'index.html'));
+});
+
 // TASK-06: /ai と /ai/ は静的HTMLを明示的に配信する。
 // APIゲートより後、express.static より前に登録し、既存ルートに影響させない。
 app.get(['/ai', '/ai/'], (_req: Request, res: Response): void => {

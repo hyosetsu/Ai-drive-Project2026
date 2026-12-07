@@ -52,6 +52,11 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
   process.env.AI_V2_DEMO_ENABLED='false';
   assert.equal((await send('/api/ai/v2/conversations','POST',{prompt:'q'})).status,503);
   assert.equal(generated,0);assert.equal(queries,0);assert.equal(connected,0);
+  for(const path of ['/ai/v2','/ai/v2/','/ai/v2/index.html','/ai/v2/app.js','/ai/v2/style.css']){
+    const page=await send(path);assert.equal(page.status,200);assert.equal(page.cache,'no-store');
+    if(!path.endsWith('.js')&&!path.endsWith('.css'))assert.ok(page.text.includes('保存した会話'));
+    assert.equal(generated,0);assert.equal(queries,0);assert.equal(connected,0);
+  }
   for(const path of ['/','/todo','/ai','/ai/','/db-sample'])assert.equal((await send(path)).status,200);
   assert.equal((await send('/api/db-check')).json.database,'connected');
   assert.equal((await send('/api/v1/todos')).json.data.length,0);

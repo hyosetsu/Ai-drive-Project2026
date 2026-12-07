@@ -6,11 +6,11 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.14 |
-| 最終改訂日 | 2026-12-07 |
-| 状態 | TASK-V2-01～08完了、09以降未実施 |
+| バージョン | 1.15 |
+| 最終改訂日 | 2026-12-08 |
+| 状態 | TASK-V2-01～09完了、10以降未実施 |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
-| 基準 | requirements.md Ver.2.9、design.md Ver.1.16 |
+| 基準 | requirements.md Ver.2.9、design.md Ver.1.17 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
 | 開発ブランチ | feature/ai-app-v2（設計書と統一） |
 | 結果記録 | docs/ai/v2/04_test_results.md |
@@ -364,8 +364,8 @@ curl.exe -i "$root/$B/turns"
 
 **次へ進む条件**：一覧・切替・履歴・再開・停止画面が正常。
 
-- 実測・証跡：＿＿＿＿
-- 判定：＿＿＿＿（未実施）
+- 実測・証跡：[04_test_results.md](04_test_results.md) TASK-V2-09節、evidence/task-v2-09-summary.json・task-v2-09-tests.tap・task-v2-09-browser-db.json。
+- 判定：2026-12-08完了。画面22件＋既存回帰の計310件合格。実ブラウザで一覧・A/B切替・履歴・手動再開・障害復旧・遅延応答・停止消去を確認。実AI0回、fixture清掃後の既存内容ハッシュ一致。送信UIはTASK-V2-10に残し、送信ボタンは無効。
 
 ### TASK-V2-10：質問送信UI・失敗時の操作復帰
 
@@ -578,7 +578,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 項目 | 実測・記録 |
 |---|---|
 | V1基準コミットSHA | 68593ce7d336418df236700fa4bf7225a5177480（main同期・PR #8包含確認） |
-| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は未コミット、ソースハッシュを証跡に記録 |
+| V2コミットSHA | TASK-V2-01は25ab387でpush済み。TASK-V2-02はa516afeでpush済み。TASK-V2-03は8e769dfでpush済み。TASK-V2-04は6574bbfでpush済み。TASK-V2-05はd304593でpush済み。TASK-V2-06は630a641でpush済み。TASK-V2-07はf2502dbでpush済み。TASK-V2-08は5039b16でpush済み。TASK-V2-09は未コミット、ソースハッシュを証跡に記録 |
 | 実行環境・Node/npm/SDK | Windows PowerShell、Node v24.23.0、npm 11.14.1、@google/genai 3.6.1 |
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
@@ -593,7 +593,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 未実施 |
 | 未決事項・残留リスク・対象外理由 | |
 | PRまたはコミットURL | |
-| 総合判定 | TASK-V2-01～08完了。TASK-V2-08のビルド・模擬／回帰288件、DB模擬5件・実Gemini統合5件合格。09以降未実施 |
+| 総合判定 | TASK-V2-01～09完了。TASK-V2-09のJS構文確認・ビルド・模擬／回帰310件と実ブラウザ＋隔離DB読取が合格。10以降未実施 |
 
 ## 5. 標準課題と発展課題
 
@@ -634,3 +634,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.12 | 2026-12-07 | TASK-V2-05 pushとTASK-V2-06文脈構築・contents全体の単体試験完了を記録 |
 | 1.13 | 2026-12-07 | TASK-V2-06 pushとTASK-V2-07の排他・期限・原子保存・復旧完了を記録 |
 | 1.14 | 2026-12-07 | TASK-V2-07 pushとTASK-V2-08の模擬／実AI統合確認完了を記録 |
+| 1.15 | 2026-12-08 | TASK-V2-08 pushとTASK-V2-09の一覧・履歴・切替・停止画面完了を記録 |
