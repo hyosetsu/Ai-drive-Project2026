@@ -18,6 +18,7 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
     }
     if(sql.includes('FROM ai_qa_logs')) return {rows:history};
     if(sql.includes('connection_test'))return {rows:[{connection_test:1}]};
+    if(sql.includes('FROM public.ai_conversations'))return {rows:[]};
     if(sql.includes('FROM products'))return {rows:[]};
     if(sql.includes('INSERT INTO todo_tasks')) {todos=[{id:1,title:values[0],completed:false,created_at:new Date()}];return {rows:todos};}
     if(sql.includes('UPDATE todo_tasks')) {todos[0].completed=values[0];return {rows:todos};}
@@ -42,7 +43,7 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
     const text=await r.text();let json;try{json=JSON.parse(text);}catch{}
     return {status:r.status,text,json,cache:r.headers.get('cache-control')};
   };
-  assert.equal((await send('/api/ai/v2/conversations')).status,501);
+  assert.equal((await send('/api/ai/v2/conversations')).status,200);assert.equal(queries,1);queries=0;
   assert.equal((await send('/api/ai/v2/conversations','POST',{prompt:''})).status,400);
   assert.equal((await send('/api/ai/v2/unknown')).status,404);
   process.env.AI_V2_DEMO_ENABLED='false';

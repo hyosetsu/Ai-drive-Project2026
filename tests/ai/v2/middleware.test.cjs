@@ -13,7 +13,7 @@ const load = Module._load;
 const originalJson = express.json;
 Module._load = function(name, ...args) {
   if (name === 'pg' || name.includes('@google/genai') || /(?:^|[\/])db(?:\.ts)?$/.test(name)) {
-    forbiddenImports++; throw new Error('V2 scaffold must not import database or SDK');
+    forbiddenImports++; throw new Error('V2 initialization must not import database or SDK');
   }
   return load.call(this,name,...args);
 };
@@ -64,11 +64,11 @@ function send(method,path,body,headers={}) {
     req.on('error',reject);req.end(body);
   });
 }
-function expectError(response,status,code) {
+function expectError(response,status,code,expectedDbCalls=0) {
   assert.equal(response.status,status);assert.equal(response.cache,'no-store');
   assert.equal(response.json.success,false);assert.equal(response.json.error.code,code);
   assert.match(response.json.error.requestId,/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
-  assert.equal(dbCalls,0); assert.equal(forbiddenImports,0);
+  assert.equal(dbCalls,expectedDbCalls); assert.equal(forbiddenImports,0);
 }
 const root='/api/ai/v2/conversations';
 const disabledRoutes=[['GET',root],['POST',root,'{"prompt":"q"}'],['GET',root+'/1/turns'],['POST',root+'/1/turns','{"prompt":"q"}'],
@@ -92,12 +92,15 @@ for (const [label,change] of [
   }
   assert.equal(parsed,0);assert.equal(ids.size,disabledRoutes.length);
 });
-for (const address of ['127.0.0.1','::1','::ffff:127.0.0.1']) test('local '+address+' reaches four explicit unfinished routes',async()=>{
+for (const address of ['127.0.0.1','::1','::ffff:127.0.0.1']) test('local '+address+' permits reads while POST remains unfinished',async()=>{
   peer=address;
-  for (const [method,path,body] of disabledRoutes.slice(0,4)) expectError(await send(method,path,body),501,'NOT_IMPLEMENTED');
+  const list=await send('GET',root);assert.equal(list.status,200);assert.deepEqual(list.json.items,[]);
+  expectError(await send('POST',root,'{"prompt":"q"}'),501,'NOT_IMPLEMENTED',1);
+  expectError(await send('GET',root+'/1/turns'),404,'CONVERSATION_NOT_FOUND',2);
+  expectError(await send('POST',root+'/1/turns','{"prompt":"q"}'),501,'NOT_IMPLEMENTED',2);
 });
 test('V2 flags remain separate from V1, and unknown V2 does not fall through',async()=>{
-  expectError(await send('GET',root),501,'NOT_IMPLEMENTED');
+  assert.equal((await send('GET',root)).status,200);assert.equal(dbCalls,1);dbCalls=0;
   expectError(await send('GET','/api/ai/v2/unknown'),404,'NOT_FOUND');
   expectError(await send('GET','/api/ai/history'),503,'DEMO_DISABLED');
   process.env.AI_V2_DEMO_ENABLED='false';process.env.AI_DEMO_ENABLED='true';
@@ -109,7 +112,8 @@ for (const id of ['0','-1','001','1e3','1.5','9223372036854775808','abc']) test(
   for (const method of ['GET','POST']) expectError(await send(method,root+'/'+id+'/turns',method==='POST'?'{}':undefined),400,'INVALID_CONVERSATION_ID');
 });
 test('maximum valid BIGINT ID is preserved and reaches scaffold',async()=>{
-  for(const method of ['GET','POST']) expectError(await send(method,root+'/9223372036854775807/turns',method==='POST'?'{"prompt":"q"}':undefined),501,'NOT_IMPLEMENTED');
+  expectError(await send('GET',root+'/9223372036854775807/turns'),404,'CONVERSATION_NOT_FOUND',1);
+  expectError(await send('POST',root+'/9223372036854775807/turns','{"prompt":"q"}'),501,'NOT_IMPLEMENTED',1);
 });
 test('malformed percent-encoded ID is a fixed 400 response',async()=>{
   expectError(await send('GET',root+'/%E0%A4%A/turns'),400,'INVALID_CONVERSATION_ID');

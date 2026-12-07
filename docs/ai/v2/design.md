@@ -6,7 +6,7 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.11 |
+| バージョン | 1.12 |
 | 最終改訂日 | 2026年12月7日 |
 | 対象 | Ai-drive-Project2026 |
 | 根拠 | `docs/ai/v2/requirements.md` Ver.2.7、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
@@ -164,7 +164,7 @@ API-V2-02（POST）は `{ "prompt": "質問" }` を受理し、初回質問の�
 **DES-V2-12 対応REQ：REQ-V2-04～06、09、14、15、25、28、32**  
 **DES-V2-13 対応REQ：REQ-V2-07～14、16～20、23、26、33**
 
-API-V2-03（GET）はID検証→存在確認→最新20往復と処理状態取得→200。履歴・処理状態は同一DBスナップショットで取得する。安全な復旧未完了時は `processing: true` または取得失敗。不存在は404。正常な空履歴は `items: []`。
+API-V2-03（GET）はID検証→存在確認→最新20往復と処理状態取得→200。履歴・処理状態は単一SELECT＋LEFT JOIN LATERALで同一DBスナップショットから取得する（TASK-V2-04）。tokenまたは期限が非NULLなら、期限切れでも安全な復旧を実装するTASK-V2-07まではprocessing:trueとする。安全な復旧未完了時は `processing: true` または取得失敗。不存在は404。正常な空履歴は `items: []`。
 
 ```json
 {"success":true,"conversationId":"12","processing":false,"items":[{"id":"101","conversationId":"12","prompt":"質問","response":"回答","createdAt":"2026-12-02T06:00:00.000Z"}]}
@@ -182,7 +182,7 @@ API-V2-04（POST）は `{ "prompt": "追加質問" }` を受理し、DES-V2-29�
 
 JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（TASK-V2-03実装済み）。全APIはno-store、成功／失敗は `success: true/false`。
 
-TASK-V2-03時点では4 APIのDB／生成／保存処理は未実装。ローカル許可時は入力検証後に501 NOT_IMPLEMENTED（固定メッセージ・no-store・requestId、POSTはnot_saved）を返す開発途中の応答とする。停止時503を優先する。正式な成功・不存在応答は後続TASKで置き換える。
+TASK-V2-04時点ではGET一覧・履歴を実装済み（200／不存在404／取得失敗503）。2つのPOSTは入力検証後501 NOT_IMPLEMENTED（固定メッセージ・no-store・requestId・not_saved）を継続し、後続TASKで生成／保存を実装する。停止時503を常に優先する。
 
 ### DES-V2-15：HTTPステータス・異常応答
 
@@ -863,13 +863,13 @@ DES番号はDES-V2-に続く番号を示す。
 | OPEN-V2-01 | 共有会話の適用範囲 | 要確認 |
 | OPEN-V2-02 | 初回会話作成 | 要件採用案に従う |
 | OPEN-V2-03 | 名称最大文字数 | 40コードポイント採用、TASK-V2-02のDB境界試験合格 |
-| OPEN-V2-04 | 一覧上限・保持期間 | 全件取得案・保持未決定 |
+| OPEN-V2-04 | 一覧上限・保持期間 | 2026-12-07：今週のローカル専用DBで全件取得・自動削除なし。長期／大規模運用は対象外、必要時に要件見直し |
 | OPEN-V2-05 | V1関連ファイル | 2026-12-07：Controller・Error・UI・Model・Router・SQL・既存試験の配置と実装を確認。実HTTP27チェック合格、実AI201と保存／履歴一致を含む（04_test_results.md） |
 | OPEN-V2-06 | SDK・モデル | V1継承・V2未検証 |
 | OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
 | OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
 | OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
-| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afeでpush済み |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769dfでpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
 | OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
 | OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
@@ -912,3 +912,4 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.9 | 2026-12-07 | TASK-V2-01：原本調査・現行57件正式採用、REQ/DES対応表、実行環境・ブランチ記録 |
 | 1.10 | 2026-12-07 | TASK-V2-02のSQL040・DB試験と名称40コードポイント採用、ブランチpush状況を記録 |
 | 1.11 | 2026-12-07 | TASK-V2-03の停止優先・入力検証と開発途中501応答を記録。V1と分離したRouterを追加 |
+| 1.12 | 2026-12-07 | TASK-V2-04一覧・履歴の単一SQLスナップショットと安全側processing、一覧規模・保持方針を記録 |

@@ -2,6 +2,7 @@ import type { ErrorRequestHandler, Response } from 'express';
 
 type AiV2ErrorCode = 'DEMO_DISABLED' | 'UNSUPPORTED_CONTENT_ENCODING'
   | 'INVALID_BODY' | 'INVALID_PROMPT' | 'INVALID_CONVERSATION_ID'
+  | 'CONVERSATION_NOT_FOUND' | 'CONVERSATIONS_UNAVAILABLE' | 'HISTORY_UNAVAILABLE'
   | 'PAYLOAD_TOO_LARGE' | 'NOT_FOUND' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED';
 
 const messages: Record<AiV2ErrorCode, string> = {
@@ -10,6 +11,9 @@ const messages: Record<AiV2ErrorCode, string> = {
   INVALID_BODY: 'JSON形式でpromptのみを指定してください',
   INVALID_PROMPT: '質問は保存可能な文字で1～2000文字を入力してください',
   INVALID_CONVERSATION_ID: '会話IDが不正です',
+  CONVERSATION_NOT_FOUND: '会話が見つかりません',
+  CONVERSATIONS_UNAVAILABLE: '会話一覧を取得できませんでした',
+  HISTORY_UNAVAILABLE: '履歴を取得できませんでした',
   PAYLOAD_TOO_LARGE: 'リクエスト本文が大きすぎます',
   NOT_FOUND: '指定されたURLは存在しません',
   INTERNAL_ERROR: 'サーバー内部エラーが発生しました',
