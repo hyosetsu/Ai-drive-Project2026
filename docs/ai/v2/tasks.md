@@ -592,7 +592,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 期限実測・Vercel上限（Preview併用時のみ、TASK-V2-07） | ローカル実測合格。Preview正常系未採用につきVercel上限確認は対象外 |
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 05_submission.mdに記載 |
 | 未決事項・残留リスク・対象外理由 | |
-| PRまたはコミットURL | |
+| PRまたはコミットURL | [日本語ドラフトPR #9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)。マージなし |
 | 総合判定 | TASK-V2-11のローカル適用範囲完了。433件合格、正式57件は合格50・一部合格4（実環境未実施）・適用対象外3。TASK-V2-12採用範囲完了。Production V2・認証後Preview POSTの未検証を維持。TASK-V2-13は提出・レビュー実施、全適用条件未充足で最終完了保留 |
 
 ## 5. 標準課題と発展課題

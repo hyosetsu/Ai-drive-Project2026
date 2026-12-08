@@ -669,3 +669,5 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 2026-12-08：要件13章の全20項目を[提出・レビュー資料](05_submission.md)に照合。自己レビュー・build・JS構文・差分・秘密値検査を実施。実装変更なし、TASK11/12の既存試験実測を継承する。新たな実AI・DB変更は実施していない。日本語ドラフトPRでmain向け提出し、マージしない。
 
 **最終判定：保留（標準課題全体は未完了）。** Production V2未配置による実環境停止未検証、認証後Preview POST未実測、クラウド呼出回数未計測を残す。正式57件の合格50・一部合格4・対象外3を維持し、未検証を対象外や合格へ変更しない。TASK12操作5はProduction新規配置を要求しないため、本工程でも公開せずに残件を記録する。自己レビューと第三者承認を区別する。詳細と再確認条件は05_submission.md、機械的検査はevidence/task-v2-13-review.json。
+
+提出先：[日本語ドラフトPR #9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)。作成時draft=true／open／merged=falseを確認。提出資料は855058eと後続のPRリンク記録コミットに保存。

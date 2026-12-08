@@ -62,5 +62,14 @@
     "src/apps/ai/v2/aiV2Router.ts": "233e4caa46120a2172480fb0441bc0a725dfc91264e4f5ea3ed4b8ad15664693",
     "src/apps/ai/v2/aiV2Service.ts": "c47ed22cd970c45e993db26855122c875dd0610dbdf50be710ba3f8d6cc66c57",
     "src/apps/ai/v2/aiV2Validation.ts": "5c7518b9cf47a71069dc7930fc987f53a3d2f2cbf80dd05252abacac6d9b7d7a"
+  },
+  "pullRequest": {
+    "url": "https://github.com/hyosetsu/Ai-drive-Project2026/pull/9",
+    "number": 9,
+    "draft": true,
+    "state": "open",
+    "merged": false,
+    "base": "main",
+    "head": "feature/ai-app-v2"
   }
 }

@@ -1,5 +1,7 @@
 # V2 提出資料・最終レビュー
 
+提出PR：[#9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)（draft=true、open、未マージを作成時確認）。
+
 記録日：2026-12-08（日本時間）。対象：`feature/ai-app-v2` → `main`。日本語ドラフトPRで提出し、マージしない。
 
 **TASK-V2-13は記録・レビュー・ドラフト提出まで実施。要件13章の全適用条件は未充足のため、標準課題全体の完了とは判定しない。** 未検証を解消するためのProduction新規配置やPreview有効化は行わない。
