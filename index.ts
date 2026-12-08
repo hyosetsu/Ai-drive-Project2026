@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { aiV2Router } from './src/apps/ai/v2/aiV2Router';

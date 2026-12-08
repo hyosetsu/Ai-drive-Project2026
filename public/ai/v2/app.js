@@ -131,7 +131,11 @@
       renderList(); renderHeading(); renderUnknown();
     } catch {
       if (state.disabled || sequence !== state.listSequence) return;
-      if (!afterSave) { state.listReady = false; state.conversations = []; state.selectedId = null; clearHistory(); renderList(); renderHeading(); }
+      if (!afterSave) {
+        // Block submission until recovery while keeping the draft tied to its selected conversation.
+        state.listReady = false;
+        renderList();
+      }
       ui['list-status'].textContent = ''; ui['demo-status'].textContent = '会話一覧を確認できませんでした。再取得してください。';
       error('list', '会話一覧を取得できませんでした。「一覧を再取得」で確認してください。');
     } finally {

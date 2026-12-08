@@ -24,6 +24,45 @@ test('initial 201 sends normalized prompt only, selects saved ID and refreshes w
   const {api,s}=await setup();s.draft(' \u200B😀質問\n内部の空白 \u200B');s.submit();await flush();assert.equal(api.posts,1);const post=s.calls.find(x=>x.options.method==='POST');assert.equal(post.path,'/api/ai/v2/conversations');assert.deepEqual(JSON.parse(post.options.body),{prompt:'😀質問\n内部の空白'});assert.equal(post.options.cache,'no-store');assert.match(s.get('conversation-meta').textContent,/ID 3/);assert.equal(s.get('prompt').value,'');assert.match(s.get('turn-list').textContent,/<b>平文の回答<\/b>/);assert.match(s.get('submit-status').textContent,/保存が完了/);assert.equal(s.get('unknown-save').hidden,true);
 });
 test('additional 201 uses fixed conversation ID and appends one turn',async()=>{const {api,s}=await setup();await selected(s);s.draft('追加質問');s.submit();await flush();assert.equal(api.posts,1);assert.equal(s.calls.find(x=>x.options.method==='POST').path,'/api/ai/v2/conversations/1/turns');assert.equal(api.conversations.length,2);assert.equal(api.turns['1'].length,1);});
+for (const targetStillListed of [true, false]) {
+  test('list recovery keeps the follow-up bound to its conversation (target listed: ' + targetStillListed + ')', async () => {
+    const {api,s}=await setup();
+    await selected(s);
+    s.draft('追加質問の下書き');
+
+    api.listFailure=true;
+    s.get('conversations-reload').dispatch('click');
+    await flush();
+    assert.equal(s.get('list-error').hidden,false);
+    assert.match(s.get('conversation-meta').textContent,/ID 1/);
+    assert.equal(s.get('prompt').value,'追加質問の下書き');
+    assert.equal(s.get('question-submit').disabled,true);
+    s.submit();
+    assert.equal(api.posts,0);
+
+    api.listFailure=false;
+    if (!targetStillListed) api.conversations=api.conversations.filter(item=>item.id!=='1');
+    s.get('conversations-reload').dispatch('click');
+    await flush();
+    assert.equal(s.get('list-error').hidden,true);
+    if (!targetStillListed) {
+      assert.equal(s.get('prompt').value,'');
+      assert.equal(s.get('question-submit').disabled,true);
+      s.submit();
+      assert.equal(api.posts,0);
+      return;
+    }
+    assert.match(s.get('conversation-meta').textContent,/ID 1/);
+    assert.equal(s.get('prompt').value,'追加質問の下書き');
+    assert.equal(s.get('question-submit').disabled,false);
+    s.submit();
+    await flush();
+    const posts=s.calls.filter(call=>call.options.method==='POST');
+    assert.deepEqual(posts.map(call=>call.path),['/api/ai/v2/conversations/1/turns']);
+    assert.equal(api.turns['1'][0].prompt,'追加質問の下書き');
+    assert.equal(api.conversations.length,2);
+  });
+}
 test('rapid submits and programmatic switch/new/reload while pending cause one POST and no extra GET',async()=>{
   const {api,s}=await setup(),gate=deferred();await selected(s);api.post=()=>gate.promise;s.draft('q');const before=s.calls.length;s.submit();s.submit();s.choose('2');s.get('new-conversation').dispatch('click');s.get('conversations-reload').dispatch('click');assert.equal(api.posts,1);assert.equal(s.calls.length,before+1);assert.equal(s.get('prompt').disabled,true);assert.equal(s.get('question-submit').disabled,true);assert.ok(s.buttons().every(b=>b.disabled));gate.resolve(failure());await flush();assert.equal(s.get('prompt').disabled,false);assert.equal(s.get('prompt').value,'q');assert.equal(s.get('question-submit').disabled,false);
 });
