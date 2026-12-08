@@ -1,12 +1,15 @@
 {
   "task": "TASK-V2-13",
-  "recordedAt": "2026-12-08T03:54:50.096Z",
-  "reviewedCommit": "a8f673554019a3819aaed7935546daaa7e2840d3",
   "status": "final_acceptance_pending",
-  "build": "pass",
-  "browserJsSyntax": "pass",
-  "newImplementationChanges": false,
-  "testsRerun": false,
+  "initialReview": {
+    "recordedAt": "2026-12-08T03:54:50.096Z",
+    "reviewedCommit": "a8f673554019a3819aaed7935546daaa7e2840d3",
+    "build": "pass",
+    "browserJsSyntax": "pass",
+    "newImplementationChanges": false,
+    "testsRerun": false,
+    "scope": "Historical self-review, source hashes and secret scan before the two PR review fixes"
+  },
   "previousTests": {
     "task11": 433,
     "task12": 371
@@ -46,11 +49,126 @@
   "envTracked": false,
   "reviewType": "self_review_not_external_approval",
   "mergePerformed": false,
-  "remaining": [
-    "Production V2 stop not measured (not deployed)",
-    "Authenticated Preview POST not measured",
-    "Cloud AI/DB counters not measured"
-  ],
+  "postReviewVerification": {
+    "recordedOn": "2026-12-09",
+    "timeZone": "Asia/Tokyo",
+    "testedCommit": "b4853019e4f60b5bd2d7285b341fe3b1378f9350",
+    "pullRequestHeadMatches": true,
+    "reviewReferencedCommit": "124b9cb",
+    "reviewReferencedCommitResolvedLocally": false,
+    "platform": "Windows",
+    "node": "24.23.0",
+    "npm": "11.14.1",
+    "newImplementationChanges": [
+      "Load dotenv/config at entry point before the first V2 request",
+      "Keep follow-up draft tied to selected conversation through list fetch failure"
+    ],
+    "commands": {
+      "build": { "command": "npm run build", "status": "pass" },
+      "browserJsSyntax": { "command": "node --check public/ai/v2/app.js", "status": "pass" },
+      "normalStartup": {
+        "commands": ["npm run dev", "npm start"],
+        "status": "pass",
+        "pageStatus": 200,
+        "firstListStatus": 503,
+        "firstListCode": "CONVERSATIONS_UNAVAILABLE",
+        "databaseConfigured": false
+      },
+      "environment": {
+        "command": "node --test tests/ai/v2/environment-stop.test.cjs",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "firstV2RequestFromLocalDotenv": {
+          "status": 400,
+          "code": "INVALID_CONVERSATION_ID",
+          "forbiddenImports": 0,
+          "parsed": 0,
+          "generated": 0
+        }
+      },
+      "ui": {
+        "command": "node --test tests/ai/v2/ui.test.cjs tests/ai/v2/ui-submit.test.cjs",
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "command": "node scripts/ai/v2/run-task11.cjs",
+        "passed": 446,
+        "failed": 0,
+        "skipped": 0,
+        "includesEnvironmentAndUi": true,
+        "unitAndMock": 358,
+        "isolatedDb": {
+          "total": 88,
+          "schema": 28,
+          "reads": 11,
+          "initial": 9,
+          "geminiMock": 5,
+          "concurrency": 18,
+          "recovery": 1,
+          "fullFlow": 16
+        },
+        "realAiCalls": 0,
+        "historicalEvidenceRestored": true
+      },
+      "commitWhitespace": { "command": "git diff --check HEAD^ HEAD", "status": "pass" },
+      "prWhitespace": {
+        "command": "git diff --check origin/main...HEAD",
+        "status": "fail",
+        "reason": "Four pre-existing trailing-whitespace lines in historical TAP evidence",
+        "files": ["task-v2-08-live-attempt1.tap", "task-v2-12-bootstrap-before.tap"]
+      }
+    },
+    "ci": {
+      "githubActions": {
+        "status": "no_runs_found",
+        "eventsChecked": ["pull_request", "push"],
+        "checksUrl": "https://github.com/hyosetsu/Ai-drive-Project2026/pull/9/checks"
+      },
+      "vercel": {
+        "status": "success",
+        "url": "https://vercel.com/hyosetsus-projects/ai-drive-project2026/ZLUf84g6KMZP1fkfVzB3oh4rGeMZ"
+      }
+    }
+  },
+  "cloudStop": {
+    "requiredForLocalOnlyAcceptance": true,
+    "production": {
+      "status": "unverified_v2_not_deployed",
+      "currentCommit": "68593ce7d336418df236700fa4bf7225a5177480",
+      "publicPageUrl": "https://ai-drive-project2026-nine.vercel.app/ai/v2/",
+      "publicPageStatus": 404
+    },
+    "preview": {
+      "commit": "b4853019e4f60b5bd2d7285b341fe3b1378f9350",
+      "deploymentId": "dpl_ZLUf84g6KMZP1fkfVzB3oh4rGeMZ",
+      "url": "https://ai-drive-project2026-68c7nh95q-hyosetsus-projects.vercel.app",
+      "authenticatedApiGet": {
+        "paths": ["/api/ai/v2/conversations", "/api/ai/v2/conversations/1/turns", "/api/ai/v2/conversations/001/turns", "/api/ai/v2/unknown"],
+        "status": 503,
+        "code": "DEMO_DISABLED",
+        "cacheControl": "no-store"
+      },
+      "authenticatedHtmlStatus": 200,
+      "browserStopMessage": "not_measured_on_current_preview",
+      "authenticatedPost": "not_executed_authenticated_connector_get_only",
+      "historicalUnauthenticatedBoundaryCommit": "038c7bd1c99355896220ba131a49d323736c9606"
+    },
+    "cloudAiAndV2DbCalls": "not_measured"
+  },
+  "acceptanceScope": {
+    "localSingleProcessAndSharedConversation": "decision_pending",
+    "previewNormalFlowAndMultipleExecutionUnits": "not_applicable_under_DEC-V2-11",
+    "originalTestSpec": {
+      "comparedOriginalCases": 0,
+      "replacementSuiteAdoptedOn": "2026-12-07",
+      "cases": 57,
+      "mappedRequirements": 39,
+      "mappedAcceptanceCriteria": 6
+    }
+  },
   "sources": {
     "src/apps/ai/v2/aiV2Controller.ts": "bf0bc7737ad66d90106852f33eb1f67081d6fb294f97ebe3e87f03ae87612724",
     "src/apps/ai/v2/aiV2Db.ts": "cb3f3b58d3a67b918e6a159191c2e479147fd529a5c2b07dd6e9e341985eaed7",

@@ -597,7 +597,7 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 再現：`node scripts/ai/v2/run-task12-local.cjs`（隔離DB用.envが必要）、`node --use-system-ca scripts/ai/v2/check-task12-protection.cjs`。後者は記録した固定PreviewとブランチURLの未認証境界を調べる。初回はNodeの証明書検証で中断したためWindows証明書ストアを使用し、TLS検証は無効化していない。POST保護の期待値を実際の401へ修正後、全10件合格。
 
-残る実測範囲：認証後Preview POSTはコネクターがGET専用のため未実施。クラウドでAI/DB呼出回数を計測しておらず、0回の直接計測はローカルのみ。ProductionはV2未配置。正式ID43・44・46・A03はこの制約を残して一部合格を維持し、全環境合格とはしない。45・47・A06はPreview正常系未採用の対象外を維持。将来Previewを採用する場合は保護全URL、隔離DB、費用、期限、認証後4 API、複数実行単位の確認を完了してから有効化する。
+必須の停止確認では、認証後Preview POSTとクラウドAI／DB呼出回数が未計測で、ProductionもV2未配置。ローカルの0回と旧配置の未認証POST 401はそれぞれ観測済み。正式ID43・44・46・A03は一部合格を維持する。45・47・A06のPreview正常系に関する確認は、DEC-V2-11に従い現行範囲では対象外。最新配置の実測と残件は末尾の「クラウド停止の必須残件」を参照。
 
 ## 現行V2試験の記録表
 
@@ -650,7 +650,7 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow・unit | 合格（ローカル適用範囲） |
 | TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
 | TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
-| TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
+| TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json)・[停止時の未認証保護実測](evidence/task-v2-12-protection-after.json) | 正常系は適用対象外。停止の認証後POSTは43・44・46・A03の必須残件 |
 | TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
@@ -666,8 +666,35 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 ## TASK-V2-13：記録・レビュー・提出
 
-2026-12-08：要件13章の全20項目を[提出・レビュー資料](05_submission.md)に照合。自己レビュー・build・JS構文・差分・秘密値検査を実施。実装変更なし、TASK11/12の既存試験実測を継承する。新たな実AI・DB変更は実施していない。日本語ドラフトPRでmain向け提出し、マージしない。
+2026-12-08の初回自己レビュー（`a8f6735`）では、要件13章の全20項目を[提出・レビュー資料](05_submission.md)に照合し、build・JS構文・差分・秘密値検査を実施した。この時点のTASK11 433件とTASK12 371件はそれぞれ当時の実測。以降のPRレビューを受けた2件の修正とその検証は次節に記録する。
 
-**最終判定：保留（標準課題全体は未完了）。** Production V2未配置による実環境停止未検証、認証後Preview POST未実測、クラウド呼出回数未計測を残す。正式57件の合格50・一部合格4・対象外3を維持し、未検証を対象外や合格へ変更しない。TASK12操作5はProduction新規配置を要求しないため、本工程でも公開せずに残件を記録する。自己レビューと第三者承認を区別する。詳細と再確認条件は05_submission.md、機械的検査はevidence/task-v2-13-review.json。
+**最終判定は保留。** 要件13.3の必須停止確認と採用範囲の受入判断が残る。正式57件の判定は合格50・一部合格4・対象外3。TASK12操作5はProductionへの新規配置を要求しておらず、停止実測は別途許可された公開工程で行う。
 
 提出先：[日本語ドラフトPR #9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)。作成時draft=true／open／merged=falseを確認。提出資料は855058eと後続のPRリンク記録コミットに保存。
+
+### PRレビュー修正後の再検証
+
+2026-12-09（JST）。PR head・ローカルHEADはともに `b4853019e4f60b5bd2d7285b341fe3b1378f9350`。レビュー記載の `124b9cb` はローカルでは解決できなかった。依存関係が揃ったWindows、一時チェックアウト、Node.js 24.23.0、npm 11.14.1で再実行した。[検証記録JSON](evidence/task-v2-13-review.json)
+
+| 実行コマンド | 結果 |
+|---|---|
+| `npm run build` / `node --check public/ai/v2/app.js` | ともに成功 |
+| `npm run dev` / `npm start` | 新規プロセスでそれぞれ起動成功。許可フラグは一時.envだけに設定。V2画面は200、初回一覧GETは停止ゲートを通過し、DB未設定のため503 `CONVERSATIONS_UNAVAILABLE` |
+| `node --test tests/ai/v2/environment-stop.test.cjs` | 11件合格、失敗0・スキップ0。起動時に.envだけから許可を読み込んだ新規プロセスの最初のV2要求は400 `INVALID_CONVERSATION_ID`。DB・SDK読込、本文解析、AI生成0回 |
+| `node --test tests/ai/v2/ui.test.cjs tests/ai/v2/ui-submit.test.cjs` | 59件合格、失敗0・スキップ0。失敗中に送信できず、復旧後は元の会話へ追加POST。元の会話が一覧から消えた場合も新規POSTなし |
+| `node scripts/ai/v2/run-task11.cjs` | 446件合格、失敗0・スキップ0。単体・模擬358件、隔離DB88件（スキーマ28、読取11、初回9、Gemini模擬5、排他18、復旧1、全体フロー16）。実AI呼出0回 |
+| `git diff --check HEAD^ HEAD` / `git diff --check origin/main...HEAD` | 修正コミット単体は成功。PR全差分は過去の証跡TAP 2ファイルの末尾空白4箇所で失敗。証跡原本を保持 |
+
+環境11件・UI59件は446件に含まれる。回帰ランナーは専用DB名と隔離設定を照合したうえで、そのプロセスだけでDB試験を許可し、Windows証明書ストアを使用した。既存の証跡を保持した。TASK11の433件とTASK12の371件は修正前の履歴。
+
+GitHub Actionsは対象SHAの `pull_request` / `push` で実行を確認できず、ワークフロー実行URLはなし。同じSHAでVercelのステータスは成功。[PRのチェック](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9/checks)・[Vercelのビルド・配置](https://vercel.com/hyosetsus-projects/ai-drive-project2026/ZLUf84g6KMZP1fkfVzB3oh4rGeMZ)
+
+### クラウド停止の必須残件
+
+- **Production。** 現在の配置は `68593ce`。公開V2画面の404を再確認した。許可済み公開工程でV2入り配置のSHA・URLを固定し、全4 API、不正JSON・不正ID・未知APIの503／`DEMO_DISABLED`／`no-store` と、アクセス可能な画面の停止表示を確認する。
+- **Preview。** 固定配置 `b485301` で、認証付きの一覧GET・履歴GET・不正ID GET・未知API GETは4件とも503／`DEMO_DISABLED`／`no-store`。画面HTMLは200。公開設定を変更せず、利用できた認証付きコネクターはGETのみ。両POSTの正常本文・不正JSONと認証済み画面での停止表示は未実施。旧配置 `038c7bd` の未認証POST 401は保護境界の観測。
+- **クラウドAI／DB。** 停止試験と同じ測定区間でAI生成・V2 DB処理が各0回であることをクラウド側で確認する。現時点では直接計測なし。ローカルの0回は環境試験に記録。
+
+### 適用範囲と受入判断
+
+Preview正常系・複数実行単位は現行範囲では対象外。ローカル単一プロセス・利用者別分離なしの共有会話を今回の受入範囲として認める判断は保留。旧試験原本は未照合だが、2026-12-07に現行57件を正式採用し、39 REQ・6 ACとの対応を確認した。原本未照合だけではマージを保留せず、入手後に対応を追記する。[提出・レビュー資料](05_submission.md)
