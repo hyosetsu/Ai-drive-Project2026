@@ -1,0 +1,66 @@
+{
+  "task": "TASK-V2-13",
+  "recordedAt": "2026-12-08T03:54:50.096Z",
+  "reviewedCommit": "a8f673554019a3819aaed7935546daaa7e2840d3",
+  "status": "final_acceptance_pending",
+  "build": "pass",
+  "browserJsSyntax": "pass",
+  "newImplementationChanges": false,
+  "testsRerun": false,
+  "previousTests": {
+    "task11": 433,
+    "task12": 371
+  },
+  "formalIds": {
+    "pass": 50,
+    "partial": 4,
+    "notApplicable": 3
+  },
+  "secretScan": {
+    "files": 139,
+    "findings": [],
+    "reviewedFalsePositives": [
+      {
+        "file": "tests/ai/v2/context.test.cjs",
+        "reason": "Password-free loopback fixture URL postgresql://fixture@127.0.0.1:1/unused; not a credential"
+      },
+      {
+        "file": "tests/ai/v2/conversations.test.cjs",
+        "reason": "Password-free loopback fixture URL postgresql://fixture@127.0.0.1:1/unused; not a credential"
+      },
+      {
+        "file": "tests/ai/v2/initial.test.cjs",
+        "reason": "Password-free loopback fixture URL postgresql://fixture@127.0.0.1:1/unused; not a credential"
+      },
+      {
+        "file": "tests/ai/v2/middleware.test.cjs",
+        "reason": "Password-free loopback fixture URL postgresql://fixture@127.0.0.1:1/unused; not a credential"
+      },
+      {
+        "file": "tests/ai/v2/routing.test.cjs",
+        "reason": "Password-free loopback fixture URL postgresql://fixture@127.0.0.1:1/unused; not a credential"
+      }
+    ],
+    "status": "pass_after_manual_classification"
+  },
+  "envTracked": false,
+  "reviewType": "self_review_not_external_approval",
+  "mergePerformed": false,
+  "remaining": [
+    "Production V2 stop not measured (not deployed)",
+    "Authenticated Preview POST not measured",
+    "Cloud AI/DB counters not measured"
+  ],
+  "sources": {
+    "src/apps/ai/v2/aiV2Controller.ts": "bf0bc7737ad66d90106852f33eb1f67081d6fb294f97ebe3e87f03ae87612724",
+    "src/apps/ai/v2/aiV2Db.ts": "cb3f3b58d3a67b918e6a159191c2e479147fd529a5c2b07dd6e9e341985eaed7",
+    "src/apps/ai/v2/aiV2Error.ts": "3b59242c7a6e449ee5fd1a324f15e94edeb42fcaf6ba709133374d46c071b162",
+    "src/apps/ai/v2/aiV2Gemini.ts": "48e6ac5c22ebdec352312519020d5292e53b08d5a21282e3b540d8cace537344",
+    "src/apps/ai/v2/aiV2Lock.ts": "62754fe8b60dcb8771d90e75fcecee1120b7af94bc43a3a76f9590469ef0d476",
+    "src/apps/ai/v2/aiV2Middleware.ts": "57edc6ff8f5383570df5878edc44c8c84a78d2111d7284ca618d72c46176743f",
+    "src/apps/ai/v2/aiV2Model.ts": "4d116ef30739824adb2365e30365b0ba5f14a3bc7bbdf2dc48babd40c7fae5ef",
+    "src/apps/ai/v2/aiV2Router.ts": "233e4caa46120a2172480fb0441bc0a725dfc91264e4f5ea3ed4b8ad15664693",
+    "src/apps/ai/v2/aiV2Service.ts": "c47ed22cd970c45e993db26855122c875dd0610dbdf50be710ba3f8d6cc66c57",
+    "src/apps/ai/v2/aiV2Validation.ts": "5c7518b9cf47a71069dc7930fc987f53a3d2f2cbf80dd05252abacac6d9b7d7a"
+  }
+}
