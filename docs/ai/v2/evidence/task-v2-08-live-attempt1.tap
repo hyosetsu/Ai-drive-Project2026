@@ -8,9 +8,9 @@ not ok 1 - TASK-V2-08 Gemini API and isolated DB integration
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
-    
+
     'fail' !== 'pass'
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: 'pass'

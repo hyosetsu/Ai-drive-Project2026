@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-08T22:59:32.898Z",
+  "files": [
+    {
+      "path": "docs/ai/v2/evidence/task-v2-08-live-attempt1.tap",
+      "originalCommit": "acedc82",
+      "originalSha256": "f6d0d524eeab9c3dfdab3471aa2335b4e8a167f7fb7989b8cb06c6ea93c0f812",
+      "normalizedSha256": "b3f153395a12327ff13baa1531e8ac3e75b74f81739da778862326cafea3c125",
+      "change": "Trailing whitespace only; original raw bytes retained in Git at originalCommit"
+    },
+    {
+      "path": "docs/ai/v2/evidence/task-v2-12-bootstrap-before.tap",
+      "originalCommit": "acedc82",
+      "originalSha256": "74ec1617b2bdd4d4fa0b31d5803bb5f8ca03b4c7211cc123b749ca3489a884b8",
+      "normalizedSha256": "f15eea8c702afb043d27ff1cb5b83ab3699aa5b5174ead293d65d0139c83d7ef",
+      "change": "Trailing whitespace only; original raw bytes retained in Git at originalCommit"
+    }
+  ]
+}

@@ -115,3 +115,5 @@ DEC-V2-11と要件13.3により、Preview正常系と複数実行単位は現行
 最新回帰は[452件全合格](evidence/task-v2-13-measured-regression-run.json)（単体364、隔離DB88）、後から追加した[HTTP計測1件](evidence/task-v2-13-audit-http.tap)も合格。build・JS構文も合格、失敗/skip 0。過去の433/371/446件とは別実測。過去証跡は復元して保持した。計測実装はこの配置SHAと一致する。初回の認証401は測定不成立として除外し、認証方法を修正して新しいrunで測り直した。
 
 GitHub Actions（7a9c3f7）：[push実行](https://github.com/hyosetsu/Ai-drive-Project2026/actions/runs/48181556629)・[PR実行](https://github.com/hyosetsu/Ai-drive-Project2026/actions/runs/48181557088)とも成功（CI単体365件）。Vercelも成功。mainのbranch protectionは未設定、rulesetなし、必須承認数・必須チェックの追加条件なしをAPIで確認。保護設定を緩和して通したものではない。外部承認を捏造せず、全未解決スレッドへ根拠を返信して解決し、最終headのチェック合格を確認してドラフトを解除する。マージは行わない。
+
+PR全差分に残っていた旧失敗TAPの空白4箇所は末尾空白のみ除去した。試験の失敗記録・判定は維持し、元データはGit acedc82と[evidence-format記録](evidence/task-v2-13-evidence-format.json)のハッシュで参照できる。最終のPR全差分空白検査は合格。
