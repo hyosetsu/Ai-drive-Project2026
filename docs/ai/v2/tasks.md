@@ -6,9 +6,9 @@
 |---|---|
 | 保存先 | `docs/ai/v2/tasks.md` |
 | 作成日 | 2026-12-02 |
-| バージョン | 1.19 |
-| 最終改訂日 | 2026-12-08 |
-| 状態 | TASK-V2-01～12の採用範囲完了、13は提出・レビュー実施、最終完了保留。Production V2未配置・実環境未検証 |
+| バージョン | 1.20 |
+| 最終改訂日 | 2026-12-09 |
+| 状態 | TASK-V2-01～12の採用範囲完了、TASK-V2-13はドラフト提出・レビュー済み。認証済みPreviewとProduction公開ドメインで停止応答・画面を確認済み。最終受入はクラウド側のAI生成・V2 DB処理各0回の直接計測待ち |
 | 対象 | hyosetsu/Ai-drive-Project2026 |
 | 基準 | requirements.md Ver.2.10、design.md Ver.1.20 |
 | 開発元 | main（V1反映済みであることを開始時に再確認） |
@@ -444,8 +444,8 @@ git diff --check
 
 **次へ進む条件**：対象環境の正常/異常・停止・費用・保護の条件が成立。未確認の環境は有効化しない。
 
-- 実測・証跡：04_test_results.md TASK-V2-12節。ローカル371件合格、Preview停止修正038c7bdをpush。認証付きGET503/no-store、画面200、未認証10要求の保護拒否を確認。
-- 判定：採用範囲で完了。Preview正常系は未採用・有効化なし。Production V2未配置、認証後Preview POST直接未実測を明記。全環境合格とはしない。
+- TASK-V2-12当時の実測：ローカル371件合格。Preview停止修正 `038c7bd` で認証付きGETの503／no-store、画面HTMLの200、未認証10要求の保護拒否を確認した。[試験結果](04_test_results.md)
+- TASK-V2-12当時の判定：採用範囲で完了。ProductionはV2未配置で、認証後Preview POSTは未実測だった。その後の追加実測はTASK-V2-13に記録する。
 
 ### TASK-V2-13：記録・レビュー・提出
 
@@ -468,8 +468,8 @@ git diff --check
 
 **次へ進む条件**：要件13章の適用条件を全て満たした場合のみ完了。
 
-- 実測・証跡：05_submission.mdの要件13章照合・自己レビュー、evidence/task-v2-13-review.json。日本語ドラフトPRで提出、マージなし。
-- 判定：記録・レビュー・提出実施。Production停止等の未検証が残り、要件13章の全適用条件未充足のため最終完了保留。
+- 実測・証跡：2026-12-09に認証済みPreview（`b485301`）とProduction公開ドメイン（`c074966`）で、POSTを含む各8件が503／`DEMO_DISABLED`／`no-store`。両環境のブラウザで停止表示と入力・送信の無効化を確認した。Production固定配置URLの401はVercelの保護境界で観測した応答。[クラウド追加実測](evidence/task-v2-13-cloud-followup.json)
+- 判定：ドラフト提出・レビュー済み。停止応答・停止画面は合格し、ローカル単一プロセス・共有会話・授業用架空データの既存範囲は技術的に受入済み。最終受入はPreview・ProductionでのAI生成・V2 DB処理各0回の直接計測待ち。[提出・レビュー資料](05_submission.md)
 
 ## 4. 試験記録（04_test_results.mdへの転記用）
 
@@ -583,7 +583,7 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 隔離DB確認（秘密値なし） | webapp-class / productionブランチ内の専用DB ai_v2_development（既存neondbと分離、実行基盤・所有ロール共有）。空DB確認後V1 SQL適用済み |
 | 会話A/BのID | |
 | AI/ブラウザ/サーバー/DB待機設定・実測 | 30/45/60秒採用。AI30.011秒・ブラウザプローブ45.015秒・サーバー504到着60.600秒。DB上限と条件はdesign.md DES-V2-31 |
-| Preview保護・実行時間・停止確認 | TASK12：既存Previewの保護拒否10件、認証付きGET503/no-store、画面200。正常系・実行期限未採用。Production V2未配置 |
+| Preview保護・実行時間・停止確認 | TASK12当時はPreviewの未認証10件を拒否し、認証付きGETの503と画面HTMLの200を確認。TASK13の追加実測で認証済みPreviewとProduction公開ドメインのAPI各8件・画面の停止を確認済み。Preview正常系・複数実行単位は対象外。[追加実測](evidence/task-v2-13-cloud-followup.json) |
 | 試験確定方式・判断日・原本対応・枝番・未確認範囲 | 2026-12-07操作8：現行57件正式採用。旧版本文・全枝番・Ver.1.8差分は未取得、照合0件。design.md DES-V2-48参照 |
 | 代替採用理由・REQ/AC/DES網羅性確認・追加試験 | 原本未取得。39REQ・6ACとDES対応確認。02・03・42の条件補記、追加IDなし。実測は未実施 |
 | 開発者の方針記録（DEC-V2-01、08、11、12：日付・結果・条件） | 2026-12-07：01・08継承、11ローカル単一プロセス、12残留リスク記録。詳細・未確認条件は04_test_results.md |
@@ -591,9 +591,9 @@ SELECT count(*) FROM ai_conversation_turns t LEFT JOIN ai_conversations c ON t.c
 | 授業時間内の実現性・対象環境・工程別見積り（TASK-V2-01） | 期限2026-12-13（日）、残り26時間＋予備6.5時間＝32.5時間。1日平均約4.7時間を確保する条件付きで実施。日別配分は04_test_results.md参照 |
 | 期限実測・Vercel上限（Preview併用時のみ、TASK-V2-07） | ローカル実測合格。Preview正常系未採用につきVercel上限確認は対象外 |
 | 共通条件変更・共有会話の提出時説明（TASK-V2-13） | 05_submission.mdに記載 |
-| 未決事項・残留リスク・対象外理由 | |
+| 未決事項・残留リスク・対象外理由 | Preview・Productionで停止試験と同じ区間のクラウドAI生成・V2 DB処理各0回の直接計測が必須残件。[判定条件](05_submission.md#クラウド呼出0回の判定条件) |
 | PRまたはコミットURL | [日本語ドラフトPR #9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)。マージなし |
-| 総合判定 | TASK-V2-11のローカル適用範囲完了。433件合格、正式57件は合格50・一部合格4（実環境未実施）・適用対象外3。TASK-V2-12採用範囲完了。Production V2・認証後Preview POSTの未検証を維持。TASK-V2-13は提出・レビュー実施、全適用条件未充足で最終完了保留 |
+| 総合判定 | TASK-V2-01～12の採用範囲完了。TASK-V2-13はドラフト提出・レビュー済み。認証済みPreview・Production公開ドメインでAPI停止応答と停止画面は合格、既存ローカル範囲は技術的に受入済み。クラウドAI生成・V2 DB処理各0回の直接計測が残るため最終受入は保留 |
 
 ## 5. 標準課題と発展課題
 
@@ -641,3 +641,4 @@ TASK-V2-01～13は標準課題（Preview正常系のみ採用条件付き）。E
 | 1.18 | 2026-12-08 | TASK-V2-11 push、TASK-V2-12のDBなし起動修正・371件・既存Preview停止と未検証範囲を記録 |
 
 | 1.19 | 2026-12-08 | TASK13の自己レビュー・ドラフト提出と未充足条件を記録 |
+| 1.20 | 2026-12-09 | TASK13の追加実測を現行判定に反映し、クラウド呼出回数の計測を必須残件として記録 |
