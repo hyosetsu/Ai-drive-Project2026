@@ -1,0 +1,2141 @@
+TAP version 13
+# Subtest: valid input calls Gemini service and INSERT once, no SELECT, responds 201
+ok 1 - valid input calls Gemini service and INSERT once, no SELECT, responds 201
+  ---
+  duration_ms: 588.9943
+  type: 'test'
+  ...
+# Subtest: invalid input empty: no service or DB calls
+ok 2 - invalid input empty: no service or DB calls
+  ---
+  duration_ms: 9.1489
+  type: 'test'
+  ...
+# Subtest: invalid input whitespace: no service or DB calls
+ok 3 - invalid input whitespace: no service or DB calls
+  ---
+  duration_ms: 8.1251
+  type: 'test'
+  ...
+# Subtest: invalid input 2001 code points: no service or DB calls
+ok 4 - invalid input 2001 code points: no service or DB calls
+  ---
+  duration_ms: 7.1571
+  type: 'test'
+  ...
+# Subtest: invalid input wrong type: no service or DB calls
+ok 5 - invalid input wrong type: no service or DB calls
+  ---
+  duration_ms: 6.495
+  type: 'test'
+  ...
+# Subtest: invalid input missing field: no service or DB calls
+ok 6 - invalid input missing field: no service or DB calls
+  ---
+  duration_ms: 6.8254
+  type: 'test'
+  ...
+# Subtest: disabled gate blocks handler before service or DB call
+ok 7 - disabled gate blocks handler before service or DB call
+  ---
+  duration_ms: 7.2754
+  type: 'test'
+  ...
+# Subtest: Gemini service sets one attempt, disables continuation, and lazily imports SDK
+ok 8 - Gemini service sets one attempt, disables continuation, and lazily imports SDK
+  ---
+  duration_ms: 0.5522
+  type: 'test'
+  ...
+# Subtest: Gemini failure sends 502 and does not INSERT
+ok 9 - Gemini failure sends 502 and does not INSERT
+  ---
+  duration_ms: 5.968
+  type: 'test'
+  ...
+# Subtest: Gemini timeout sends 504 and does not INSERT
+ok 10 - Gemini timeout sends 504 and does not INSERT
+  ---
+  duration_ms: 5.6817
+  type: 'test'
+  ...
+# Subtest: reject empty body without Gemini/DB
+ok 11 - reject empty body without Gemini/DB
+  ---
+  duration_ms: 80.4552
+  type: 'test'
+  ...
+# Subtest: reject top-level null without Gemini/DB
+ok 12 - reject top-level null without Gemini/DB
+  ---
+  duration_ms: 18.397
+  type: 'test'
+  ...
+# Subtest: reject top-level string without Gemini/DB
+ok 13 - reject top-level string without Gemini/DB
+  ---
+  duration_ms: 14.7247
+  type: 'test'
+  ...
+# Subtest: reject top-level array without Gemini/DB
+ok 14 - reject top-level array without Gemini/DB
+  ---
+  duration_ms: 11.8822
+  type: 'test'
+  ...
+# Subtest: reject missing question without Gemini/DB
+ok 15 - reject missing question without Gemini/DB
+  ---
+  duration_ms: 12.353
+  type: 'test'
+  ...
+# Subtest: reject wrong type without Gemini/DB
+ok 16 - reject wrong type without Gemini/DB
+  ---
+  duration_ms: 12.5343
+  type: 'test'
+  ...
+# Subtest: reject malformed JSON without Gemini/DB
+ok 17 - reject malformed JSON without Gemini/DB
+  ---
+  duration_ms: 12.2285
+  type: 'test'
+  ...
+# Subtest: reject empty question without Gemini/DB
+ok 18 - reject empty question without Gemini/DB
+  ---
+  duration_ms: 10.6138
+  type: 'test'
+  ...
+# Subtest: reject whitespace question without Gemini/DB
+ok 19 - reject whitespace question without Gemini/DB
+  ---
+  duration_ms: 14.1049
+  type: 'test'
+  ...
+# Subtest: reject 2001 code points without Gemini/DB
+ok 20 - reject 2001 code points without Gemini/DB
+  ---
+  duration_ms: 12.5086
+  type: 'test'
+  ...
+# Subtest: reject NUL without Gemini/DB
+ok 21 - reject NUL without Gemini/DB
+  ---
+  duration_ms: 13.9241
+  type: 'test'
+  ...
+# Subtest: reject urlencoded content type
+ok 22 - reject urlencoded content type
+  ---
+  duration_ms: 10.2169
+  type: 'test'
+  ...
+# Subtest: reject compressed requests before JSON parser
+ok 23 - reject compressed requests before JSON parser
+  ---
+  duration_ms: 10.8123
+  type: 'test'
+  ...
+# Subtest: UTF-8 JSON 16385 bytes is rejected without Gemini/DB
+ok 24 - UTF-8 JSON 16385 bytes is rejected without Gemini/DB
+  ---
+  duration_ms: 12.26
+  type: 'test'
+  ...
+# Subtest: UTF-8 JSON exactly 16384 bytes reaches service and INSERT once
+ok 25 - UTF-8 JSON exactly 16384 bytes reaches service and INSERT once
+  ---
+  duration_ms: 10.6625
+  type: 'test'
+  ...
+# Subtest: Unicode emoji 1500 / 2000 code points are accepted without real API
+ok 26 - Unicode emoji 1500 / 2000 code points are accepted without real API
+  ---
+  duration_ms: 24.3025
+  type: 'test'
+  ...
+# Subtest: error response never echoes malformed request or secret sentinel
+ok 27 - error response never echoes malformed request or secret sentinel
+  ---
+  duration_ms: 14.7219
+  type: 'test'
+  ...
+# Subtest: client UI uses text nodes and never injects API strings as HTML
+ok 28 - client UI uses text nodes and never injects API strings as HTML
+  ---
+  duration_ms: 1.1343
+  type: 'test'
+  ...
+# Subtest: upstream HTTP 503 issues one Gemini request and no DB calls
+ok 29 - upstream HTTP 503 issues one Gemini request and no DB calls
+  ---
+  duration_ms: 329.5864
+  type: 'test'
+  ...
+# Subtest: no answer issues one Gemini request and no DB calls
+ok 30 - no answer issues one Gemini request and no DB calls
+  ---
+  duration_ms: 18.2192
+  type: 'test'
+  ...
+# Subtest: upstream HTTP 504 issues one Gemini request and no DB calls
+ok 31 - upstream HTTP 504 issues one Gemini request and no DB calls
+  ---
+  duration_ms: 16.4735
+  type: 'test'
+  ...
+# Subtest: TEST-AI-D005-01 INSERT is refused with 42501
+ok 32 - TEST-AI-D005-01 INSERT is refused with 42501
+  ---
+  duration_ms: 18.2533
+  type: 'test'
+  ...
+# Subtest: TEST-AI-D005-01 INSERT is refused with P0001
+ok 33 - TEST-AI-D005-01 INSERT is refused with P0001
+  ---
+  duration_ms: 17.5703
+  type: 'test'
+  ...
+# Subtest: connection-class SQLSTATE
+ok 34 - connection-class SQLSTATE
+  ---
+  duration_ms: 15.9524
+  type: 'test'
+  ...
+# Subtest: server shutdown
+ok 35 - server shutdown
+  ---
+  duration_ms: 17.1651
+  type: 'test'
+  ...
+# Subtest: resource exhaustion
+ok 36 - resource exhaustion
+  ---
+  duration_ms: 16.0599
+  type: 'test'
+  ...
+# Subtest: unknown class
+ok 37 - unknown class
+  ---
+  duration_ms: 15.9991
+  type: 'test'
+  ...
+# Subtest: invalid SQLSTATE
+ok 38 - invalid SQLSTATE
+  ---
+  duration_ms: 16.3407
+  type: 'test'
+  ...
+# Subtest: matching properties without a driver response
+ok 39 - matching properties without a driver response
+  ---
+  duration_ms: 16.2458
+  type: 'test'
+  ...
+# Subtest: TEST-AI-D005-02b INSERT response is lost
+ok 40 - TEST-AI-D005-02b INSERT response is lost
+  ---
+  duration_ms: 16.4633
+  type: 'test'
+  ...
+# Subtest: TEST-AI-D005-02a failure before INSERT stays unknown
+ok 41 - TEST-AI-D005-02a failure before INSERT stays unknown
+  ---
+  duration_ms: 14.2602
+  type: 'test'
+  ...
+# Subtest: history SELECT outage uses HISTORY_UNAVAILABLE
+ok 42 - history SELECT outage uses HISTORY_UNAVAILABLE
+  ---
+  duration_ms: 0.5605
+  type: 'test'
+  ...
+# Subtest: TEST-AI-N007-02 a failure sending 201 leaves the completed INSERT alone
+ok 43 - TEST-AI-N007-02 a failure sending 201 leaves the completed INSERT alone
+  ---
+  duration_ms: 17.2014
+  type: 'test'
+  ...
+# Subtest: database 500 shows an error and supports manual recovery
+ok 44 - database 500 shows an error and supports manual recovery
+  ---
+  duration_ms: 27.2492
+  type: 'test'
+  ...
+# Subtest: database 503 shows an error and supports manual recovery
+ok 45 - database 503 shows an error and supports manual recovery
+  ---
+  duration_ms: 3.2085
+  type: 'test'
+  ...
+# Subtest: disabled demo shows an error and supports manual recovery
+ok 46 - disabled demo shows an error and supports manual recovery
+  ---
+  duration_ms: 2.0783
+  type: 'test'
+  ...
+# Subtest: HTML login page shows an error and supports manual recovery
+ok 47 - HTML login page shows an error and supports manual recovery
+  ---
+  duration_ms: 2.2242
+  type: 'test'
+  ...
+# Subtest: broken JSON shows an error and supports manual recovery
+ok 48 - broken JSON shows an error and supports manual recovery
+  ---
+  duration_ms: 2.1908
+  type: 'test'
+  ...
+# Subtest: missing items array shows an error and supports manual recovery
+ok 49 - missing items array shows an error and supports manual recovery
+  ---
+  duration_ms: 2.2802
+  type: 'test'
+  ...
+# Subtest: non-array items shows an error and supports manual recovery
+ok 50 - non-array items shows an error and supports manual recovery
+  ---
+  duration_ms: 1.8113
+  type: 'test'
+  ...
+# Subtest: invalid item shows an error and supports manual recovery
+ok 51 - invalid item shows an error and supports manual recovery
+  ---
+  duration_ms: 1.3328
+  type: 'test'
+  ...
+# Subtest: unexpected successful HTTP status shows an error and supports manual recovery
+ok 52 - unexpected successful HTTP status shows an error and supports manual recovery
+  ---
+  duration_ms: 1.1155
+  type: 'test'
+  ...
+# Subtest: an older JSON body cannot overwrite the latest history error
+ok 53 - an older JSON body cannot overwrite the latest history error
+  ---
+  duration_ms: 1.187
+  type: 'test'
+  ...
+# Subtest: closed connection returns HISTORY_UNAVAILABLE without an items array
+ok 54 - closed connection returns HISTORY_UNAVAILABLE without an items array
+  ---
+  duration_ms: 1.693
+  type: 'test'
+  ...
+# Subtest: connection timeout returns HISTORY_UNAVAILABLE without an items array
+ok 55 - connection timeout returns HISTORY_UNAVAILABLE without an items array
+  ---
+  duration_ms: 0.1592
+  type: 'test'
+  ...
+# Subtest: socket reset returns HISTORY_UNAVAILABLE without an items array
+ok 56 - socket reset returns HISTORY_UNAVAILABLE without an items array
+  ---
+  duration_ms: 0.0799
+  type: 'test'
+  ...
+# Subtest: invalid SQL returns HISTORY_UNAVAILABLE without an items array
+ok 57 - invalid SQL returns HISTORY_UNAVAILABLE without an items array
+  ---
+  duration_ms: 0.118
+  type: 'test'
+  ...
+# Subtest: Vercel Preview opt-in permits expected routes on example-preview.vercel.app
+ok 58 - Vercel Preview opt-in permits expected routes on example-preview.vercel.app
+  ---
+  duration_ms: 62.5998
+  type: 'test'
+  ...
+# Subtest: Vercel Preview opt-in permits expected routes on example-git-feature-ai-app.vercel.app
+ok 59 - Vercel Preview opt-in permits expected routes on example-git-feature-ai-app.vercel.app
+  ---
+  duration_ms: 30.0834
+  type: 'test'
+  ...
+# Subtest: local development permits both AI routes from 127.0.0.1
+ok 60 - local development permits both AI routes from 127.0.0.1
+  ---
+  duration_ms: 22.3948
+  type: 'test'
+  ...
+# Subtest: local development permits both AI routes from ::1
+ok 61 - local development permits both AI routes from ::1
+  ---
+  duration_ms: 20.2153
+  type: 'test'
+  ...
+# Subtest: local development permits both AI routes from ::ffff:127.0.0.1
+ok 62 - local development permits both AI routes from ::ffff:127.0.0.1
+  ---
+  duration_ms: 23.7016
+  type: 'test'
+  ...
+# Subtest: the opt-in Preview generation path saves a mock answer before returning 201
+ok 63 - the opt-in Preview generation path saves a mock answer before returning 201
+  ---
+  duration_ms: 234.4137
+  type: 'test'
+  ...
+# Subtest: local development with a non-loopback peer rejects both AI APIs before parsing or database access
+ok 64 - local development with a non-loopback peer rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 22.6657
+  type: 'test'
+  ...
+# Subtest: local loopback with NODE_ENV unset rejects both AI APIs before parsing or database access
+ok 65 - local loopback with NODE_ENV unset rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 20.3136
+  type: 'test'
+  ...
+# Subtest: Production with both opt-ins set rejects both AI APIs before parsing or database access
+ok 66 - Production with both opt-ins set rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 22.3737
+  type: 'test'
+  ...
+# Subtest: Preview opt-in missing rejects both AI APIs before parsing or database access
+ok 67 - Preview opt-in missing rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 25.4352
+  type: 'test'
+  ...
+# Subtest: non-Vercel runtime rejects both AI APIs before parsing or database access
+ok 68 - non-Vercel runtime rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 22.4536
+  type: 'test'
+  ...
+# Subtest: different Git branch rejects both AI APIs before parsing or database access
+ok 69 - different Git branch rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 23.1747
+  type: 'test'
+  ...
+# Subtest: unlisted host with a claimed forwarded host rejects both AI APIs before parsing or database access
+ok 70 - unlisted host with a claimed forwarded host rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 22.5623
+  type: 'test'
+  ...
+# Subtest: empty host and missing Vercel URLs rejects both AI APIs before parsing or database access
+ok 71 - empty host and missing Vercel URLs rejects both AI APIs before parsing or database access
+  ---
+  duration_ms: 19.5578
+  type: 'test'
+  ...
+# Subtest: additional 201 follows acquire -> context -> generate -> atomic save
+ok 72 - additional 201 follows acquire -> context -> generate -> atomic save
+  ---
+  duration_ms: 94.5242
+  type: 'test'
+  ...
+# Subtest: busy acquisition does not read context or call AI
+ok 73 - busy acquisition does not read context or call AI
+  ---
+  duration_ms: 19.9126
+  type: 'test'
+  ...
+# Subtest: missing acquisition does not read context or call AI
+ok 74 - missing acquisition does not read context or call AI
+  ---
+  duration_ms: 16.963
+  type: 'test'
+  ...
+# Subtest: unavailable acquisition does not read context or call AI
+ok 75 - unavailable acquisition does not read context or call AI
+  ---
+  duration_ms: 17.3844
+  type: 'test'
+  ...
+# Subtest: context failure releases only own lease and calls no AI
+ok 76 - context failure releases only own lease and calls no AI
+  ---
+  duration_ms: 16.3179
+  type: 'test'
+  ...
+# Subtest: aiFailure releases without save or retry
+ok 77 - aiFailure releases without save or retry
+  ---
+  duration_ms: 21.0364
+  type: 'test'
+  ...
+# Subtest: empty releases without save or retry
+ok 78 - empty releases without save or retry
+  ---
+  duration_ms: 16.0112
+  type: 'test'
+  ...
+# Subtest: AI timeout aborts, releases own lease and never saves
+ok 79 - AI timeout aborts, releases own lease and never saves
+  ---
+  duration_ms: 58.631
+  type: 'test'
+  ...
+# Subtest: deadline at acquire prevents save and releases ownership
+ok 80 - deadline at acquire prevents save and releases ownership
+  ---
+  duration_ms: 16.1195
+  type: 'test'
+  ...
+# Subtest: deadline at context prevents save and releases ownership
+ok 81 - deadline at context prevents save and releases ownership
+  ---
+  duration_ms: 16.0717
+  type: 'test'
+  ...
+# Subtest: deadline at answer prevents save and releases ownership
+ok 82 - deadline at answer prevents save and releases ownership
+  ---
+  duration_ms: 15.2445
+  type: 'test'
+  ...
+# Subtest: confirmed save failure releases lease
+ok 83 - confirmed save failure releases lease
+  ---
+  duration_ms: 15.3059
+  type: 'test'
+  ...
+# Subtest: lost ownership is not saved and cannot clear another token
+ok 84 - lost ownership is not saved and cannot clear another token
+  ---
+  duration_ms: 13.4539
+  type: 'test'
+  ...
+# Subtest: unknown save outcome does not release potentially active/committed ownership
+ok 85 - unknown save outcome does not release potentially active/committed ownership
+  ---
+  duration_ms: 14.1521
+  type: 'test'
+  ...
+# Subtest: unknown save outcome does not release potentially active/committed ownership
+ok 86 - unknown save outcome does not release potentially active/committed ownership
+  ---
+  duration_ms: 15.9745
+  type: 'test'
+  ...
+# Subtest: failed ownership cleanup refuses safe-state claims
+ok 87 - failed ownership cleanup refuses safe-state claims
+  ---
+  duration_ms: 15.3989
+  type: 'test'
+  ...
+# Subtest: stopped, invalid ID and client history never acquire a lease
+ok 88 - stopped, invalid ID and client history never acquire a lease
+  ---
+  duration_ms: 39.5829
+  type: 'test'
+  ...
+# Subtest: server remaining time caps AI wait and classifies request deadline
+ok 89 - server remaining time caps AI wait and classifies request deadline
+  ---
+  duration_ms: 51.7538
+  type: 'test'
+  ...
+# Subtest: 0 saved turns produce exact scoped contents, not answer-based evidence
+ok 90 - 0 saved turns produce exact scoped contents, not answer-based evidence
+  ---
+  duration_ms: 6.3713
+  type: 'test'
+  ...
+# Subtest: 1 saved turns produce exact scoped contents, not answer-based evidence
+ok 91 - 1 saved turns produce exact scoped contents, not answer-based evidence
+  ---
+  duration_ms: 2.0015
+  type: 'test'
+  ...
+# Subtest: 5 saved turns produce exact scoped contents, not answer-based evidence
+ok 92 - 5 saved turns produce exact scoped contents, not answer-based evidence
+  ---
+  duration_ms: 1.669
+  type: 'test'
+  ...
+# Subtest: 6 saved turns produce exact scoped contents, not answer-based evidence
+ok 93 - 6 saved turns produce exact scoped contents, not answer-based evidence
+  ---
+  duration_ms: 1.7071
+  type: 'test'
+  ...
+# Subtest: A second question roles user/model/user, B initial question user only
+ok 94 - A second question roles user/model/user, B initial question user only
+  ---
+  duration_ms: 1.6359
+  type: 'test'
+  ...
+# Subtest: same timestamps and BIGINT ties retain latest five oldest-first, excluding sixth-oldest
+ok 95 - same timestamps and BIGINT ties retain latest five oldest-first, excluding sixth-oldest
+  ---
+  duration_ms: 1.8424
+  type: 'test'
+  ...
+# Subtest: creation time precedes ID and DB order is reversed without JS date re-sort
+ok 96 - creation time precedes ID and DB order is reversed without JS date re-sort
+  ---
+  duration_ms: 0.8417
+  type: 'test'
+  ...
+# Subtest: different selected conversations have disjoint saved text and IDs
+ok 97 - different selected conversations have disjoint saved text and IDs
+  ---
+  duration_ms: 2.1594
+  type: 'test'
+  ...
+# Subtest: stored text is literal, including role-looking JSON, internal whitespace and newlines
+ok 98 - stored text is literal, including role-looking JSON, internal whitespace and newlines
+  ---
+  duration_ms: 0.473
+  type: 'test'
+  ...
+# Subtest: DB failure stops before generation and exposes only context classification
+ok 99 - DB failure stops before generation and exposes only context classification
+  ---
+  duration_ms: 2.0297
+  type: 'test'
+  ...
+# Subtest: invalid context wrong conversation aborts without silently dropping or generating
+ok 100 - invalid context wrong conversation aborts without silently dropping or generating
+  ---
+  duration_ms: 0.3382
+  type: 'test'
+  ...
+# Subtest: invalid context missing turn ID aborts without silently dropping or generating
+ok 101 - invalid context missing turn ID aborts without silently dropping or generating
+  ---
+  duration_ms: 0.2919
+  type: 'test'
+  ...
+# Subtest: invalid context empty answer aborts without silently dropping or generating
+ok 102 - invalid context empty answer aborts without silently dropping or generating
+  ---
+  duration_ms: 0.1779
+  type: 'test'
+  ...
+# Subtest: invalid context invalid stored Unicode aborts without silently dropping or generating
+ok 103 - invalid context invalid stored Unicode aborts without silently dropping or generating
+  ---
+  duration_ms: 0.1389
+  type: 'test'
+  ...
+# Subtest: invalid context missing saved question aborts without silently dropping or generating
+ok 104 - invalid context missing saved question aborts without silently dropping or generating
+  ---
+  duration_ms: 0.1277
+  type: 'test'
+  ...
+# Subtest: invalid context too many turns aborts without silently dropping or generating
+ok 105 - invalid context too many turns aborts without silently dropping or generating
+  ---
+  duration_ms: 0.1087
+  type: 'test'
+  ...
+# Subtest: invalid context null result aborts without silently dropping or generating
+ok 106 - invalid context null result aborts without silently dropping or generating
+  ---
+  duration_ms: 0.1087
+  type: 'test'
+  ...
+# Subtest: invalid server arguments 001/"q" never read or generate
+ok 107 - invalid server arguments 001/"q" never read or generate
+  ---
+  duration_ms: 0.3456
+  type: 'test'
+  ...
+# Subtest: invalid server arguments 9223372036854775808/"q" never read or generate
+ok 108 - invalid server arguments 9223372036854775808/"q" never read or generate
+  ---
+  duration_ms: 0.1643
+  type: 'test'
+  ...
+# Subtest: invalid server arguments 101/"" never read or generate
+ok 109 - invalid server arguments 101/"" never read or generate
+  ---
+  duration_ms: 0.139
+  type: 'test'
+  ...
+# Subtest: invalid server arguments 101/"\\ud800" never read or generate
+ok 110 - invalid server arguments 101/"\\ud800" never read or generate
+  ---
+  duration_ms: 0.2558
+  type: 'test'
+  ...
+# Subtest: aborted preparation never reads or generates
+ok 111 - aborted preparation never reads or generates
+  ---
+  duration_ms: 0.3119
+  type: 'test'
+  ...
+# Subtest: abort while reading prevents subsequent generation
+ok 112 - abort while reading prevents subsequent generation
+  ---
+  duration_ms: 0.2621
+  type: 'test'
+  ...
+# Subtest: additional POST rejects missing conversation; browser context cannot bypass preparation
+ok 113 - additional POST rejects missing conversation; browser context cannot bypass preparation
+  ---
+  duration_ms: 161.5981
+  type: 'test'
+  ...
+# Subtest: empty list is 200 items[] and no-store
+ok 114 - empty list is 200 items[] and no-store
+  ---
+  duration_ms: 70.6185
+  type: 'test'
+  ...
+# Subtest: list returns all ordered rows, string BIGINT IDs and ISO dates only
+ok 115 - list returns all ordered rows, string BIGINT IDs and ISO dates only
+  ---
+  duration_ms: 17.1548
+  type: 'test'
+  ...
+# Subtest: nonexistent valid ID is 404, never an empty history success
+ok 116 - nonexistent valid ID is 404, never an empty history success
+  ---
+  duration_ms: 15.5603
+  type: 'test'
+  ...
+# Subtest: existing empty history is 200 with processing false
+ok 117 - existing empty history is 200 with processing false
+  ---
+  duration_ms: 12.8256
+  type: 'test'
+  ...
+# Subtest: history and processing false are mapped from one snapshot
+ok 118 - history and processing false are mapped from one snapshot
+  ---
+  duration_ms: 12.5893
+  type: 'test'
+  ...
+# Subtest: history and processing true are mapped from one snapshot
+ok 119 - history and processing true are mapped from one snapshot
+  ---
+  duration_ms: 12.5277
+  type: 'test'
+  ...
+# Subtest: CONVERSATIONS_UNAVAILABLE returns fixed 503, no empty items or raw exception
+ok 120 - CONVERSATIONS_UNAVAILABLE returns fixed 503, no empty items or raw exception
+  ---
+  duration_ms: 13.95
+  type: 'test'
+  ...
+# Subtest: HISTORY_UNAVAILABLE returns fixed 503, no empty items or raw exception
+ok 121 - HISTORY_UNAVAILABLE returns fixed 503, no empty items or raw exception
+  ---
+  duration_ms: 12.835
+  type: 'test'
+  ...
+# Subtest: mapping failure returns 503 rather than malformed success
+ok 122 - mapping failure returns 503 rather than malformed success
+  ---
+  duration_ms: 13.4984
+  type: 'test'
+  ...
+# Subtest: invalid ID and stopped APIs never query even when DB is unavailable
+ok 123 - invalid ID and stopped APIs never query even when DB is unavailable
+  ---
+  duration_ms: 35.8297
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: Production no DB
+ok 124 - deployed entry stopped: Production no DB
+  ---
+  duration_ms: 741.716
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: Preview opt-ins no DB
+ok 125 - deployed entry stopped: Preview opt-ins no DB
+  ---
+  duration_ms: 672.7503
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag unset
+ok 126 - deployed entry stopped: flag unset
+  ---
+  duration_ms: 575.6804
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag empty
+ok 127 - deployed entry stopped: flag empty
+  ---
+  duration_ms: 644.8015
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag false
+ok 128 - deployed entry stopped: flag false
+  ---
+  duration_ms: 670.2818
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag TRUE
+ok 129 - deployed entry stopped: flag TRUE
+  ---
+  duration_ms: 716.5626
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: flag 1
+ok 130 - deployed entry stopped: flag 1
+  ---
+  duration_ms: 654.7975
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: other environment
+ok 131 - deployed entry stopped: other environment
+  ---
+  duration_ms: 770.2265
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: empty Vercel environment
+ok 132 - deployed entry stopped: empty Vercel environment
+  ---
+  duration_ms: 711.2547
+  type: 'test'
+  ...
+# Subtest: deployed entry stopped: non-loopback spoof
+ok 133 - deployed entry stopped: non-loopback spoof
+  ---
+  duration_ms: 564.3191
+  type: 'test'
+  ...
+# Subtest: SDK options and exact contents: one count then one generation, explicit bounds, no tools/continuation
+ok 134 - SDK options and exact contents: one count then one generation, explicit bounds, no tools/continuation
+  ---
+  duration_ms: 6.3675
+  type: 'test'
+  ...
+# Subtest: input token boundary accepted 0
+ok 135 - input token boundary accepted 0
+  ---
+  duration_ms: 0.5173
+  type: 'test'
+  ...
+# Subtest: input token boundary accepted 8192
+ok 136 - input token boundary accepted 8192
+  ---
+  duration_ms: 0.3416
+  type: 'test'
+  ...
+# Subtest: 8193 tokens rejected before generation without truncation
+ok 137 - 8193 tokens rejected before generation without truncation
+  ---
+  duration_ms: 1.3323
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count undefined never generates
+ok 138 - untrustworthy token count undefined never generates
+  ---
+  duration_ms: 0.6337
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count null never generates
+ok 139 - untrustworthy token count null never generates
+  ---
+  duration_ms: 0.283
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count -1 never generates
+ok 140 - untrustworthy token count -1 never generates
+  ---
+  duration_ms: 0.2442
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count NaN never generates
+ok 141 - untrustworthy token count NaN never generates
+  ---
+  duration_ms: 0.1884
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count 1.5 never generates
+ok 142 - untrustworthy token count 1.5 never generates
+  ---
+  duration_ms: 0.2938
+  type: 'test'
+  ...
+# Subtest: untrustworthy token count 1 never generates
+ok 143 - untrustworthy token count 1 never generates
+  ---
+  duration_ms: 0.3978
+  type: 'test'
+  ...
+# Subtest: UTF8 JSON byte cap exact boundary and one byte over, no provider load on excess
+ok 144 - UTF8 JSON byte cap exact boundary and one byte over, no provider load on excess
+  ---
+  duration_ms: 0.7426
+  type: 'test'
+  ...
+# Subtest: unfinished MAX_TOKENS rejects even with nonempty text
+ok 145 - unfinished MAX_TOKENS rejects even with nonempty text
+  ---
+  duration_ms: 0.335
+  type: 'test'
+  ...
+# Subtest: unfinished CONTINUATION rejects even with nonempty text
+ok 146 - unfinished CONTINUATION rejects even with nonempty text
+  ---
+  duration_ms: 0.1548
+  type: 'test'
+  ...
+# Subtest: continuation token is never resumed
+ok 147 - continuation token is never resumed
+  ---
+  duration_ms: 0.2135
+  type: 'test'
+  ...
+# Subtest: unsafe output missing candidate is unavailable
+ok 148 - unsafe output missing candidate is unavailable
+  ---
+  duration_ms: 0.2016
+  type: 'test'
+  ...
+# Subtest: unsafe output missing finish is unavailable
+ok 149 - unsafe output missing finish is unavailable
+  ---
+  duration_ms: 0.0786
+  type: 'test'
+  ...
+# Subtest: unsafe output blocked is unavailable
+ok 150 - unsafe output blocked is unavailable
+  ---
+  duration_ms: 0.0734
+  type: 'test'
+  ...
+# Subtest: unsafe output safety is unavailable
+ok 151 - unsafe output safety is unavailable
+  ---
+  duration_ms: 0.1044
+  type: 'test'
+  ...
+# Subtest: unsafe output empty is unavailable
+ok 152 - unsafe output empty is unavailable
+  ---
+  duration_ms: 0.0781
+  type: 'test'
+  ...
+# Subtest: unsafe output NUL is unavailable
+ok 153 - unsafe output NUL is unavailable
+  ---
+  duration_ms: 0.1041
+  type: 'test'
+  ...
+# Subtest: unsafe output surrogate is unavailable
+ok 154 - unsafe output surrogate is unavailable
+  ---
+  duration_ms: 0.0518
+  type: 'test'
+  ...
+# Subtest: unsafe output tool is unavailable
+ok 155 - unsafe output tool is unavailable
+  ---
+  duration_ms: 0.0467
+  type: 'test'
+  ...
+# Subtest: unsafe output multiple is unavailable
+ok 156 - unsafe output multiple is unavailable
+  ---
+  duration_ms: 0.0429
+  type: 'test'
+  ...
+# Subtest: only visible text persists, thought parts excluded and Unicode preserved
+ok 157 - only visible text persists, thought parts excluded and Unicode preserved
+  ---
+  duration_ms: 0.13
+  type: 'test'
+  ...
+# Subtest: count hangs are bounded and aborted
+ok 158 - count hangs are bounded and aborted
+  ---
+  duration_ms: 18.3716
+  type: 'test'
+  ...
+# Subtest: generation hangs are bounded and aborted
+ok 159 - generation hangs are bounded and aborted
+  ---
+  duration_ms: 24.7595
+  type: 'test'
+  ...
+# Subtest: parent abort before load and while counting prevents generation
+ok 160 - parent abort before load and while counting prevents generation
+  ---
+  duration_ms: 0.5581
+  type: 'test'
+  ...
+# Subtest: provider 401 sanitizes errors with no retries
+ok 161 - provider 401 sanitizes errors with no retries
+  ---
+  duration_ms: 0.3016
+  type: 'test'
+  ...
+# Subtest: provider 403 sanitizes errors with no retries
+ok 162 - provider 403 sanitizes errors with no retries
+  ---
+  duration_ms: 0.1354
+  type: 'test'
+  ...
+# Subtest: provider 404 sanitizes errors with no retries
+ok 163 - provider 404 sanitizes errors with no retries
+  ---
+  duration_ms: 0.0939
+  type: 'test'
+  ...
+# Subtest: provider 429 sanitizes errors with no retries
+ok 164 - provider 429 sanitizes errors with no retries
+  ---
+  duration_ms: 0.0894
+  type: 'test'
+  ...
+# Subtest: provider 500 sanitizes errors with no retries
+ok 165 - provider 500 sanitizes errors with no retries
+  ---
+  duration_ms: 0.1964
+  type: 'test'
+  ...
+# Subtest: provider 408 sanitizes errors with no retries
+ok 166 - provider 408 sanitizes errors with no retries
+  ---
+  duration_ms: 0.2186
+  type: 'test'
+  ...
+# Subtest: provider 504 sanitizes errors with no retries
+ok 167 - provider 504 sanitizes errors with no retries
+  ---
+  duration_ms: 0.1776
+  type: 'test'
+  ...
+# Subtest: count failure prevents generation
+ok 168 - count failure prevents generation
+  ---
+  duration_ms: 0.2505
+  type: 'test'
+  ...
+# Subtest: missing key fails closed before SDK construction
+ok 169 - missing key fails closed before SDK construction
+  ---
+  duration_ms: 0.2175
+  type: 'test'
+  ...
+# Subtest: default service dispatches to the provider after validation without changing contents
+ok 170 - default service dispatches to the provider after validation without changing contents
+  ---
+  duration_ms: 21.1007
+  type: 'test'
+  ...
+# Subtest: initial budget input API classification, no save and own lease release
+ok 171 - initial budget input API classification, no save and own lease release
+  ---
+  duration_ms: 0.9764
+  type: 'test'
+  ...
+# Subtest: additional budget input API classification, no save and own lease release
+ok 172 - additional budget input API classification, no save and own lease release
+  ---
+  duration_ms: 1.5552
+  type: 'test'
+  ...
+# Subtest: initial budget output API classification, no save and own lease release
+ok 173 - initial budget output API classification, no save and own lease release
+  ---
+  duration_ms: 0.1271
+  type: 'test'
+  ...
+# Subtest: additional budget output API classification, no save and own lease release
+ok 174 - additional budget output API classification, no save and own lease release
+  ---
+  duration_ms: 0.1432
+  type: 'test'
+  ...
+# Subtest: first 201 has one user message, one connection, independent SQL params, atomic ordered save
+ok 175 - first 201 has one user message, one connection, independent SQL params, atomic ordered save
+  ---
+  duration_ms: 83.1906
+  type: 'test'
+  ...
+# Subtest: no HTTP success before COMMIT resolves
+ok 176 - no HTTP success before COMMIT resolves
+  ---
+  duration_ms: 19.9827
+  type: 'test'
+  ...
+# Subtest: title collapses whitespace and takes 40 Unicode code points without changing prompt
+ok 177 - title collapses whitespace and takes 40 Unicode code points without changing prompt
+  ---
+  duration_ms: 16.2537
+  type: 'test'
+  ...
+# Subtest: invalid AI answer is not saved: ""
+ok 178 - invalid AI answer is not saved: ""
+  ---
+  duration_ms: 16.0138
+  type: 'test'
+  ...
+# Subtest: invalid AI answer is not saved: " \\t\\n"
+ok 179 - invalid AI answer is not saved: " \\t\\n"
+  ---
+  duration_ms: 15.6909
+  type: 'test'
+  ...
+# Subtest: invalid AI answer is not saved: "a\\u0000b"
+ok 180 - invalid AI answer is not saved: "a\\u0000b"
+  ---
+  duration_ms: 16.0401
+  type: 'test'
+  ...
+# Subtest: invalid AI answer is not saved: "\\ud800"
+ok 181 - invalid AI answer is not saved: "\\ud800"
+  ---
+  duration_ms: 14.5955
+  type: 'test'
+  ...
+# Subtest: invalid AI answer is not saved: "\\udc00"
+ok 182 - invalid AI answer is not saved: "\\udc00"
+  ---
+  duration_ms: 14.7785
+  type: 'test'
+  ...
+# Subtest: AI exception has no DB access or retry
+ok 183 - AI exception has no DB access or retry
+  ---
+  duration_ms: 15.1594
+  type: 'test'
+  ...
+# Subtest: AI timeout aborts once and never starts saving
+ok 184 - AI timeout aborts once and never starts saving
+  ---
+  duration_ms: 116.5045
+  type: 'test'
+  ...
+# Subtest: explicit generator timeout maps to 504
+ok 185 - explicit generator timeout maps to 504
+  ---
+  duration_ms: 15.4527
+  type: 'test'
+  ...
+# Subtest: deadline after generation prevents a connection
+ok 186 - deadline after generation prevents a connection
+  ---
+  duration_ms: 15.5301
+  type: 'test'
+  ...
+# Subtest: deadline consumed before AI invocation prevents generation
+ok 187 - deadline consumed before AI invocation prevents generation
+  ---
+  duration_ms: 0.5344
+  type: 'test'
+  ...
+# Subtest: deadline while awaiting connection releases without BEGIN
+ok 188 - deadline while awaiting connection releases without BEGIN
+  ---
+  duration_ms: 15.6452
+  type: 'test'
+  ...
+# Subtest: deadline during BEGIN rolls back before first INSERT
+ok 189 - deadline during BEGIN rolls back before first INSERT
+  ---
+  duration_ms: 17.199
+  type: 'test'
+  ...
+# Subtest: connection acquisition failure is a definite save failure
+ok 190 - connection acquisition failure is a definite save failure
+  ---
+  duration_ms: 16.0538
+  type: 'test'
+  ...
+# Subtest: BEGIN error plus confirmed ROLLBACK is not_saved
+ok 191 - BEGIN error plus confirmed ROLLBACK is not_saved
+  ---
+  duration_ms: 18.2162
+  type: 'test'
+  ...
+# Subtest: conversation error plus confirmed ROLLBACK is not_saved
+ok 192 - conversation error plus confirmed ROLLBACK is not_saved
+  ---
+  duration_ms: 15.2633
+  type: 'test'
+  ...
+# Subtest: turn error plus confirmed ROLLBACK is not_saved
+ok 193 - turn error plus confirmed ROLLBACK is not_saved
+  ---
+  duration_ms: 14.6302
+  type: 'test'
+  ...
+# Subtest: conversationCount mismatch rolls back
+ok 194 - conversationCount mismatch rolls back
+  ---
+  duration_ms: 15.9963
+  type: 'test'
+  ...
+# Subtest: turnCount mismatch rolls back
+ok 195 - turnCount mismatch rolls back
+  ---
+  duration_ms: 14.5326
+  type: 'test'
+  ...
+# Subtest: unconfirmed rollback is unknown and destroys the connection
+ok 196 - unconfirmed rollback is unknown and destroys the connection
+  ---
+  duration_ms: 16.3051
+  type: 'test'
+  ...
+# Subtest: COMMIT response loss is unknown, never undo/delete/retry committed data
+ok 197 - COMMIT response loss is unknown, never undo/delete/retry committed data
+  ---
+  duration_ms: 15.3179
+  type: 'test'
+  ...
+# Subtest: stopped/invalid requests bypass injected generator and all persistence
+ok 198 - stopped/invalid requests bypass injected generator and all persistence
+  ---
+  duration_ms: 28.0351
+  type: 'test'
+  ...
+# Subtest: URL parameters do not select a mock or change model behavior
+ok 199 - URL parameters do not select a mock or change model behavior
+  ---
+  duration_ms: 11.8316
+  type: 'test'
+  ...
+# Subtest: disabled flag unset precedes parsing, IDs and unknown-route handling
+ok 200 - disabled flag unset precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 98.0087
+  type: 'test'
+  ...
+# Subtest: disabled flag "" precedes parsing, IDs and unknown-route handling
+ok 201 - disabled flag "" precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 70.1518
+  type: 'test'
+  ...
+# Subtest: disabled flag "false" precedes parsing, IDs and unknown-route handling
+ok 202 - disabled flag "false" precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 65.4654
+  type: 'test'
+  ...
+# Subtest: disabled flag "TRUE" precedes parsing, IDs and unknown-route handling
+ok 203 - disabled flag "TRUE" precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 65.9057
+  type: 'test'
+  ...
+# Subtest: disabled flag "1" precedes parsing, IDs and unknown-route handling
+ok 204 - disabled flag "1" precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 66.7796
+  type: 'test'
+  ...
+# Subtest: disabled NODE_ENV unset precedes parsing, IDs and unknown-route handling
+ok 205 - disabled NODE_ENV unset precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 65.2949
+  type: 'test'
+  ...
+# Subtest: disabled NODE_ENV production precedes parsing, IDs and unknown-route handling
+ok 206 - disabled NODE_ENV production precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 69.9036
+  type: 'test'
+  ...
+# Subtest: disabled VERCEL_ENV production despite opt-ins precedes parsing, IDs and unknown-route handling
+ok 207 - disabled VERCEL_ENV production despite opt-ins precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 76.682
+  type: 'test'
+  ...
+# Subtest: disabled Preview despite branch, host and opt-in precedes parsing, IDs and unknown-route handling
+ok 208 - disabled Preview despite branch, host and opt-in precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 79.537
+  type: 'test'
+  ...
+# Subtest: disabled empty VERCEL_ENV precedes parsing, IDs and unknown-route handling
+ok 209 - disabled empty VERCEL_ENV precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 88.185
+  type: 'test'
+  ...
+# Subtest: disabled unsupported environment precedes parsing, IDs and unknown-route handling
+ok 210 - disabled unsupported environment precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 77.5752
+  type: 'test'
+  ...
+# Subtest: disabled non-loopback with forwarded spoof precedes parsing, IDs and unknown-route handling
+ok 211 - disabled non-loopback with forwarded spoof precedes parsing, IDs and unknown-route handling
+  ---
+  duration_ms: 71.7631
+  type: 'test'
+  ...
+# Subtest: local 127.0.0.1 permits reads; unconfigured initial AI fails closed
+ok 212 - local 127.0.0.1 permits reads; unconfigured initial AI fails closed
+  ---
+  duration_ms: 58.11
+  type: 'test'
+  ...
+# Subtest: local ::1 permits reads; unconfigured initial AI fails closed
+ok 213 - local ::1 permits reads; unconfigured initial AI fails closed
+  ---
+  duration_ms: 40.0518
+  type: 'test'
+  ...
+# Subtest: local ::ffff:127.0.0.1 permits reads; unconfigured initial AI fails closed
+ok 214 - local ::ffff:127.0.0.1 permits reads; unconfigured initial AI fails closed
+  ---
+  duration_ms: 37.7719
+  type: 'test'
+  ...
+# Subtest: V2 flags remain separate from V1, and unknown V2 does not fall through
+ok 215 - V2 flags remain separate from V1, and unknown V2 does not fall through
+  ---
+  duration_ms: 54.7064
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID 0 rejects GET and POST
+ok 216 - HTTP invalid ID 0 rejects GET and POST
+  ---
+  duration_ms: 19.109
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID -1 rejects GET and POST
+ok 217 - HTTP invalid ID -1 rejects GET and POST
+  ---
+  duration_ms: 22.4107
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID 001 rejects GET and POST
+ok 218 - HTTP invalid ID 001 rejects GET and POST
+  ---
+  duration_ms: 21.9981
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID 1e3 rejects GET and POST
+ok 219 - HTTP invalid ID 1e3 rejects GET and POST
+  ---
+  duration_ms: 19.1214
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID 1.5 rejects GET and POST
+ok 220 - HTTP invalid ID 1.5 rejects GET and POST
+  ---
+  duration_ms: 39.3572
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID 9223372036854775808 rejects GET and POST
+ok 221 - HTTP invalid ID 9223372036854775808 rejects GET and POST
+  ---
+  duration_ms: 30.4455
+  type: 'test'
+  ...
+# Subtest: HTTP invalid ID abc rejects GET and POST
+ok 222 - HTTP invalid ID abc rejects GET and POST
+  ---
+  duration_ms: 35.2042
+  type: 'test'
+  ...
+# Subtest: maximum valid BIGINT ID is preserved and reaches scaffold
+ok 223 - maximum valid BIGINT ID is preserved and reaches scaffold
+  ---
+  duration_ms: 40.0023
+  type: 'test'
+  ...
+# Subtest: malformed percent-encoded ID is a fixed 400 response
+ok 224 - malformed percent-encoded ID is a fixed 400 response
+  ---
+  duration_ms: 19.3316
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {bad
+ok 225 - HTTP rejects JSON/body boundary {bad
+  ---
+  duration_ms: 20.3481
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary null
+ok 226 - HTTP rejects JSON/body boundary null
+  ---
+  duration_ms: 20.1452
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary 1
+ok 227 - HTTP rejects JSON/body boundary 1
+  ---
+  duration_ms: 17.4974
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary "q"
+ok 228 - HTTP rejects JSON/body boundary "q"
+  ---
+  duration_ms: 22.3066
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary []
+ok 229 - HTTP rejects JSON/body boundary []
+  ---
+  duration_ms: 14.8675
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {}
+ok 230 - HTTP rejects JSON/body boundary {}
+  ---
+  duration_ms: 14.7583
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":null}
+ok 231 - HTTP rejects JSON/body boundary {"prompt":null}
+  ---
+  duration_ms: 14.3317
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":""}
+ok 232 - HTTP rejects JSON/body boundary {"prompt":""}
+  ---
+  duration_ms: 10.7631
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":" \\u200b "}
+ok 233 - HTTP rejects JSON/body boundary {"prompt":" \\u200b "}
+  ---
+  duration_ms: 14.131
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":"q","role":"model"}
+ok 234 - HTTP rejects JSON/body boundary {"prompt":"q","role":"model"}
+  ---
+  duration_ms: 14.7913
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":"\\u0000"}
+ok 235 - HTTP rejects JSON/body boundary {"prompt":"\\u0000"}
+  ---
+  duration_ms: 15.4024
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":"\\ud800"}
+ok 236 - HTTP rejects JSON/body boundary {"prompt":"\\ud800"}
+  ---
+  duration_ms: 14.2827
+  type: 'test'
+  ...
+# Subtest: HTTP rejects JSON/body boundary {"prompt":"\\udc00"}
+ok 237 - HTTP rejects JSON/body boundary {"prompt":"\\udc00"}
+  ---
+  duration_ms: 13.7825
+  type: 'test'
+  ...
+# Subtest: UTF-8 JSON body 16383 bytes
+ok 238 - UTF-8 JSON body 16383 bytes
+  ---
+  duration_ms: 11.4838
+  type: 'test'
+  ...
+# Subtest: UTF-8 JSON body 16384 bytes
+ok 239 - UTF-8 JSON body 16384 bytes
+  ---
+  duration_ms: 11.5115
+  type: 'test'
+  ...
+# Subtest: UTF-8 JSON body 16385 bytes
+ok 240 - UTF-8 JSON body 16385 bytes
+  ---
+  duration_ms: 10.8552
+  type: 'test'
+  ...
+# Subtest: HTTP emoji 1 code points
+ok 241 - HTTP emoji 1 code points
+  ---
+  duration_ms: 12.3055
+  type: 'test'
+  ...
+# Subtest: HTTP emoji 2000 code points
+ok 242 - HTTP emoji 2000 code points
+  ---
+  duration_ms: 10.3254
+  type: 'test'
+  ...
+# Subtest: HTTP emoji 2001 code points
+ok 243 - HTTP emoji 2001 code points
+  ---
+  duration_ms: 9.9428
+  type: 'test'
+  ...
+# Subtest: wrong Content-Type, charset and compression reject before controller
+ok 244 - wrong Content-Type, charset and compression reject before controller
+  ---
+  duration_ms: 45.9174
+  type: 'test'
+  ...
+# Subtest: fixed responses do not reflect request secrets or raw exceptions
+ok 245 - fixed responses do not reflect request secrets or raw exceptions
+  ---
+  duration_ms: 13.1443
+  type: 'test'
+  ...
+# Server started: http://localhost:3000
+# Subtest: compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages after V2 failures
+ok 246 - compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages after V2 failures
+  ---
+  duration_ms: 687.5777
+  type: 'test'
+  ...
+# Subtest: initial 201 sends normalized prompt only, selects saved ID and refreshes without a second POST
+ok 247 - initial 201 sends normalized prompt only, selects saved ID and refreshes without a second POST
+  ---
+  duration_ms: 97.5729
+  type: 'test'
+  ...
+# Subtest: additional 201 uses fixed conversation ID and appends one turn
+ok 248 - additional 201 uses fixed conversation ID and appends one turn
+  ---
+  duration_ms: 4.9509
+  type: 'test'
+  ...
+# Subtest: rapid submits and programmatic switch/new/reload while pending cause one POST and no extra GET
+ok 249 - rapid submits and programmatic switch/new/reload while pending cause one POST and no extra GET
+  ---
+  duration_ms: 3.7421
+  type: 'test'
+  ...
+# Subtest: invalid client question "" never POSTs
+ok 250 - invalid client question "" never POSTs
+  ---
+  duration_ms: 4.7184
+  type: 'test'
+  ...
+# Subtest: invalid client question " ​\\n" never POSTs
+ok 251 - invalid client question " ​\\n" never POSTs
+  ---
+  duration_ms: 2.7371
+  type: 'test'
+  ...
+# Subtest: invalid client question "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx never POSTs
+ok 252 - invalid client question "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx never POSTs
+  ---
+  duration_ms: 2.7616
+  type: 'test'
+  ...
+# Subtest: invalid client question "\\u0000" never POSTs
+ok 253 - invalid client question "\\u0000" never POSTs
+  ---
+  duration_ms: 2.9076
+  type: 'test'
+  ...
+# Subtest: invalid client question "\\ud800" never POSTs
+ok 254 - invalid client question "\\ud800" never POSTs
+  ---
+  duration_ms: 3.0809
+  type: 'test'
+  ...
+# Subtest: valid Unicode boundary 1 posts once
+ok 255 - valid Unicode boundary 1 posts once
+  ---
+  duration_ms: 4.0074
+  type: 'test'
+  ...
+# Subtest: valid Unicode boundary 2000 posts once
+ok 256 - valid Unicode boundary 2000 posts once
+  ---
+  duration_ms: 5.6181
+  type: 'test'
+  ...
+# Subtest: confirmed AI_UNAVAILABLE preserves input, restores edits, no automatic retry
+ok 257 - confirmed AI_UNAVAILABLE preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 8.4306
+  type: 'test'
+  ...
+# Subtest: confirmed SAVE_FAILED preserves input, restores edits, no automatic retry
+ok 258 - confirmed SAVE_FAILED preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 7.2482
+  type: 'test'
+  ...
+# Subtest: confirmed CONTEXT_LIMIT_EXCEEDED preserves input, restores edits, no automatic retry
+ok 259 - confirmed CONTEXT_LIMIT_EXCEEDED preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 7.7601
+  type: 'test'
+  ...
+# Subtest: confirmed AI_OUTPUT_LIMIT preserves input, restores edits, no automatic retry
+ok 260 - confirmed AI_OUTPUT_LIMIT preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 9.8071
+  type: 'test'
+  ...
+# Subtest: confirmed AI_TIMEOUT preserves input, restores edits, no automatic retry
+ok 261 - confirmed AI_TIMEOUT preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 9.5339
+  type: 'test'
+  ...
+# Subtest: confirmed REQUEST_TIMEOUT preserves input, restores edits, no automatic retry
+ok 262 - confirmed REQUEST_TIMEOUT preserves input, restores edits, no automatic retry
+  ---
+  duration_ms: 7.4272
+  type: 'test'
+  ...
+# Subtest: network is unknown and cannot immediately submit again
+ok 263 - network is unknown and cannot immediately submit again
+  ---
+  duration_ms: 2.8243
+  type: 'test'
+  ...
+# Subtest: HTML is unknown and cannot immediately submit again
+ok 264 - HTML is unknown and cannot immediately submit again
+  ---
+  duration_ms: 2.9579
+  type: 'test'
+  ...
+# Subtest: broken JSON is unknown and cannot immediately submit again
+ok 265 - broken JSON is unknown and cannot immediately submit again
+  ---
+  duration_ms: 2.3459
+  type: 'test'
+  ...
+# Subtest: unknown commit is unknown and cannot immediately submit again
+ok 266 - unknown commit is unknown and cannot immediately submit again
+  ---
+  duration_ms: 2.205
+  type: 'test'
+  ...
+# Subtest: unavailable state is unknown and cannot immediately submit again
+ok 267 - unavailable state is unknown and cannot immediately submit again
+  ---
+  duration_ms: 4.5055
+  type: 'test'
+  ...
+# Subtest: missing save state is unknown and cannot immediately submit again
+ok 268 - missing save state is unknown and cannot immediately submit again
+  ---
+  duration_ms: 3.3714
+  type: 'test'
+  ...
+# Subtest: wrong status is unknown and cannot immediately submit again
+ok 269 - wrong status is unknown and cannot immediately submit again
+  ---
+  duration_ms: 3.9009
+  type: 'test'
+  ...
+# Subtest: unclassified is unknown and cannot immediately submit again
+ok 270 - unclassified is unknown and cannot immediately submit again
+  ---
+  duration_ms: 5.1719
+  type: 'test'
+  ...
+# Subtest: broken success is unknown and cannot immediately submit again
+ok 271 - broken success is unknown and cannot immediately submit again
+  ---
+  duration_ms: 3.7064
+  type: 'test'
+  ...
+# Subtest: 200 success is unknown and cannot immediately submit again
+ok 272 - 200 success is unknown and cannot immediately submit again
+  ---
+  duration_ms: 3.326
+  type: 'test'
+  ...
+# Subtest: AC01/02/03: committed first response lost, list check finds saved conversation, selection resumes it without removing warning
+ok 273 - AC01/02/03: committed first response lost, list check finds saved conversation, selection resumes it without removing warning
+  ---
+  duration_ms: 9.3803
+  type: 'test'
+  ...
+# Subtest: AC04/05: initial unknown, list success without a match never declares failure; cancel risk confirmation makes zero API calls
+ok 274 - AC04/05: initial unknown, list success without a match never declares failure; cancel risk confirmation makes zero API calls
+  ---
+  duration_ms: 15.5509
+  type: 'test'
+  ...
+# Subtest: AC06: additional unknown requires target history and processing false; switching/new never bypasses it
+ok 275 - AC06: additional unknown requires target history and processing false; switching/new never bypasses it
+  ---
+  duration_ms: 10.501
+  type: 'test'
+  ...
+# Subtest: failed recovery GET cannot qualify unknown additional for submission
+ok 276 - failed recovery GET cannot qualify unknown additional for submission
+  ---
+  duration_ms: 4.819
+  type: 'test'
+  ...
+# Subtest: busy definitive failure blocks additional until latest history reports processing false
+ok 277 - busy definitive failure blocks additional until latest history reports processing false
+  ---
+  duration_ms: 4.3801
+  type: 'test'
+  ...
+# Subtest: success survives list/history refresh failures, saved answer retained, no unknown or retry
+ok 278 - success survives list/history refresh failures, saved answer retained, no unknown or retry
+  ---
+  duration_ms: 8.5678
+  type: 'test'
+  ...
+# Subtest: 45s configured timer aborts a noncooperative fetch, unknown state retained and late success ignored
+ok 279 - 45s configured timer aborts a noncooperative fetch, unknown state retained and late success ignored
+  ---
+  duration_ms: 4.4543
+  type: 'test'
+  ...
+# Subtest: pagehide aborts submission; restored screen cannot be changed by old success
+ok 280 - pagehide aborts submission; restored screen cannot be changed by old success
+  ---
+  duration_ms: 6.8625
+  type: 'test'
+  ...
+# Subtest: stale GET stop during POST erases data and late POST cannot reopen the screen
+ok 281 - stale GET stop during POST erases data and late POST cannot reopen the screen
+  ---
+  duration_ms: 9.7887
+  type: 'test'
+  ...
+# Subtest: initial state disabled until successful list, same titles retain distinct IDs/dates and no automatic selection
+ok 282 - initial state disabled until successful list, same titles retain distinct IDs/dates and no automatic selection
+  ---
+  duration_ms: 95.416
+  type: 'test'
+  ...
+# Subtest: new conversation creates no API/DB request; draft discard cancellation preserves selection and input
+ok 283 - new conversation creates no API/DB request; draft discard cancellation preserves selection and input
+  ---
+  duration_ms: 9.1127
+  type: 'test'
+  ...
+# Subtest: A/B/A switching clears prior history immediately and displays requested ID only
+ok 284 - A/B/A switching clears prior history immediately and displays requested ID only
+  ---
+  duration_ms: 11.2147
+  type: 'test'
+  ...
+# Subtest: late A success and late A failure cannot overwrite B
+ok 285 - late A success and late A failure cannot overwrite B
+  ---
+  duration_ms: 21.9956
+  type: 'test'
+  ...
+# Subtest: latest 20 descending API turns render oldest first without changing API payload
+ok 286 - latest 20 descending API turns render oldest first without changing API payload
+  ---
+  duration_ms: 9.077
+  type: 'test'
+  ...
+# Subtest: empty list and empty conversation are distinct valid states
+ok 287 - empty list and empty conversation are distinct valid states
+  ---
+  duration_ms: 6.028
+  type: 'test'
+  ...
+# Subtest: list failure is not empty state and manual reload recovers
+ok 288 - list failure is not empty state and manual reload recovers
+  ---
+  duration_ms: 3.6991
+  type: 'test'
+  ...
+# Subtest: history failure clears old content, permits manual retry and never claims empty
+ok 289 - history failure clears old content, permits manual retry and never claims empty
+  ---
+  duration_ms: 7.3954
+  type: 'test'
+  ...
+# Subtest: untrusted list HTML login is a fixed failure
+ok 290 - untrusted list HTML login is a fixed failure
+  ---
+  duration_ms: 3.4918
+  type: 'test'
+  ...
+# Subtest: untrusted list broken JSON is a fixed failure
+ok 291 - untrusted list broken JSON is a fixed failure
+  ---
+  duration_ms: 2.6619
+  type: 'test'
+  ...
+# Subtest: untrusted list wrong status is a fixed failure
+ok 292 - untrusted list wrong status is a fixed failure
+  ---
+  duration_ms: 2.569
+  type: 'test'
+  ...
+# Subtest: untrusted list numeric ID is a fixed failure
+ok 293 - untrusted list numeric ID is a fixed failure
+  ---
+  duration_ms: 5.2586
+  type: 'test'
+  ...
+# Subtest: untrusted list duplicate IDs is a fixed failure
+ok 294 - untrusted list duplicate IDs is a fixed failure
+  ---
+  duration_ms: 3.1075
+  type: 'test'
+  ...
+# Subtest: untrusted list invalid title is a fixed failure
+ok 295 - untrusted list invalid title is a fixed failure
+  ---
+  duration_ms: 2.2831
+  type: 'test'
+  ...
+# Subtest: untrusted history wrong conversation is never displayed
+ok 296 - untrusted history wrong conversation is never displayed
+  ---
+  duration_ms: 4.643
+  type: 'test'
+  ...
+# Subtest: untrusted history missing processing is never displayed
+ok 297 - untrusted history missing processing is never displayed
+  ---
+  duration_ms: 4.7039
+  type: 'test'
+  ...
+# Subtest: untrusted history mixed turn is never displayed
+ok 298 - untrusted history mixed turn is never displayed
+  ---
+  duration_ms: 4.6231
+  type: 'test'
+  ...
+# Subtest: untrusted history over 20 is never displayed
+ok 299 - untrusted history over 20 is never displayed
+  ---
+  duration_ms: 4.7223
+  type: 'test'
+  ...
+# Subtest: HTML/SQL and long text stay literal; no browser storage or URL restoration
+ok 300 - HTML/SQL and long text stay literal; no browser storage or URL restoration
+  ---
+  duration_ms: 4.9409
+  type: 'test'
+  ...
+# Subtest: draft Unicode count, switch cancel and processing state blocks submission
+ok 301 - draft Unicode count, switch cancel and processing state blocks submission
+  ---
+  duration_ms: 6.3388
+  type: 'test'
+  ...
+# Subtest: initial and late DEMO_DISABLED erase all data/draft and cannot be undone by late success
+ok 302 - initial and late DEMO_DISABLED erase all data/draft and cannot be undone by late success
+  ---
+  duration_ms: 7.5552
+  type: 'test'
+  ...
+# Subtest: pagehide clears sensitive view and draft; bfcache restore rechecks list without auto-selection
+ok 303 - pagehide clears sensitive view and draft; bfcache restore rechecks list without auto-selection
+  ---
+  duration_ms: 11.8974
+  type: 'test'
+  ...
+# Subtest: prompt rejects missing body
+ok 304 - prompt rejects missing body
+  ---
+  duration_ms: 2.8659
+  type: 'test'
+  ...
+# Subtest: prompt rejects null body
+ok 305 - prompt rejects null body
+  ---
+  duration_ms: 0.2548
+  type: 'test'
+  ...
+# Subtest: prompt rejects array
+ok 306 - prompt rejects array
+  ---
+  duration_ms: 0.1992
+  type: 'test'
+  ...
+# Subtest: prompt rejects scalar
+ok 307 - prompt rejects scalar
+  ---
+  duration_ms: 0.1623
+  type: 'test'
+  ...
+# Subtest: prompt rejects missing prompt
+ok 308 - prompt rejects missing prompt
+  ---
+  duration_ms: 0.1667
+  type: 'test'
+  ...
+# Subtest: prompt rejects null prompt
+ok 309 - prompt rejects null prompt
+  ---
+  duration_ms: 0.2162
+  type: 'test'
+  ...
+# Subtest: prompt rejects numeric prompt
+ok 310 - prompt rejects numeric prompt
+  ---
+  duration_ms: 0.1437
+  type: 'test'
+  ...
+# Subtest: prompt rejects history injection
+ok 311 - prompt rejects history injection
+  ---
+  duration_ms: 0.088
+  type: 'test'
+  ...
+# Subtest: prompt rejects role injection
+ok 312 - prompt rejects role injection
+  ---
+  duration_ms: 0.1337
+  type: 'test'
+  ...
+# Subtest: prompt rejects answer injection
+ok 313 - prompt rejects answer injection
+  ---
+  duration_ms: 0.3167
+  type: 'test'
+  ...
+# Subtest: prompt rejects destination injection
+ok 314 - prompt rejects destination injection
+  ---
+  duration_ms: 0.1889
+  type: 'test'
+  ...
+# Subtest: prompt rejects empty
+ok 315 - prompt rejects empty
+  ---
+  duration_ms: 0.2969
+  type: 'test'
+  ...
+# Subtest: prompt rejects whitespace
+ok 316 - prompt rejects whitespace
+  ---
+  duration_ms: 0.1543
+  type: 'test'
+  ...
+# Subtest: prompt rejects zero-width spaces
+ok 317 - prompt rejects zero-width spaces
+  ---
+  duration_ms: 0.051
+  type: 'test'
+  ...
+# Subtest: prompt rejects 2001 ASCII
+ok 318 - prompt rejects 2001 ASCII
+  ---
+  duration_ms: 0.123
+  type: 'test'
+  ...
+# Subtest: prompt rejects 2001 emoji
+ok 319 - prompt rejects 2001 emoji
+  ---
+  duration_ms: 0.208
+  type: 'test'
+  ...
+# Subtest: prompt rejects NUL
+ok 320 - prompt rejects NUL
+  ---
+  duration_ms: 0.1319
+  type: 'test'
+  ...
+# Subtest: prompt rejects lone high surrogate
+ok 321 - prompt rejects lone high surrogate
+  ---
+  duration_ms: 0.0664
+  type: 'test'
+  ...
+# Subtest: prompt rejects lone low surrogate
+ok 322 - prompt rejects lone low surrogate
+  ---
+  duration_ms: 0.1466
+  type: 'test'
+  ...
+# Subtest: prompt rejects pair followed by lone surrogate
+ok 323 - prompt rejects pair followed by lone surrogate
+  ---
+  duration_ms: 0.0902
+  type: 'test'
+  ...
+# Subtest: prompt accepts 1 ASCII
+ok 324 - prompt accepts 1 ASCII
+  ---
+  duration_ms: 0.3782
+  type: 'test'
+  ...
+# Subtest: prompt accepts 2000 ASCII
+ok 325 - prompt accepts 2000 ASCII
+  ---
+  duration_ms: 0.351
+  type: 'test'
+  ...
+# Subtest: prompt accepts 1 emoji
+ok 326 - prompt accepts 1 emoji
+  ---
+  duration_ms: 0.2044
+  type: 'test'
+  ...
+# Subtest: prompt accepts 2000 emoji
+ok 327 - prompt accepts 2000 emoji
+  ---
+  duration_ms: 1.2088
+  type: 'test'
+  ...
+# Subtest: prompt accepts trim ECMAScript whitespace and U+200B
+ok 328 - prompt accepts trim ECMAScript whitespace and U+200B
+  ---
+  duration_ms: 0.1038
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep internal whitespace
+ok 329 - prompt accepts keep internal whitespace
+  ---
+  duration_ms: 0.0435
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep combining representation
+ok 330 - prompt accepts keep combining representation
+  ---
+  duration_ms: 0.0312
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep U+200c
+ok 331 - prompt accepts keep U+200c
+  ---
+  duration_ms: 0.1087
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep U+200d
+ok 332 - prompt accepts keep U+200d
+  ---
+  duration_ms: 0.048
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep U+2060
+ok 333 - prompt accepts keep U+2060
+  ---
+  duration_ms: 0.0314
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep U+3164
+ok 334 - prompt accepts keep U+3164
+  ---
+  duration_ms: 0.0258
+  type: 'test'
+  ...
+# Subtest: prompt accepts keep U+2800
+ok 335 - prompt accepts keep U+2800
+  ---
+  duration_ms: 0.0669
+  type: 'test'
+  ...
+# Subtest: BIGINT ID accepts 1
+ok 336 - BIGINT ID accepts 1
+  ---
+  duration_ms: 0.2339
+  type: 'test'
+  ...
+# Subtest: BIGINT ID accepts 9007199254740993
+ok 337 - BIGINT ID accepts 9007199254740993
+  ---
+  duration_ms: 0.0831
+  type: 'test'
+  ...
+# Subtest: BIGINT ID accepts 9223372036854775807
+ok 338 - BIGINT ID accepts 9223372036854775807
+  ---
+  duration_ms: 0.0309
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "0"
+ok 339 - BIGINT ID rejects "0"
+  ---
+  duration_ms: 0.0424
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "-1"
+ok 340 - BIGINT ID rejects "-1"
+  ---
+  duration_ms: 0.0138
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "+1"
+ok 341 - BIGINT ID rejects "+1"
+  ---
+  duration_ms: 0.0116
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "001"
+ok 342 - BIGINT ID rejects "001"
+  ---
+  duration_ms: 0.0109
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "1.5"
+ok 343 - BIGINT ID rejects "1.5"
+  ---
+  duration_ms: 0.0107
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "1e3"
+ok 344 - BIGINT ID rejects "1e3"
+  ---
+  duration_ms: 0.0139
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "9223372036854775808"
+ok 345 - BIGINT ID rejects "9223372036854775808"
+  ---
+  duration_ms: 0.0194
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "99999999999999999999"
+ok 346 - BIGINT ID rejects "99999999999999999999"
+  ---
+  duration_ms: 0.0132
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "abc"
+ok 347 - BIGINT ID rejects "abc"
+  ---
+  duration_ms: 0.1135
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects ""
+ok 348 - BIGINT ID rejects ""
+  ---
+  duration_ms: 0.102
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "１"
+ok 349 - BIGINT ID rejects "１"
+  ---
+  duration_ms: 0.1212
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects " 1"
+ok 350 - BIGINT ID rejects " 1"
+  ---
+  duration_ms: 0.039
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects "1 "
+ok 351 - BIGINT ID rejects "1 "
+  ---
+  duration_ms: 0.0811
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects 1
+ok 352 - BIGINT ID rejects 1
+  ---
+  duration_ms: 0.1187
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects null
+ok 353 - BIGINT ID rejects null
+  ---
+  duration_ms: 0.0718
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects undefined
+ok 354 - BIGINT ID rejects undefined
+  ---
+  duration_ms: 0.0533
+  type: 'test'
+  ...
+# Subtest: BIGINT ID rejects ["1"]
+ok 355 - BIGINT ID rejects ["1"]
+  ---
+  duration_ms: 0.0589
+  type: 'test'
+  ...
+1..355
+# tests 355
+# suites 0
+# pass 355
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8888.4123

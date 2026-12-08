@@ -1,0 +1,2142 @@
+{
+  "task": "TASK-V2-11",
+  "status": "complete_for_local_scope",
+  "recordedAt": "2026-12-07T22:15:19.785Z",
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "tests": 433,
+  "counts": {
+    "合格": 50,
+    "一部合格": 4,
+    "適用対象外": 3
+  },
+  "allProjectAcceptanceComplete": false,
+  "remoteEnvironmentVerified": false,
+  "rows": [
+    {
+      "id": "TEST-DRAFT-01",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-01"
+      ],
+      "designReferences": [
+        "DES-V2-01",
+        "DES-V2-05",
+        "DES-V2-41",
+        "DES-V2-45"
+      ],
+      "operation": "V2画面表示",
+      "expected": "必要要素・注意事項表示",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "initial state disabled until successful list, same titles retain distinct IDs/dates and no automatic selection"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "served V2 assets are no-store and never expose env, credentials, DB source or SDK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-02",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-02",
+        "REQ-V2-21",
+        "REQ-V2-22"
+      ],
+      "designReferences": [
+        "DES-V2-05",
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-11",
+        "DES-V2-16",
+        "DES-V2-17",
+        "DES-V2-20",
+        "DES-V2-22",
+        "DES-V2-28",
+        "DES-V2-30",
+        "DES-V2-37"
+      ],
+      "operation": "新規開始・放棄確認／中止・未保存再読み込み",
+      "expected": "DB登録なし、中止時入力保持",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "new conversation creates no API/DB request; draft discard cancellation preserves selection and input"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "reload is unselected; stored conversation can be selected and extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-03",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-03",
+        "REQ-V2-22",
+        "REQ-V2-31"
+      ],
+      "designReferences": [
+        "DES-V2-05",
+        "DES-V2-07",
+        "DES-V2-08",
+        "DES-V2-10",
+        "DES-V2-11",
+        "DES-V2-16",
+        "DES-V2-17",
+        "DES-V2-20",
+        "DES-V2-22",
+        "DES-V2-27",
+        "DES-V2-40",
+        "DES-V2-41",
+        "DES-V2-42"
+      ],
+      "operation": "同名3件以上・名称40コードポイント境界・空白／絵文字",
+      "expected": "ID識別・未保存除外・名称生成の追加AI0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "40-codepoint titles, collapsed whitespace, three identical titles, one generation per POST"
+          ]
+        },
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "same-title list: creation date DESC then BIGINT ID DESC"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-04",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-04",
+        "REQ-V2-09"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-08",
+        "DES-V2-12",
+        "DES-V2-13",
+        "DES-V2-21",
+        "DES-V2-29",
+        "DES-V2-30",
+        "DES-V2-32"
+      ],
+      "operation": "A・B切替",
+      "expected": "選択会話の履歴のみ",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "A/B/A switching clears prior history immediately and displays requested ID only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-05",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-05"
+      ],
+      "designReferences": [
+        "DES-V2-07",
+        "DES-V2-10",
+        "DES-V2-12"
+      ],
+      "operation": "再読み込み後の再開",
+      "expected": "一覧から選択・追加質問可能",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "reload is unselected; stored conversation can be selected and extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-06",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-06",
+        "REQ-V2-25",
+        "REQ-V2-28"
+      ],
+      "designReferences": [
+        "DES-V2-05",
+        "DES-V2-07",
+        "DES-V2-10",
+        "DES-V2-12",
+        "DES-V2-16",
+        "DES-V2-19",
+        "DES-V2-21"
+      ],
+      "operation": "21往復以上",
+      "expected": "API降順・画面古い順",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "A: exactly latest 20 of 21 same-time turns, stable descending order"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "latest 20 descending API turns render oldest first without changing API payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-07",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-03",
+        "REQ-V2-15"
+      ],
+      "designReferences": [
+        "DES-V2-05",
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-10",
+        "DES-V2-12",
+        "DES-V2-17",
+        "DES-V2-20",
+        "DES-V2-38"
+      ],
+      "operation": "一覧0件",
+      "expected": "200・空配列",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "zero conversations: 200 with empty items"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "empty list and empty conversation are distinct valid states"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-08",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-07",
+        "REQ-V2-10",
+        "REQ-V2-22",
+        "REQ-V2-23"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-13",
+        "DES-V2-16",
+        "DES-V2-17",
+        "DES-V2-18",
+        "DES-V2-20",
+        "DES-V2-22",
+        "DES-V2-26",
+        "DES-V2-28",
+        "DES-V2-29",
+        "DES-V2-33",
+        "DES-V2-36"
+      ],
+      "operation": "初回質問",
+      "expected": "会話1・往復1・201",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "UI initial and additional POST -> actual API/DB -> rendered answers"
+          ]
+        },
+        {
+          "phase": "initial",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+          "testNames": [
+            "normal first POST: 201, one committed conversation and associated turn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-09",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-07",
+        "REQ-V2-10",
+        "REQ-V2-23"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-13",
+        "DES-V2-16",
+        "DES-V2-18",
+        "DES-V2-22",
+        "DES-V2-26",
+        "DES-V2-28",
+        "DES-V2-29",
+        "DES-V2-33",
+        "DES-V2-36"
+      ],
+      "operation": "A初回後に同じIDへ追加POST、DB行数と模擬contentsを確認",
+      "expected": "同じ会話に往復1・201",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "UI initial and additional POST -> actual API/DB -> rendered answers"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "additional 201 uses fixed conversation ID and appends one turn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-10",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-08",
+        "REQ-V2-26"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-27"
+      ],
+      "operation": "0/1/5/6往復をfixtureで用意し追加質問のcontentsを比較",
+      "expected": "文脈0・1・5・5往復",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "0 saved turns produce exact scoped contents, not answer-based evidence",
+            "1 saved turns produce exact scoped contents, not answer-based evidence",
+            "5 saved turns produce exact scoped contents, not answer-based evidence",
+            "6 saved turns produce exact scoped contents, not answer-based evidence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-11",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-08",
+        "REQ-V2-26"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-27"
+      ],
+      "operation": "Aの2回目は[user,model,user]、B初回は[user]を捕捉",
+      "expected": "user/model交互・最後user",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "A second question roles user/model/user, B initial question user only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-12",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-09",
+        "REQ-V2-27"
+      ],
+      "designReferences": [
+        "DES-V2-02",
+        "DES-V2-03",
+        "DES-V2-07",
+        "DES-V2-08",
+        "DES-V2-12",
+        "DES-V2-13",
+        "DES-V2-16",
+        "DES-V2-19",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-29",
+        "DES-V2-30",
+        "DES-V2-32",
+        "DES-V2-46"
+      ],
+      "operation": "A/B/V1に固有の文字列を置き、模擬contents・DB保存先・画面を比較",
+      "expected": "文脈・保存先混入なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "B: isolated history, no A or V1 rows"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "six saved turns -> latest five contents, no B/V1 mixture and no DB truncation"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "different selected conversations have disjoint saved text and IDs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-13",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-10"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-13",
+        "DES-V2-22",
+        "DES-V2-28",
+        "DES-V2-29",
+        "DES-V2-33",
+        "DES-V2-36"
+      ],
+      "operation": "保存前の応答",
+      "expected": "COMMIT前201なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "no HTTP success before COMMIT resolves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-14",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-12"
+      ],
+      "designReferences": [
+        "DES-V2-14",
+        "DES-V2-19",
+        "DES-V2-23",
+        "DES-V2-25",
+        "DES-V2-49"
+      ],
+      "operation": "未指定・null・型不正",
+      "expected": "400・AI/保存0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "prompt rejects missing body",
+            "prompt rejects null body",
+            "prompt rejects missing prompt",
+            "prompt rejects null prompt",
+            "prompt rejects numeric prompt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-15",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-12"
+      ],
+      "designReferences": [
+        "DES-V2-14",
+        "DES-V2-19",
+        "DES-V2-23",
+        "DES-V2-25",
+        "DES-V2-49"
+      ],
+      "operation": "空・空白・U+200Bのみ",
+      "expected": "400",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "prompt rejects empty",
+            "prompt rejects whitespace",
+            "prompt rejects zero-width spaces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-16",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-12"
+      ],
+      "designReferences": [
+        "DES-V2-14",
+        "DES-V2-19",
+        "DES-V2-23",
+        "DES-V2-25",
+        "DES-V2-49"
+      ],
+      "operation": "1・2000・2001文字",
+      "expected": "許可・許可・拒否",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "valid Unicode boundary 1 posts once",
+            "valid Unicode boundary 2000 posts once",
+            "prompt rejects 2001 ASCII",
+            "prompt rejects 2001 emoji",
+            "prompt accepts 2000 ASCII",
+            "prompt accepts 2000 emoji"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-17",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-12"
+      ],
+      "designReferences": [
+        "DES-V2-14",
+        "DES-V2-19",
+        "DES-V2-23",
+        "DES-V2-25",
+        "DES-V2-49"
+      ],
+      "operation": "Unicode境界・内部空白",
+      "expected": "コードポイント判定",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "prompt accepts 2000 emoji",
+            "prompt accepts keep internal whitespace",
+            "prompt accepts keep combining representation",
+            "prompt accepts keep U+200c",
+            "prompt accepts keep U+200d",
+            "prompt accepts keep U+2060",
+            "prompt accepts keep U+3164",
+            "prompt accepts keep U+2800"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-18",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-14"
+      ],
+      "designReferences": [
+        "DES-V2-12",
+        "DES-V2-13",
+        "DES-V2-14",
+        "DES-V2-15",
+        "DES-V2-24"
+      ],
+      "operation": "GET/POSTのIDに0、-1、001、1e3、上限超過を指定",
+      "expected": "400・AI/保存0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "HTTP invalid ID 0 rejects GET and POST",
+            "HTTP invalid ID -1 rejects GET and POST",
+            "HTTP invalid ID 001 rejects GET and POST",
+            "HTTP invalid ID 1e3 rejects GET and POST",
+            "HTTP invalid ID 1.5 rejects GET and POST",
+            "HTTP invalid ID 9223372036854775808 rejects GET and POST",
+            "HTTP invalid ID abc rejects GET and POST",
+            "maximum valid BIGINT ID is preserved and reaches scaffold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-19",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-14",
+        "REQ-V2-24"
+      ],
+      "designReferences": [
+        "DES-V2-12",
+        "DES-V2-13",
+        "DES-V2-14",
+        "DES-V2-15",
+        "DES-V2-18",
+        "DES-V2-19",
+        "DES-V2-22",
+        "DES-V2-24"
+      ],
+      "operation": "GET/POSTに形式正常かつDBに存在しないIDを指定",
+      "expected": "404・AI/保存0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "invalid ID 400 without SQL; nonexistent valid ID 404"
+          ]
+        },
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "invalid/missing IDs never call AI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-20",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-29"
+      ],
+      "designReferences": [
+        "DES-V2-14",
+        "DES-V2-15",
+        "DES-V2-25",
+        "DES-V2-49"
+      ],
+      "operation": "JSON境界",
+      "expected": "16384許可・16385拒否",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "UTF-8 JSON body 16383 bytes",
+            "UTF-8 JSON body 16384 bytes",
+            "UTF-8 JSON body 16385 bytes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-21",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-29",
+        "REQ-V2-34"
+      ],
+      "designReferences": [
+        "DES-V2-02",
+        "DES-V2-03",
+        "DES-V2-14",
+        "DES-V2-15",
+        "DES-V2-25",
+        "DES-V2-38",
+        "DES-V2-46",
+        "DES-V2-49"
+      ],
+      "operation": "不正JSON・通信形式",
+      "expected": "所定4xx",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "HTTP rejects JSON/body boundary {bad",
+            "HTTP rejects JSON/body boundary null",
+            "HTTP rejects JSON/body boundary 1",
+            "HTTP rejects JSON/body boundary \"q\"",
+            "HTTP rejects JSON/body boundary []",
+            "HTTP rejects JSON/body boundary {}",
+            "HTTP rejects JSON/body boundary {\"prompt\":null}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\"\"}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\" \\\\u200b \"}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\"q\",\"role\":\"model\"}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\"\\\\u0000\"}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\"\\\\ud800\"}",
+            "HTTP rejects JSON/body boundary {\"prompt\":\"\\\\udc00\"}",
+            "wrong Content-Type, charset and compression reject before controller"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-22",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-15"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-10",
+        "DES-V2-12",
+        "DES-V2-15",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-34",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "一覧DB障害",
+      "expected": "503・空状態と区別",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "DB outages return distinct fixed 503, recover without treating error as empty"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "actual read acquisition failure -> 503/UI error; recovery is manual and not empty"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-23",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-15"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-10",
+        "DES-V2-12",
+        "DES-V2-15",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-34",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "履歴取得障害",
+      "expected": "503・失敗表示",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "DB outages return distinct fixed 503, recover without treating error as empty"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "history failure clears old content, permits manual retry and never claims empty"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-24",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-26"
+      ],
+      "designReferences": [
+        "DES-V2-15",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-34",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "文脈取得失敗",
+      "expected": "Gemini0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "DB failure stops before generation and exposes only context classification"
+          ]
+        },
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "AI/context/empty-answer failures preserve history and release ownership"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-25",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-16",
+        "REQ-V2-18"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-15",
+        "DES-V2-22",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-38"
+      ],
+      "operation": "模擬AI例外と空白回答を別々に注入",
+      "expected": "保存・再試行なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "initial",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+          "testNames": [
+            "AI failure leaves counts unchanged, generation has no retry"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "unsafe output empty is unavailable",
+            "AI exception has no DB access or retry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-26",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-16",
+        "REQ-V2-22"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-16",
+        "DES-V2-17",
+        "DES-V2-20",
+        "DES-V2-22",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "初回の会話INSERT成功後、往復INSERTを失敗させROLLBACK確認",
+      "expected": "部分保存なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "initial",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+          "testNames": [
+            "turn INSERT failure rolls back the previously inserted conversation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-27",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-16",
+        "REQ-V2-23"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-16",
+        "DES-V2-18",
+        "DES-V2-22",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "追加往復INSERT失敗を注入し前後の履歴を比較",
+      "expected": "既存履歴維持",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "INSERT failure rolls back and unlocks; existing history unchanged"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-28",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-23"
+      ],
+      "designReferences": [
+        "DES-V2-16",
+        "DES-V2-18",
+        "DES-V2-22",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-50"
+      ],
+      "operation": "COMMIT成功後にHTTP応答を遮断しDB保存とUI結果不明を確認",
+      "expected": "保存維持・結果不明",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "initial",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+          "testNames": [
+            "lost success response does not undo committed data"
+          ]
+        },
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "COMMIT acknowledgement loss preserves saved turn and unknown outcome"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "AC01/02/03: committed first response lost, list check finds saved conversation, selection resumes it without removing warning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-29",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-21"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-22",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-50"
+      ],
+      "operation": "初回結果不明",
+      "expected": "一覧確認・再開可能",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "AC01/02/03: committed first response lost, list check finds saved conversation, selection resumes it without removing warning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-30",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-21"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-22",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-50"
+      ],
+      "operation": "追加結果不明",
+      "expected": "履歴・重複確認後通常送信",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "AC04/05: initial unknown, list success without a match never declares failure; cancel risk confirmation makes zero API calls",
+            "AC06: additional unknown requires target history and processing false; switching/new never bypasses it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-31",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-18"
+      ],
+      "designReferences": [
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-38",
+        "DES-V2-50"
+      ],
+      "operation": "確認中止・再送制御",
+      "expected": "API0回・自動再送なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "AC04/05: initial unknown, list success without a match never declares failure; cancel risk confirmation makes zero API calls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-32",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-11"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-28",
+        "DES-V2-29",
+        "DES-V2-30"
+      ],
+      "operation": "送信連打",
+      "expected": "質問API1回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "rapid submits and programmatic switch/new/reload while pending cause one POST and no extra GET"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-33",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-19",
+        "REQ-V2-32"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-08",
+        "DES-V2-30",
+        "DES-V2-41",
+        "DES-V2-45"
+      ],
+      "operation": "送信中切替・遅延応答",
+      "expected": "切替不可・混入なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "rapid submits and programmatic switch/new/reload while pending cause one POST and no extra GET",
+            "pagehide aborts submission; restored screen cannot be changed by old success",
+            "stale GET stop during POST erases data and late POST cannot reopen the screen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-34",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-20"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "模擬AIを待機させ同じIDへ並行POST",
+      "expected": "1件のみAI処理へ",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "same conversation: second HTTP POST 409 and no additional AI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-35",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-09",
+        "REQ-V2-20"
+      ],
+      "designReferences": [
+        "DES-V2-07",
+        "DES-V2-08",
+        "DES-V2-12",
+        "DES-V2-13",
+        "DES-V2-21",
+        "DES-V2-29",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "別会話同時送信",
+      "expected": "独立処理",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "different conversations run concurrently; no DB held during AI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-36",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-20"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "正常・失敗後排他解除",
+      "expected": "安全に追加質問可能",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "AI/context/empty-answer failures preserve history and release ownership",
+            "failed cleanup is unsafe; expiry plus locked GET permits safe recovery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-37",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-20",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "期限切れ旧トークンを保持した処理を新取得後に復帰させる",
+      "expected": "安全失効・旧処理保存禁止",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "expired old process cannot save or clear new ownership"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-38",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-20",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "独立接続で保存トランザクションと失効取得を競合させる",
+      "expected": "二重所有・不正解除なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "save/expiry contention: GET fails safely while row locked, takeover follows COMMIT"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-39",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-18",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-38",
+        "DES-V2-50"
+      ],
+      "operation": "AI・ブラウザ・サーバー期限を個別に遅延注入して検証",
+      "expected": "所定期限・自動再送なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "real 30s AI / 45s browser / 60s server deadlines with no auto resend"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "45s configured timer aborts a noncooperative fetch, unknown state retained and late success ignored"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-40",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-24",
+        "REQ-V2-25",
+        "REQ-V2-28"
+      ],
+      "designReferences": [
+        "DES-V2-10",
+        "DES-V2-12",
+        "DES-V2-16",
+        "DES-V2-18",
+        "DES-V2-19",
+        "DES-V2-21",
+        "DES-V2-22",
+        "DES-V2-24"
+      ],
+      "operation": "FK・同時刻順序・保存件数",
+      "expected": "孤立なし・安定・削除なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "schema",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-schema.tap",
+          "testNames": [
+            "both primary keys and FK ON DELETE RESTRICT",
+            "orphan turn rejected",
+            "zero orphan turns"
+          ]
+        },
+        {
+          "phase": "reads",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+          "testNames": [
+            "A: exactly latest 20 of 21 same-time turns, stable descending order"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "six saved turns -> latest five contents, no B/V1 mixture and no DB truncation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-41",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-30"
+      ],
+      "designReferences": [
+        "DES-V2-08",
+        "DES-V2-19",
+        "DES-V2-24",
+        "DES-V2-39"
+      ],
+      "operation": "SQLインジェクション・XSS",
+      "expected": "不正操作・実行なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "SQL and HTML payloads round-trip literally through API, DB and UI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-42",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-31",
+        "REQ-V2-32"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-08",
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-40",
+        "DES-V2-41",
+        "DES-V2-42",
+        "DES-V2-45"
+      ],
+      "operation": "秘密値・配信・ログ・保存領域、復元と停止後取得",
+      "expected": "露出・古い応答混入なし・no-store・停止時消去",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "served V2 assets are no-store and never expose env, credentials, DB source or SDK"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "stale GET stop during POST erases data and late POST cannot reopen the screen",
+            "pagehide clears sensitive view and draft; bfcache restore rechecks list without auto-selection"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-43",
+      "plannedEnvironment": "E",
+      "requirements": [
+        "REQ-V2-35",
+        "REQ-V2-38"
+      ],
+      "designReferences": [
+        "DES-V2-25",
+        "DES-V2-42",
+        "DES-V2-43",
+        "DES-V2-44",
+        "DES-V2-45"
+      ],
+      "operation": "Production条件・許可trueで全4 APIと未定義APIを確認",
+      "expected": "全API503・AI/DB0回",
+      "status": "一部合格",
+      "scope": "環境停止模擬・ローカル画面のみ。実配置の確認はTASK-V2-12で未実施。",
+      "remoteStatus": "未実施（TASK-V2-12）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "disabled NODE_ENV production precedes parsing, IDs and unknown-route handling",
+            "disabled VERCEL_ENV production despite opt-ins precedes parsing, IDs and unknown-route handling"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-44",
+      "plannedEnvironment": "E",
+      "requirements": [
+        "REQ-V2-36",
+        "REQ-V2-38"
+      ],
+      "designReferences": [
+        "DES-V2-25",
+        "DES-V2-42",
+        "DES-V2-43",
+        "DES-V2-44",
+        "DES-V2-45"
+      ],
+      "operation": "未設定/空/false/対象外、初期画面と停止後画面を確認",
+      "expected": "全API503・停止画面",
+      "status": "一部合格",
+      "scope": "環境停止模擬・ローカル画面のみ。実配置の確認はTASK-V2-12で未実施。",
+      "remoteStatus": "未実施（TASK-V2-12）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "disabled flag unset precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"false\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"TRUE\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"1\" precedes parsing, IDs and unknown-route handling",
+            "disabled unsupported environment precedes parsing, IDs and unknown-route handling",
+            "initial and late DEMO_DISABLED erase all data/draft and cannot be undone by late success"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-45",
+      "plannedEnvironment": "P（正常系は採用時）/E（停止）",
+      "requirements": [
+        "REQ-V2-37"
+      ],
+      "designReferences": [
+        "DES-V2-41",
+        "DES-V2-43",
+        "DES-V2-44"
+      ],
+      "operation": "Preview認証保護",
+      "expected": "未認証拒否・許可利用者のみ",
+      "status": "適用対象外",
+      "reason": "DEC-V2-11でPreview正常系を採用していない。認証保護を変更・有効化していない。停止模擬はA03で確認。",
+      "remoteStatus": "未実施・有効化なし",
+      "evidence": [
+        "docs/ai/v2/04_test_results.md"
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-46",
+      "plannedEnvironment": "E",
+      "requirements": [
+        "REQ-V2-38"
+      ],
+      "designReferences": [
+        "DES-V2-25",
+        "DES-V2-43",
+        "DES-V2-44"
+      ],
+      "operation": "停止条件で不正JSON・不正ID・未知ルートを送る",
+      "expected": "本文解析前503",
+      "status": "一部合格",
+      "scope": "環境停止模擬・ローカル画面のみ。実配置の確認はTASK-V2-12で未実施。",
+      "remoteStatus": "未実施（TASK-V2-12）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "disabled flag unset precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"false\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"TRUE\" precedes parsing, IDs and unknown-route handling",
+            "disabled flag \"1\" precedes parsing, IDs and unknown-route handling",
+            "disabled NODE_ENV unset precedes parsing, IDs and unknown-route handling",
+            "disabled NODE_ENV production precedes parsing, IDs and unknown-route handling",
+            "disabled VERCEL_ENV production despite opt-ins precedes parsing, IDs and unknown-route handling",
+            "disabled Preview despite branch, host and opt-in precedes parsing, IDs and unknown-route handling",
+            "disabled empty VERCEL_ENV precedes parsing, IDs and unknown-route handling",
+            "disabled unsupported environment precedes parsing, IDs and unknown-route handling",
+            "disabled non-loopback with forwarded spoof precedes parsing, IDs and unknown-route handling"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-47",
+      "plannedEnvironment": "P（採用時）",
+      "requirements": [
+        "REQ-V2-20",
+        "REQ-V2-33",
+        "REQ-V2-37"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-41",
+        "DES-V2-43",
+        "DES-V2-44"
+      ],
+      "operation": "複数実行単位の排他",
+      "expected": "同時実行防止・安全復旧",
+      "status": "適用対象外",
+      "reason": "ローカル単一プロセスを採用。Preview複数実行単位の正常系は未採用。独立DB接続の排他は34～38で別途実測。",
+      "remoteStatus": "未実施・有効化なし",
+      "evidence": [
+        "docs/ai/v2/04_test_results.md"
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-48",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-27",
+        "REQ-V2-34",
+        "REQ-V2-39"
+      ],
+      "designReferences": [
+        "DES-V2-02",
+        "DES-V2-03",
+        "DES-V2-15",
+        "DES-V2-16",
+        "DES-V2-19",
+        "DES-V2-25",
+        "DES-V2-26",
+        "DES-V2-38",
+        "DES-V2-42",
+        "DES-V2-46"
+      ],
+      "operation": "V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験",
+      "expected": "V1・TOP・TODO等維持",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "real V1/TOP/TODO/DB/products regression after V2 normal",
+            "real V1/TOP/TODO/DB/products regression after V2 ai-failure",
+            "real V1/TOP/TODO/DB/products regression after V2 stopped",
+            "V1 stop still bypasses generation and V2 cannot enable it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A01",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-08",
+        "REQ-V2-20",
+        "REQ-V2-26"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35"
+      ],
+      "operation": "先行処理COMMIT後に追加質問",
+      "expected": "直前の保存済み往復がcontentsに含まれる",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "post-COMMIT context includes preceding saved turn, no B/V1 mixture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A02",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-17",
+        "REQ-V2-19",
+        "REQ-V2-20",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-08",
+        "DES-V2-13",
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-50"
+      ],
+      "operation": "ブラウザ待機終了後も先行処理を継続",
+      "expected": "同一会話の後続POSTは409、AI追加0回",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "concurrency",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+          "testNames": [
+            "real 30s AI / 45s browser / 60s server deadlines with no auto resend"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A03",
+      "plannedEnvironment": "E/P（有効化は採用時）",
+      "requirements": [
+        "REQ-V2-36",
+        "REQ-V2-37",
+        "REQ-V2-38"
+      ],
+      "designReferences": [
+        "DES-V2-25",
+        "DES-V2-41",
+        "DES-V2-42",
+        "DES-V2-43",
+        "DES-V2-44",
+        "DES-V2-45"
+      ],
+      "operation": "未保護・保護未確認Preview",
+      "expected": "有効化不可、アプリ到達時503、AI/DB0回",
+      "status": "一部合格",
+      "scope": "環境停止模擬・ローカル画面のみ。実配置の確認はTASK-V2-12で未実施。",
+      "remoteStatus": "未実施（TASK-V2-12）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "disabled Preview despite branch, host and opt-in precedes parsing, IDs and unknown-route handling"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A04",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-16",
+        "REQ-V2-21"
+      ],
+      "designReferences": [
+        "DES-V2-06",
+        "DES-V2-07",
+        "DES-V2-11",
+        "DES-V2-15",
+        "DES-V2-22",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-30",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-38"
+      ],
+      "operation": "入力不正・AI障害・保存失敗確定後に修正送信",
+      "expected": "入力保持・修正後に通常送信可能",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "confirmed AI_UNAVAILABLE preserves input, restores edits, no automatic retry",
+            "confirmed SAVE_FAILED preserves input, restores edits, no automatic retry",
+            "confirmed CONTEXT_LIMIT_EXCEEDED preserves input, restores edits, no automatic retry",
+            "confirmed AI_OUTPUT_LIMIT preserves input, restores edits, no automatic retry",
+            "confirmed AI_TIMEOUT preserves input, restores edits, no automatic retry",
+            "confirmed REQUEST_TIMEOUT preserves input, restores edits, no automatic retry"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "UI input-limit preserves input/DB and recovers through normal submit",
+            "UI output-limit preserves input/DB and recovers through normal submit",
+            "UI invalid-answer preserves input/DB and recovers through normal submit",
+            "UI ai-failure preserves input/DB and recovers through normal submit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A05",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-16",
+        "REQ-V2-22",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-11",
+        "DES-V2-16",
+        "DES-V2-17",
+        "DES-V2-20",
+        "DES-V2-22",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-38"
+      ],
+      "operation": "初回質問の期限前後を個別検証",
+      "expected": "期限後の新規保存開始なし、期限内開始の保存完了は許容",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "initial",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+          "testNames": [
+            "save started before deadline may complete after deadline without partial rows"
+          ]
+        },
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "deadline after generation prevents a connection",
+            "deadline during BEGIN rolls back before first INSERT"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A06",
+      "plannedEnvironment": "E/P（有効化は採用時）",
+      "requirements": [
+        "REQ-V2-35",
+        "REQ-V2-36",
+        "REQ-V2-37",
+        "REQ-V2-38"
+      ],
+      "designReferences": [
+        "DES-V2-25",
+        "DES-V2-41",
+        "DES-V2-42",
+        "DES-V2-43",
+        "DES-V2-44",
+        "DES-V2-45"
+      ],
+      "operation": "Preview保護確認→許可、停止反映→保護変更",
+      "expected": "順序違反では有効化・保護解除を行わない",
+      "status": "適用対象外",
+      "reason": "Previewを許可・保護変更する運用を実施しない。環境フラグは停止を維持。公開操作の順序実証は未実施で合格にしない。",
+      "remoteStatus": "未実施・有効化なし",
+      "evidence": [
+        "docs/ai/v2/04_test_results.md"
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A07",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-13",
+        "REQ-V2-17",
+        "REQ-V2-20",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-13",
+        "DES-V2-15",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-37",
+        "DES-V2-38",
+        "DES-V2-50"
+      ],
+      "operation": "期限後の復旧確認中にDB障害",
+      "expected": "後続503、AI0回、保存成否断定なし。復旧後再確認",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "recovery",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-recovery.tap",
+          "testNames": [
+            "TASK-V2-07 expired recovery refuses unsafe DB state and preserves previously saved turn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A08",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-12",
+        "REQ-V2-13",
+        "REQ-V2-16",
+        "REQ-V2-30"
+      ],
+      "designReferences": [
+        "DES-V2-08",
+        "DES-V2-11",
+        "DES-V2-14",
+        "DES-V2-15",
+        "DES-V2-19",
+        "DES-V2-22",
+        "DES-V2-23",
+        "DES-V2-24",
+        "DES-V2-25",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-38",
+        "DES-V2-39",
+        "DES-V2-49"
+      ],
+      "operation": "NUL・孤立サロゲート・正常ペア、保存不能AI回答",
+      "expected": "不正質問400・AI/DB0回、正常ペア受理、不正回答は保存なし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "unit",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+          "testNames": [
+            "only visible text persists, thought parts excluded and Unicode preserved",
+            "invalid AI answer is not saved: \"\"",
+            "invalid AI answer is not saved: \" \\\\t\\\\n\"",
+            "invalid AI answer is not saved: \"a\\\\u0000b\"",
+            "invalid AI answer is not saved: \"\\\\ud800\"",
+            "invalid AI answer is not saved: \"\\\\udc00\"",
+            "prompt rejects NUL",
+            "prompt rejects lone high surrogate",
+            "prompt rejects lone low surrogate",
+            "prompt rejects pair followed by lone surrogate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-DRAFT-A09",
+      "plannedEnvironment": "L/U",
+      "requirements": [
+        "REQ-V2-08",
+        "REQ-V2-13",
+        "REQ-V2-26",
+        "REQ-V2-31",
+        "REQ-V2-33"
+      ],
+      "designReferences": [
+        "DES-V2-08",
+        "DES-V2-13",
+        "DES-V2-15",
+        "DES-V2-21",
+        "DES-V2-26",
+        "DES-V2-27",
+        "DES-V2-31",
+        "DES-V2-32",
+        "DES-V2-33",
+        "DES-V2-34",
+        "DES-V2-35",
+        "DES-V2-36",
+        "DES-V2-38",
+        "DES-V2-40",
+        "DES-V2-41",
+        "DES-V2-42"
+      ],
+      "operation": "文脈・出力予算境界（設定確定後）",
+      "expected": "入力超過422 CONTEXT_LIMIT_EXCEEDED・AI生成0回、出力途中終了503 AI_OUTPUT_LIMIT、いずれも往復保存なし・入力保持・新規会話案内・履歴切捨てなし",
+      "status": "合格",
+      "scope": "ローカル・単体模擬・隔離DB（実ブラウザは09/10の同一画面ソース証跡を継承）",
+      "assertions": [
+        {
+          "phase": "gemini-mock",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-gemini-mock.tap",
+          "testNames": [
+            "initial input limit preserves DB and releases own lease",
+            "additional input limit preserves DB and releases own lease",
+            "initial output limit preserves DB and releases own lease",
+            "additional output limit preserves DB and releases own lease"
+          ]
+        },
+        {
+          "phase": "full-flow",
+          "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+          "testNames": [
+            "UI input-limit preserves input/DB and recovers through normal submit",
+            "UI output-limit preserves input/DB and recovers through normal submit"
+          ]
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-V2-17-01",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-28"
+      ]
+    },
+    {
+      "id": "AC-V2-17-02",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-29",
+        "TEST-DRAFT-30"
+      ]
+    },
+    {
+      "id": "AC-V2-17-03",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-29"
+      ]
+    },
+    {
+      "id": "AC-V2-17-04",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-31"
+      ]
+    },
+    {
+      "id": "AC-V2-17-05",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-30",
+        "TEST-DRAFT-31"
+      ]
+    },
+    {
+      "id": "AC-V2-17-06",
+      "status": "合格",
+      "tests": [
+        "TEST-DRAFT-30",
+        "TEST-DRAFT-36",
+        "TEST-DRAFT-37",
+        "TEST-DRAFT-38"
+      ]
+    }
+  ],
+  "inheritedBrowserEvidence": [
+    "task-v2-09-browser-observations.json",
+    "task-v2-10-browser-observations.json",
+    "task-v2-10-browser-db.json"
+  ],
+  "remaining": "TASK-V2-12 real environment placement/stopping checks; no Preview activation",
+  "sourceSha256": {
+    "index.ts": "ee3ac9db728422aef807e0e32aa7d906e376638c804c241183979acd2173a6ae",
+    "public/ai/v2/app.js": "2e5f61b05df92bbabc0f50d1de4ed315b0c439d3bf33dc26a659f3823ea398f8",
+    "public/ai/v2/index.html": "c6035c2531f0a3aab5aedb64704795ef83718269f6982d934f97d87dfdf8f414",
+    "public/ai/v2/style.css": "9e8972516df974871fe75c5c0c3f679674f9bc3d21bd30ab0e7dc94e79989eb2",
+    "scripts/ai/v2/run-task11.cjs": "c732387ff57873337f8467fa78a4aad870573f90b56660ca9991edf73a3a9e0d",
+    "src/apps/ai/v2/aiV2Controller.ts": "bf0bc7737ad66d90106852f33eb1f67081d6fb294f97ebe3e87f03ae87612724",
+    "src/apps/ai/v2/aiV2Db.ts": "cb3f3b58d3a67b918e6a159191c2e479147fd529a5c2b07dd6e9e341985eaed7",
+    "src/apps/ai/v2/aiV2Error.ts": "3b59242c7a6e449ee5fd1a324f15e94edeb42fcaf6ba709133374d46c071b162",
+    "src/apps/ai/v2/aiV2Gemini.ts": "48e6ac5c22ebdec352312519020d5292e53b08d5a21282e3b540d8cace537344",
+    "src/apps/ai/v2/aiV2Lock.ts": "62754fe8b60dcb8771d90e75fcecee1120b7af94bc43a3a76f9590469ef0d476",
+    "src/apps/ai/v2/aiV2Middleware.ts": "57edc6ff8f5383570df5878edc44c8c84a78d2111d7284ca618d72c46176743f",
+    "src/apps/ai/v2/aiV2Model.ts": "4d116ef30739824adb2365e30365b0ba5f14a3bc7bbdf2dc48babd40c7fae5ef",
+    "src/apps/ai/v2/aiV2Router.ts": "233e4caa46120a2172480fb0441bc0a725dfc91264e4f5ea3ed4b8ad15664693",
+    "src/apps/ai/v2/aiV2Service.ts": "c47ed22cd970c45e993db26855122c875dd0610dbdf50be710ba3f8d6cc66c57",
+    "src/apps/ai/v2/aiV2Validation.ts": "5c7518b9cf47a71069dc7930fc987f53a3d2f2cbf80dd05252abacac6d9b7d7a",
+    "tests/ai/v2/concurrency.test.cjs": "83a0b4fce7cbeaa6d61f67361f700adfefb11fefe6633a6d4a5bf538b1a883f3",
+    "tests/ai/v2/context.test.cjs": "cbbee03ed9311d2b8703e10c09c621172fd6af3352dcdb688813081db610871e",
+    "tests/ai/v2/conversations.test.cjs": "be581cc8001c69816c129e0464434c5933904748785c183060c367220dc8579c",
+    "tests/ai/v2/full-flow.integration.test.cjs": "354bf27afb587b210d0812d4d3c14912473e7a4d27468c45b1cc9addfa97aa99",
+    "tests/ai/v2/gemini.test.cjs": "291cdec60884aad5c6fea294c5244a26b448bcb174ddd9e713795a400bf8ca8f",
+    "tests/ai/v2/initial.test.cjs": "be386c4e0d2fa5a53f5ece80128b56b70d88da923d404786f3bb5ff80c1103f5",
+    "tests/ai/v2/middleware.test.cjs": "e781642d2d2a5e3ba6d14b10c0210842693ea04d179487d84c652fd9d6083140",
+    "tests/ai/v2/routing.test.cjs": "32c1aada507c5f06613be474337a45baaa28caeda1923f723a6179acc5414bae",
+    "tests/ai/v2/ui-submit.test.cjs": "837d4a8eb34f4a7b7def2d0320b48353c3d9574c63113accaa3d31396e01cca4",
+    "tests/ai/v2/ui.test.cjs": "55c8c2e75b9228a3a40b3588bd74f7622d543a1ce090f61d21adf7f034388952",
+    "tests/ai/v2/validation.test.cjs": "0719c7b9ca1e4a1cb7047949c1927d1d64c04f06f0d371d2b5939a18464c6528"
+  }
+}

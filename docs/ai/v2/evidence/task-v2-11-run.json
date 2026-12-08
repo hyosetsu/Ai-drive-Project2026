@@ -1,0 +1,256 @@
+{
+  "task": "TASK-V2-11",
+  "status": "pass",
+  "startedAt": "2026-12-07T15:44:15.483Z",
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "node": "v24.23.0",
+  "phases": [
+    {
+      "name": "build",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:15.578Z",
+      "args": [
+        "D:\\Users\\user\\Desktop\\Ai\\Ai-drive-Project2026\\node_modules\\typescript\\bin\\tsc"
+      ],
+      "isolatedDb": false,
+      "evidence": [],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-build.tap",
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T15:44:17.226Z"
+    },
+    {
+      "name": "syntax",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:17.228Z",
+      "args": [
+        "--check",
+        "public/ai/v2/app.js"
+      ],
+      "isolatedDb": false,
+      "evidence": [],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-syntax.tap",
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T15:44:17.594Z"
+    },
+    {
+      "name": "unit",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:17.597Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/concurrency.test.cjs",
+        "tests/ai/v2/context.test.cjs",
+        "tests/ai/v2/conversations.test.cjs",
+        "tests/ai/v2/gemini.test.cjs",
+        "tests/ai/v2/initial.test.cjs",
+        "tests/ai/v2/middleware.test.cjs",
+        "tests/ai/v2/routing.test.cjs",
+        "tests/ai/v2/ui-submit.test.cjs",
+        "tests/ai/v2/ui.test.cjs",
+        "tests/ai/v2/validation.test.cjs",
+        "tests/ai/task04-call-count.test.cjs",
+        "tests/ai/task08-boundaries.test.cjs",
+        "tests/ai/task09-failures.test.cjs",
+        "tests/ai/task10-history.test.cjs",
+        "tests/ai/task12-preview-gate.test.cjs"
+      ],
+      "isolatedDb": false,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-unit-06-context.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+      "exitCode": 0,
+      "tests": 345,
+      "pass": 345,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:22.237Z"
+    },
+    {
+      "name": "schema",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:22.241Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/database.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-schema-02-database.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-schema.tap",
+      "exitCode": 0,
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:32.088Z"
+    },
+    {
+      "name": "reads",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:32.092Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/reads.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-reads-07-reads-regression.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+      "exitCode": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:40.093Z"
+    },
+    {
+      "name": "initial",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:40.095Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/initial.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-initial-07-initial-regression.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+      "exitCode": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:48.205Z"
+    },
+    {
+      "name": "gemini-mock",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:48.208Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/gemini.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-gemini-mock-08-db-mock.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-gemini-mock.tap",
+      "exitCode": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:56.940Z"
+    },
+    {
+      "name": "concurrency",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:10:16.646Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/concurrency.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-concurrency-07-concurrency.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-concurrency.tap",
+      "exitCode": 0,
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T22:12:04.017Z"
+    },
+    {
+      "name": "recovery",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:12:04.020Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/recovery.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-recovery-07-recovery.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-recovery.tap",
+      "exitCode": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T22:12:13.475Z"
+    },
+    {
+      "name": "full-flow",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:12:13.478Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/full-flow.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-full-flow.tap",
+      "exitCode": 0,
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T22:12:53.050Z"
+    }
+  ],
+  "realAiCalls": 0,
+  "resumedAt": "2026-12-07T22:10:16.590Z",
+  "interruptedPhases": [
+    {
+      "name": "concurrency",
+      "status": "interrupted",
+      "startedAt": "2026-12-07T15:44:56.943Z"
+    }
+  ],
+  "tests": 433,
+  "historicalEvidenceRestored": true,
+  "sourceSha256": {
+    "index.ts": "ee3ac9db728422aef807e0e32aa7d906e376638c804c241183979acd2173a6ae",
+    "public/ai/v2/app.js": "2e5f61b05df92bbabc0f50d1de4ed315b0c439d3bf33dc26a659f3823ea398f8",
+    "public/ai/v2/index.html": "c6035c2531f0a3aab5aedb64704795ef83718269f6982d934f97d87dfdf8f414",
+    "public/ai/v2/style.css": "9e8972516df974871fe75c5c0c3f679674f9bc3d21bd30ab0e7dc94e79989eb2",
+    "scripts/ai/v2/run-task11.cjs": "c732387ff57873337f8467fa78a4aad870573f90b56660ca9991edf73a3a9e0d",
+    "src/apps/ai/v2/aiV2Controller.ts": "bf0bc7737ad66d90106852f33eb1f67081d6fb294f97ebe3e87f03ae87612724",
+    "src/apps/ai/v2/aiV2Db.ts": "cb3f3b58d3a67b918e6a159191c2e479147fd529a5c2b07dd6e9e341985eaed7",
+    "src/apps/ai/v2/aiV2Error.ts": "3b59242c7a6e449ee5fd1a324f15e94edeb42fcaf6ba709133374d46c071b162",
+    "src/apps/ai/v2/aiV2Gemini.ts": "48e6ac5c22ebdec352312519020d5292e53b08d5a21282e3b540d8cace537344",
+    "src/apps/ai/v2/aiV2Lock.ts": "62754fe8b60dcb8771d90e75fcecee1120b7af94bc43a3a76f9590469ef0d476",
+    "src/apps/ai/v2/aiV2Middleware.ts": "57edc6ff8f5383570df5878edc44c8c84a78d2111d7284ca618d72c46176743f",
+    "src/apps/ai/v2/aiV2Model.ts": "4d116ef30739824adb2365e30365b0ba5f14a3bc7bbdf2dc48babd40c7fae5ef",
+    "src/apps/ai/v2/aiV2Router.ts": "233e4caa46120a2172480fb0441bc0a725dfc91264e4f5ea3ed4b8ad15664693",
+    "src/apps/ai/v2/aiV2Service.ts": "c47ed22cd970c45e993db26855122c875dd0610dbdf50be710ba3f8d6cc66c57",
+    "src/apps/ai/v2/aiV2Validation.ts": "5c7518b9cf47a71069dc7930fc987f53a3d2f2cbf80dd05252abacac6d9b7d7a",
+    "tests/ai/v2/concurrency.test.cjs": "83a0b4fce7cbeaa6d61f67361f700adfefb11fefe6633a6d4a5bf538b1a883f3",
+    "tests/ai/v2/context.test.cjs": "cbbee03ed9311d2b8703e10c09c621172fd6af3352dcdb688813081db610871e",
+    "tests/ai/v2/conversations.test.cjs": "be581cc8001c69816c129e0464434c5933904748785c183060c367220dc8579c",
+    "tests/ai/v2/full-flow.integration.test.cjs": "354bf27afb587b210d0812d4d3c14912473e7a4d27468c45b1cc9addfa97aa99",
+    "tests/ai/v2/gemini.test.cjs": "291cdec60884aad5c6fea294c5244a26b448bcb174ddd9e713795a400bf8ca8f",
+    "tests/ai/v2/initial.test.cjs": "be386c4e0d2fa5a53f5ece80128b56b70d88da923d404786f3bb5ff80c1103f5",
+    "tests/ai/v2/middleware.test.cjs": "e781642d2d2a5e3ba6d14b10c0210842693ea04d179487d84c652fd9d6083140",
+    "tests/ai/v2/routing.test.cjs": "32c1aada507c5f06613be474337a45baaa28caeda1923f723a6179acc5414bae",
+    "tests/ai/v2/ui-submit.test.cjs": "837d4a8eb34f4a7b7def2d0320b48353c3d9574c63113accaa3d31396e01cca4",
+    "tests/ai/v2/ui.test.cjs": "55c8c2e75b9228a3a40b3588bd74f7622d543a1ce090f61d21adf7f034388952",
+    "tests/ai/v2/validation.test.cjs": "0719c7b9ca1e4a1cb7047949c1927d1d64c04f06f0d371d2b5939a18464c6528"
+  },
+  "finishedAt": "2026-12-07T22:12:53.076Z"
+}

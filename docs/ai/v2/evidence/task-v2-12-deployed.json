@@ -1,0 +1,84 @@
+{
+  "task": "TASK-V2-12",
+  "recordedAt": "2026-12-07T22:30:46.172Z",
+  "commit": "038c7bd1c99355896220ba131a49d323736c9606",
+  "deploymentId": "dpl_7CHq8WCkPLGLEVZgXX628BF4GEnF",
+  "defaultHost": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+  "authenticatedGet": [
+    {
+      "path": "/api/ai/v2/conversations",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED"
+    },
+    {
+      "path": "/ai/v2/",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "contentType": "text/html; charset=utf-8",
+      "textLength": 3552
+    },
+    {
+      "path": "/ai/v2/app.js",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "contentType": "application/javascript; charset=utf-8",
+      "textLength": 17913
+    },
+    {
+      "path": "/api/ai/v2/conversations/invalid/turns",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "contentType": "application/json; charset=utf-8",
+      "textLength": 128
+    },
+    {
+      "path": "/api/ai/v2/unknown",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "contentType": "application/json; charset=utf-8",
+      "textLength": 128
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "path": "/api/ai/v2/conversations",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "contentType": "text/html; charset=utf-8"
+    }
+  ],
+  "remotePost": "not_executed_connector_get_only",
+  "remoteAiDbCounts": "not_instrumented; local subprocess counts verified zero",
+  "projectSettingsChanged": false,
+  "temporaryAuthentication": "Connector creates/reuses a temporary share link (23h); credential not recorded",
+  "v2EnvironmentKeys": [],
+  "ssoProtection": {
+    "enabled": true,
+    "deploymentType": "all_except_custom_domains"
+  },
+  "aliases": [
+    {
+      "alias": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "deploymentId": "dpl_7CHq8WCkPLGLEVZgXX628BF4GEnF"
+    },
+    {
+      "alias": "ai-drive-project2026-nine.vercel.app",
+      "deploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+    },
+    {
+      "alias": "ai-drive-project2026-git-main-hyosetsus-projects.vercel.app",
+      "deploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+    }
+  ],
+  "productionV2": "not_deployed; actual V2 stop unverified"
+}

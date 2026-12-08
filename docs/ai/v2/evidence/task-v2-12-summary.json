@@ -1,0 +1,24 @@
+{
+  "task": "TASK-V2-12",
+  "recordedAt": "2026-12-07T22:32:47.371Z",
+  "status": "complete_with_documented_environment_limits",
+  "task11PushedCommit": "d5755195c879e49357a9a6577fc2716753264c3e",
+  "stopFixPushedCommit": "038c7bd1c99355896220ba131a49d323736c9606",
+  "localTests": 371,
+  "fail": 0,
+  "skip": 0,
+  "unauthenticatedProtectionRequests": 10,
+  "realAiCalls": 0,
+  "historicalEvidenceUnchangedIgnoringGitLineEndings": true,
+  "previewEnabled": false,
+  "productionV2": "not_deployed_actual_stop_unverified",
+  "authenticatedPreviewPost": "not_measured",
+  "cloudAiDbCounters": "not_instrumented",
+  "task13Started": false,
+  "evidence": [
+    "task-v2-12-local.json",
+    "task-v2-12-deployed.json",
+    "task-v2-12-protection-after.json",
+    "task-v2-12-browser-local.json"
+  ]
+}

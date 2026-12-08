@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: TASK-V2-04 real isolated DB and HTTP read APIs
+    # Subtest: zero conversations: 200 with empty items
+    ok 1 - zero conversations: 200 with empty items
+      ---
+      duration_ms: 323.1956
+      type: 'test'
+      ...
+    # Subtest: same-title list: creation date DESC then BIGINT ID DESC
+    ok 2 - same-title list: creation date DESC then BIGINT ID DESC
+      ---
+      duration_ms: 279.672
+      type: 'test'
+      ...
+    # Subtest: A: exactly latest 20 of 21 same-time turns, stable descending order
+    ok 3 - A: exactly latest 20 of 21 same-time turns, stable descending order
+      ---
+      duration_ms: 722.8711
+      type: 'test'
+      ...
+    # Subtest: B: isolated history, no A or V1 rows
+    ok 4 - B: isolated history, no A or V1 rows
+      ---
+      duration_ms: 358.795
+      type: 'test'
+      ...
+    # Subtest: existing fixture C: 200 with empty history
+    ok 5 - existing fixture C: 200 with empty history
+      ---
+      duration_ms: 359.1628
+      type: 'test'
+      ...
+    # Subtest: invalid ID 400 without SQL; nonexistent valid ID 404
+    ok 6 - invalid ID 400 without SQL; nonexistent valid ID 404
+      ---
+      duration_ms: 291.0659
+      type: 'test'
+      ...
+    # Subtest: active processing true, safely expired processing false; GET never clears tokens
+    ok 7 - active processing true, safely expired processing false; GET never clears tokens
+      ---
+      duration_ms: 1052.1577
+      type: 'test'
+      ...
+    # Subtest: DB outages return distinct fixed 503, recover without treating error as empty
+    ok 8 - DB outages return distinct fixed 503, recover without treating error as empty
+      ---
+      duration_ms: 803.8574
+      type: 'test'
+      ...
+    # Subtest: GET SQL is read-only and counts remain A=21/B=1
+    ok 9 - GET SQL is read-only and counts remain A=21/B=1
+      ---
+      duration_ms: 165.9344
+      type: 'test'
+      ...
+    # Subtest: rollback removed fixtures; V1/TODO/products content hashes unchanged
+    ok 10 - rollback removed fixtures; V1/TODO/products content hashes unchanged
+      ---
+      duration_ms: 0.408
+      type: 'test'
+      ...
+    1..10
+ok 1 - TASK-V2-04 real isolated DB and HTTP read APIs
+  ---
+  duration_ms: 6698.7137
+  type: 'test'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7520.8861

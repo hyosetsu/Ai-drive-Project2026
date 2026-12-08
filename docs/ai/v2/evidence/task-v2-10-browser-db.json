@@ -1,0 +1,526 @@
+{
+  "task": "TASK-V2-10",
+  "status": "pass",
+  "startedAt": "2026-12-07T15:25:56.690Z",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:10.623Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:16.699Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:17.166Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/79/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:17.522Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/79/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:21.991Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:23.349Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/79/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:23.693Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/79/turns",
+      "mode": "slow",
+      "startedAt": "2026-12-07T15:26:38.606Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "slow",
+      "startedAt": "2026-12-07T15:26:42.011Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/79/turns",
+      "mode": "slow",
+      "startedAt": "2026-12-07T15:26:42.357Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/79/turns",
+      "mode": "save-failure",
+      "startedAt": "2026-12-07T15:26:55.272Z",
+      "http": 503,
+      "code": "SAVE_FAILED"
+    },
+    {
+      "method": "POST",
+      "path": "/conversations",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:11.468Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:12.615Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/80/turns",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:20.513Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/80/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:27:32.226Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:27:34.114Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/80/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:27:34.470Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/80/turns",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:56.083Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/80/turns",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:58.066Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:28:03.080Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/78/turns",
+      "mode": "refresh-failure",
+      "startedAt": "2026-12-07T15:28:12.330Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "get-failure",
+      "startedAt": "2026-12-07T15:28:13.692Z"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "get-failure",
+      "startedAt": "2026-12-07T15:28:13.705Z"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:28:26.471Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:28:27.460Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/78/turns",
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:28:28.033Z",
+      "http": 504,
+      "code": "REQUEST_TIMEOUT"
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:34:05.574Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:34:57.122Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:35:10.980Z",
+      "http": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/78/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:35:12.522Z",
+      "http": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:35:13.863Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/78/turns",
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:35:14.206Z",
+      "http": 200
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "mode": "stop",
+      "startedAt": "2026-12-07T15:35:26.557Z",
+      "http": 503,
+      "code": "DEMO_DISABLED"
+    }
+  ],
+  "generations": [
+    {
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:16.729Z",
+      "contentRoles": [
+        "user"
+      ]
+    },
+    {
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:26:22.748Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user"
+      ]
+    },
+    {
+      "mode": "slow",
+      "startedAt": "2026-12-07T15:26:40.184Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user",
+        "model",
+        "user"
+      ]
+    },
+    {
+      "mode": "save-failure",
+      "startedAt": "2026-12-07T15:26:56.534Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user",
+        "model",
+        "user",
+        "model",
+        "user"
+      ]
+    },
+    {
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:11.476Z",
+      "contentRoles": [
+        "user"
+      ]
+    },
+    {
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:27:33.505Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user"
+      ]
+    },
+    {
+      "mode": "lost",
+      "startedAt": "2026-12-07T15:27:57.325Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user",
+        "model",
+        "user"
+      ]
+    },
+    {
+      "mode": "refresh-failure",
+      "startedAt": "2026-12-07T15:28:13.095Z",
+      "contentRoles": [
+        "user"
+      ]
+    },
+    {
+      "mode": "hold",
+      "startedAt": "2026-12-07T15:28:28.780Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user"
+      ],
+      "abortedAt": "2026-12-07T15:29:27.807Z"
+    },
+    {
+      "mode": "normal",
+      "startedAt": "2026-12-07T15:35:13.266Z",
+      "contentRoles": [
+        "user",
+        "model",
+        "user"
+      ]
+    }
+  ],
+  "saved": [
+    {
+      "mode": "normal",
+      "conversationId": "79",
+      "turnId": "257",
+      "recordedAt": "2026-12-07T15:26:17.148Z"
+    },
+    {
+      "mode": "normal",
+      "conversationId": "79",
+      "turnId": "258",
+      "recordedAt": "2026-12-07T15:26:23.330Z"
+    },
+    {
+      "mode": "slow",
+      "conversationId": "79",
+      "turnId": "259",
+      "recordedAt": "2026-12-07T15:26:41.985Z"
+    },
+    {
+      "mode": "lost",
+      "conversationId": "80",
+      "turnId": "260",
+      "recordedAt": "2026-12-07T15:27:12.457Z"
+    },
+    {
+      "mode": "normal",
+      "conversationId": "80",
+      "turnId": "261",
+      "recordedAt": "2026-12-07T15:27:34.098Z"
+    },
+    {
+      "mode": "lost",
+      "conversationId": "80",
+      "turnId": "262",
+      "recordedAt": "2026-12-07T15:27:57.908Z"
+    },
+    {
+      "mode": "refresh-failure",
+      "conversationId": "78",
+      "turnId": "263",
+      "recordedAt": "2026-12-07T15:28:13.675Z"
+    },
+    {
+      "mode": "normal",
+      "conversationId": "78",
+      "turnId": "264",
+      "recordedAt": "2026-12-07T15:35:13.846Z"
+    }
+  ],
+  "closedResponses": [
+    {
+      "mode": "lost",
+      "path": "/conversations",
+      "elapsedMs": 997
+    },
+    {
+      "mode": "lost",
+      "path": "/conversations/80/turns",
+      "elapsedMs": 1830
+    },
+    {
+      "mode": "hold",
+      "path": "/conversations/78/turns",
+      "elapsedMs": 45032
+    }
+  ],
+  "modes": [
+    "slow",
+    "save-failure",
+    "lost",
+    "normal",
+    "lost",
+    "refresh-failure",
+    "get-failure",
+    "hold",
+    "normal",
+    "stop"
+  ],
+  "realAiCalls": 0,
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "seedIds": {
+    "A": "77",
+    "B": "78"
+  },
+  "turnsBeforeCleanup": [
+    {
+      "id": "256",
+      "conversationId": "77",
+      "promptSha256": "dc2277c87c674b2dbbdd1c7841a749744b4b1783bfe9bd410605d71199a9799d",
+      "answerSha256": "581df8fdd1748b6b038fd35b4dde1544e346651a4142e0fbdc15b594920bb5af"
+    },
+    {
+      "id": "257",
+      "conversationId": "79",
+      "promptSha256": "c5bf752684cb2455bd01281fd12d53522187c9c850868e5b9de70b200e72cdec",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "258",
+      "conversationId": "79",
+      "promptSha256": "0526b142077251e0e2664ab1311aaeb52176cce744cd7f4200a1799617cbb697",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "259",
+      "conversationId": "79",
+      "promptSha256": "0b228b867b27365365038e1dc446e90d4dc63627e5880441a766cb27f0adf088",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "260",
+      "conversationId": "80",
+      "promptSha256": "8f17ae1207f03af01c7969e3923c747a79394079ad9de1908d5fafe37c66eadc",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "261",
+      "conversationId": "80",
+      "promptSha256": "02126e8c8be17c2c1617105d43c063e1f980493f37cbc827d2e219722c2e3bb9",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "262",
+      "conversationId": "80",
+      "promptSha256": "75854170ac4e6602d24ebb9bd36b2a196610a47cec81876667d3b5639388af53",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "263",
+      "conversationId": "78",
+      "promptSha256": "e27c2039cdae6707fa30fba6f28444141b694aaf5e3d3e8a12f9992b36e90908",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    },
+    {
+      "id": "264",
+      "conversationId": "78",
+      "promptSha256": "4e96e52205fd5501834e382637aa1d5fe4b43f70db505a9e7d3ea8aae6778125",
+      "answerSha256": "aa4924d2923b65d5087fca1451ca1d4ef781ebdfc49fdf8ed57288263fc5b11d"
+    }
+  ],
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "cleanup": "pass",
+  "finishedAt": "2026-12-07T15:35:36.039Z",
+  "ownedIds": [
+    "77",
+    "78",
+    "79",
+    "80"
+  ]
+}

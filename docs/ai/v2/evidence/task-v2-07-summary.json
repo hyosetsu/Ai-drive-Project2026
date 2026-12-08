@@ -1,0 +1,64 @@
+{
+  "task": "TASK-V2-07",
+  "status": "pass",
+  "recordedAt": "2026-12-07T09:15:54.427Z",
+  "baseCommit": "630a641985e4f19286fe1cdc60d3e60826768207",
+  "workingChangesCommitted": false,
+  "environment": "Windows / Node 24.23.0 / local single process",
+  "database": "webapp-class / production branch / dedicated ai_v2_development database",
+  "build": "pass",
+  "mockTests": 247,
+  "realDbNodeTests": 39,
+  "independentBrowserProbe": "pass",
+  "realAiCalls": 0,
+  "previewEnabled": false,
+  "nextTaskStarted": false,
+  "sourceSha256": {
+    "scripts/ai/v2/check-browser-deadline.cjs": "52fee10adeb0ca4d3097af51c97fcb505f35352a42454eac207f89633a80f418",
+    "src/apps/ai/v2/aiV2Controller.ts": "488f2d7af437435022765a998cbb4d4496c6aa15696f275fd308d637e35d205d",
+    "src/apps/ai/v2/aiV2Db.ts": "cb3f3b58d3a67b918e6a159191c2e479147fd529a5c2b07dd6e9e341985eaed7",
+    "src/apps/ai/v2/aiV2Error.ts": "9ab4e7368492d0151ab33cd6b76bcbd068c689f4f90b10e5fe2d0ad1604bed8d",
+    "src/apps/ai/v2/aiV2Lock.ts": "62754fe8b60dcb8771d90e75fcecee1120b7af94bc43a3a76f9590469ef0d476",
+    "src/apps/ai/v2/aiV2Model.ts": "4d116ef30739824adb2365e30365b0ba5f14a3bc7bbdf2dc48babd40c7fae5ef",
+    "src/apps/ai/v2/aiV2Router.ts": "233e4caa46120a2172480fb0441bc0a725dfc91264e4f5ea3ed4b8ad15664693",
+    "tests/ai/v2/concurrency.integration.test.cjs": "09da06846980e7e547e86346d86049d24daea2e4581c9d21500357a2fe511c6f",
+    "tests/ai/v2/concurrency.test.cjs": "83a0b4fce7cbeaa6d61f67361f700adfefb11fefe6633a6d4a5bf538b1a883f3",
+    "tests/ai/v2/context.test.cjs": "cbbee03ed9311d2b8703e10c09c621172fd6af3352dcdb688813081db610871e",
+    "tests/ai/v2/conversations.test.cjs": "be581cc8001c69816c129e0464434c5933904748785c183060c367220dc8579c",
+    "tests/ai/v2/db-fixture.cjs": "39f8f4b3a1b321df793cae19c4470d204c740f469a7851838825bce7f6b760d8",
+    "tests/ai/v2/initial.integration.test.cjs": "133b3477ef90e26bf442203e449572fcbacf29ee2f382c1d440e69ece4634490",
+    "tests/ai/v2/initial.test.cjs": "be386c4e0d2fa5a53f5ece80128b56b70d88da923d404786f3bb5ff80c1103f5",
+    "tests/ai/v2/middleware.test.cjs": "e781642d2d2a5e3ba6d14b10c0210842693ea04d179487d84c652fd9d6083140",
+    "tests/ai/v2/reads.integration.test.cjs": "30e4d5770d35a5c13b3130df7f99ca68ce2921012c6e6124cd257067e93e2e5d",
+    "tests/ai/v2/recovery.integration.test.cjs": "9441eba2ac83be297a8bcb67393689aaed031b1a93d342c06ba117e84eac913a",
+    "tests/ai/v2/routing.test.cjs": "15b16bd6065958677e7d62806f7d659d1afd23e38d2da6c8c0835a3e07cc877c"
+  },
+  "evidence": [
+    "task-v2-07-concurrency.json",
+    "task-v2-07-recovery.json",
+    "task-v2-07-initial-regression.json",
+    "task-v2-07-reads-regression.json",
+    "task-v2-07-browser.json"
+  ],
+  "limits": {
+    "aiMs": 30000,
+    "browserMs": 45000,
+    "newWorkDeadlineMs": 60000,
+    "connectionMs": 3000,
+    "statementMs": 3000,
+    "lockMs": 1000,
+    "driverMs": 4000,
+    "idleTransactionMs": 5000,
+    "leaseMarginMs": 250
+  },
+  "limitations": [
+    "60s is new-work deadline; response includes later DB cleanup",
+    "Browser probe is separate from the future V2 UI",
+    "Actual Gemini integration remains TASK-V2-08",
+    "Preview and multiple application servers are outside adopted local scope"
+  ],
+  "retainedFailures": [
+    "initial wall-clock harness recording failure, corrected and rerun",
+    "parallel DB fixture interference, rerun serialized"
+  ]
+}

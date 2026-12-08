@@ -1,0 +1,138 @@
+TAP version 13
+# Subtest: TASK-V2-07 independent DB ownership, recovery and wall-clock deadlines
+    # Subtest: independent backends: exactly one concurrent lease owner
+    ok 1 - independent backends: exactly one concurrent lease owner
+      ---
+      duration_ms: 914.5938
+      type: 'test'
+      ...
+    # Subtest: same conversation: second HTTP POST 409 and no additional AI
+    ok 2 - same conversation: second HTTP POST 409 and no additional AI
+      ---
+      duration_ms: 2797.4506
+      type: 'test'
+      ...
+    # Subtest: different conversations run concurrently; no DB held during AI
+    ok 3 - different conversations run concurrently; no DB held during AI
+      ---
+      duration_ms: 1364.4475
+      type: 'test'
+      ...
+    # Subtest: post-COMMIT context includes preceding saved turn, no B/V1 mixture
+    ok 4 - post-COMMIT context includes preceding saved turn, no B/V1 mixture
+      ---
+      duration_ms: 2730.0922
+      type: 'test'
+      ...
+    # Subtest: invalid/missing IDs never call AI
+    ok 5 - invalid/missing IDs never call AI
+      ---
+      duration_ms: 375.3309
+      type: 'test'
+      ...
+    # Subtest: AI/context/empty-answer failures preserve history and release ownership
+    ok 6 - AI/context/empty-answer failures preserve history and release ownership
+      ---
+      duration_ms: 4427.7373
+      type: 'test'
+      ...
+    # Subtest: INSERT failure rolls back and unlocks; existing history unchanged
+    ok 7 - INSERT failure rolls back and unlocks; existing history unchanged
+      ---
+      duration_ms: 2127.781
+      type: 'test'
+      ...
+    # Subtest: COMMIT acknowledgement loss preserves saved turn and unknown outcome
+    ok 8 - COMMIT acknowledgement loss preserves saved turn and unknown outcome
+      ---
+      duration_ms: 2507.4742
+      type: 'test'
+      ...
+    # Subtest: expired old process cannot save or clear new ownership
+    ok 9 - expired old process cannot save or clear new ownership
+      ---
+      duration_ms: 3246.079
+      type: 'test'
+      ...
+    # Subtest: failed cleanup is unsafe; expiry plus locked GET permits safe recovery
+    ok 10 - failed cleanup is unsafe; expiry plus locked GET permits safe recovery
+      ---
+      duration_ms: 3767.1361
+      type: 'test'
+      ...
+    # Subtest: save/expiry contention: GET fails safely while row locked, takeover follows COMMIT
+    ok 11 - save/expiry contention: GET fails safely while row locked, takeover follows COMMIT
+      ---
+      duration_ms: 6042.5411
+      type: 'test'
+      ...
+    # Subtest: row-lock timeout prevents AI and recovers after blocker rollback
+    ok 12 - row-lock timeout prevents AI and recovers after blocker rollback
+      ---
+      duration_ms: 2929.2494
+      type: 'test'
+      ...
+    # Subtest: pool acquisition bounded at 3s; late client released and max=2 preserved
+    ok 13 - pool acquisition bounded at 3s; late client released and max=2 preserved
+      ---
+      duration_ms: 3173.1538
+      type: 'test'
+      ...
+    # Subtest: SQL cancels near 3s and transaction-local timeouts do not affect V1
+    ok 14 - SQL cancels near 3s and transaction-local timeouts do not affect V1
+      ---
+      duration_ms: 3488.2569
+      type: 'test'
+      ...
+    # Subtest: DB lease clock offset fits 250ms transmission margin
+    ok 15 - DB lease clock offset fits 250ms transmission margin
+      ---
+      duration_ms: 823.2889
+      type: 'test'
+      ...
+    # Subtest: real 30s AI / 45s browser / 60s server deadlines with no auto resend
+    not ok 16 - real 30s AI / 45s browser / 60s server deadlines with no auto resend
+      ---
+      duration_ms: 60488.4783
+      type: 'test'
+      location: 'D:\\Users\\user\\Desktop\\Ai\\Ai-drive-Project2026\\tests\\ai\\v2\\concurrency.integration.test.cjs:16:58'
+      failureType: 'testCodeFailure'
+      error: 'Verification failed: real 30s AI / 45s browser / 60s server deadlines with no auto resend'
+      code: 'ERR_TEST_FAILURE'
+      stack: |-
+        TestContext.<anonymous> (D:\Users\user\Desktop\Ai\Ai-drive-Project2026\tests\ai\v2\concurrency.integration.test.cjs:16:200)
+        async Test.run (node:internal/test_runner/test:1439:7)
+        async verify (D:\Users\user\Desktop\Ai\Ai-drive-Project2026\tests\ai\v2\concurrency.integration.test.cjs:16:50)
+        async TestContext.<anonymous> (D:\Users\user\Desktop\Ai\Ai-drive-Project2026\tests\ai\v2\concurrency.integration.test.cjs:68:59)
+        async Test.run (node:internal/test_runner/test:1439:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+      ...
+    # Subtest: owned fixtures removed; V1/TODO/products and all prior content unchanged
+    ok 17 - owned fixtures removed; V1/TODO/products and all prior content unchanged
+      ---
+      duration_ms: 0.7104
+      type: 'test'
+      ...
+    1..17
+not ok 1 - TASK-V2-07 independent DB ownership, recovery and wall-clock deadlines
+  ---
+  duration_ms: 105029.6028
+  type: 'test'
+  location: 'D:\\Users\\user\\Desktop\\Ai\\Ai-drive-Project2026\\tests\\ai\\v2\\concurrency.integration.test.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: 'Isolated concurrency suite failed; named checks contain classification, raw secrets suppressed.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (D:\Users\user\Desktop\Ai\Ai-drive-Project2026\tests\ai\v2\concurrency.integration.test.cjs:75:37)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+1..1
+# tests 18
+# suites 0
+# pass 16
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105684.1222

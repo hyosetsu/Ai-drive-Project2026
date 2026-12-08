@@ -1,0 +1,27 @@
+{
+  "task": "TASK-V2-01",
+  "time": "2026-12-06T16:08:02.529Z",
+  "project": "webapp-class",
+  "projectId": "hidden-lab-27804034",
+  "branch": "production",
+  "branchId": "br-plain-hat-b3rc3a1c",
+  "database": "ai_v2_development",
+  "isolation": "Separate empty database; shares branch compute and owner role. Existing neondb not connected or modified.",
+  "beforePublicTables": [],
+  "appliedSql": [
+    "sql/010_setup_sample_products.sql",
+    "sql/todo/020_create_todo_tasks.sql",
+    "sql/ai/030_create_ai_qa_logs.sql"
+  ],
+  "afterPublicTables": [
+    "ai_qa_logs",
+    "products",
+    "todo_tasks"
+  ],
+  "counts": {
+    "products": 3,
+    "todo": 0,
+    "ai": 0
+  },
+  "status": "pass"
+}

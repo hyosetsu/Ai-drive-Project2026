@@ -1,0 +1,117 @@
+{
+  "task": "TASK-V2-12",
+  "recordedAt": "2026-12-07T22:20:55.774Z",
+  "project": {
+    "id": "prj_XmhWHZX5jkErusOdjBS5q76yeoGs",
+    "name": "ai-drive-project2026",
+    "nodeVersion": "24.x",
+    "framework": "express",
+    "ssoProtection": {
+      "enabled": true,
+      "deploymentType": "all_except_custom_domains"
+    },
+    "passwordProtectionEnabled": false
+  },
+  "preview": {
+    "id": "dpl_2AfS9wRzwZBqUsYBDNHUykvBFvsH",
+    "url": "ai-drive-project2026-482ckv26c-hyosetsus-projects.vercel.app",
+    "aliases": [
+      "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app"
+    ],
+    "ref": "feature/ai-app-v2",
+    "sha": "d5755195c879e49357a9a6577fc2716753264c3e",
+    "state": "READY"
+  },
+  "production": {
+    "id": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV",
+    "url": "ai-drive-project2026-c61fdu5d1-hyosetsus-projects.vercel.app",
+    "aliases": [
+      "ai-drive-project2026-nine.vercel.app",
+      "ai-drive-project2026-hyosetsus-projects.vercel.app",
+      "ai-drive-project2026-git-main-hyosetsus-projects.vercel.app"
+    ],
+    "ref": "main",
+    "sha": "68593ce7d336418df236700fa4bf7225a5177480",
+    "state": "READY",
+    "v2Implemented": false
+  },
+  "aliases": [
+    {
+      "alias": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "deploymentId": "dpl_2AfS9wRzwZBqUsYBDNHUykvBFvsH"
+    },
+    {
+      "alias": "ai-drive-project2026-nine.vercel.app",
+      "deploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+    },
+    {
+      "alias": "ai-drive-project2026-hyosetsus-projects.vercel.app",
+      "deploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+    },
+    {
+      "alias": "ai-drive-project2026-git-main-hyosetsus-projects.vercel.app",
+      "deploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+    }
+  ],
+  "environmentMetadata": [
+    {
+      "key": "AI_PREVIEW_ENABLED",
+      "type": "encrypted",
+      "target": [
+        "preview"
+      ],
+      "gitBranch": "feature/ai-app"
+    },
+    {
+      "key": "GEMINI_API_KEY",
+      "type": "sensitive",
+      "target": [
+        "preview"
+      ],
+      "gitBranch": "feature/ai-app"
+    },
+    {
+      "key": "GEMINI_API_KEY",
+      "type": "sensitive",
+      "target": [
+        "production"
+      ],
+      "gitBranch": null
+    },
+    {
+      "key": "DATABASE_URL_POOLED",
+      "type": "sensitive",
+      "target": [
+        "preview"
+      ],
+      "gitBranch": "feature/ai-app"
+    },
+    {
+      "key": "DATABASE_URL",
+      "type": "sensitive",
+      "target": [
+        "preview"
+      ],
+      "gitBranch": "feature/ai-app"
+    },
+    {
+      "key": "DATABASE_URL_POOLED",
+      "type": "sensitive",
+      "target": [
+        "production"
+      ],
+      "gitBranch": null
+    },
+    {
+      "key": "DATABASE_URL",
+      "type": "sensitive",
+      "target": [
+        "production"
+      ],
+      "gitBranch": null
+    }
+  ],
+  "v2FlagEntries": 0,
+  "previewNormalAdopted": false,
+  "configurationMutated": false
+}

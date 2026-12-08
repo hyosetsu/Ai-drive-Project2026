@@ -1,0 +1,88 @@
+{
+  "task": "TASK-V2-12",
+  "recordedAt": "2026-12-07T22:31:12.553Z",
+  "status": "pass",
+  "scope": "Unauthenticated platform boundary; not application POST stop measurement",
+  "observations": [
+    {
+      "host": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/ai/v2/",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/api/ai/v2/conversations",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+      "method": "POST",
+      "path": "/api/ai/v2/conversations",
+      "status": 401,
+      "protectionOrigin": null,
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-n7dd6wddt-hyosetsus-projects.vercel.app",
+      "method": "POST",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 401,
+      "protectionOrigin": null,
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/ai/v2/",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/api/ai/v2/conversations",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "method": "POST",
+      "path": "/api/ai/v2/conversations",
+      "status": 401,
+      "protectionOrigin": null,
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "method": "GET",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 302,
+      "protectionOrigin": "https://vercel.com",
+      "pass": true
+    },
+    {
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "method": "POST",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 401,
+      "protectionOrigin": null,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module');
+const events=[];let fail=false;const load=Module._load;
+Module._load=function(name,...args){if(name==='pg')return {Pool:class{on(){}async query(_sql,values){if(fail)throw Error('collector failed');events.push({kind:values[7],counts:values[8],request:values[2]});}}};return load.call(this,name,...args);};
+process.env.AI_V2_AUDIT_DATABASE_URL='postgresql://fixture@127.0.0.1:1/ai_v2_audit';process.env.AI_V2_AUDIT_TOKEN='test-token';process.env.NODE_ENV='production';
+const express=require('express'),{createAiV2Router}=require('../../../dist/src/apps/ai/v2/aiV2Router');
+test('measured stopped HTTP waits for accepted and final durable receipts',async()=>{const app=express();app.use('/api/ai/v2',createAiV2Router());const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));try{const url='http://127.0.0.1:'+server.address().port+'/api/ai/v2/conversations';const headers={'x-ai-v2-audit-run':'http-test','x-ai-v2-audit-token':'test-token','Content-Type':'application/json'};
+const r=await fetch(url,{method:'POST',headers,body:'{invalid'});assert.equal(r.status,503);assert.equal((await r.json()).error.code,'DEMO_DISABLED');assert.equal(r.headers.get('cache-control'),'no-store');assert.deepEqual(events.map(e=>e.kind),['accepted','finished']);assert.equal(r.headers.get('x-ai-v2-audit-request'),events[0].request);assert.ok(Object.values(events[1].counts).every(n=>n===0));
+const denied=await fetch(url,{headers:{...headers,'x-ai-v2-audit-token':'wrong'}});assert.equal(denied.status,403);await denied.body.cancel();assert.equal(events.length,2);
+fail=true;const broken=await fetch(url,{headers});assert.equal(broken.status,503);assert.equal((await broken.json()).error,'MEASUREMENT_UNAVAILABLE');assert.equal(events.length,2);
+}finally{fail=false;server.closeAllConnections();await new Promise(r=>server.close(r));}});

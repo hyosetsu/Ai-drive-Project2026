@@ -1,0 +1,131 @@
+{
+  "task": "TASK-V2-05",
+  "startedAt": "2026-12-07T15:44:41.007Z",
+  "checks": [
+    {
+      "name": "normal first POST: 201, one committed conversation and associated turn",
+      "status": "pass"
+    },
+    {
+      "name": "empty fixture differs from API-created conversation, never a normal result",
+      "status": "pass"
+    },
+    {
+      "name": "AI failure leaves counts unchanged, generation has no retry",
+      "status": "pass"
+    },
+    {
+      "name": "turn INSERT failure rolls back the previously inserted conversation",
+      "status": "pass"
+    },
+    {
+      "name": "actual COMMIT followed by lost acknowledgement preserves both rows and returns unknown",
+      "status": "pass"
+    },
+    {
+      "name": "lost success response does not undo committed data",
+      "status": "pass"
+    },
+    {
+      "name": "save started before deadline may complete after deadline without partial rows",
+      "status": "pass"
+    },
+    {
+      "name": "owned test data cleanup restores all table contents",
+      "status": "pass"
+    }
+  ],
+  "status": "pass",
+  "normalConversationIds": [
+    "99",
+    "104"
+  ],
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "database": "ai_v2_development",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "emptyFixtureId": "100",
+  "commitUnknownConversationId": "102",
+  "responseLostConversationId": "103",
+  "generatedCalls": 6,
+  "transactionSteps": [
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "conversation",
+    "turn",
+    "COMMIT",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "SELECT id FROM public.ai_conversations WHERE id=$1 FOR SHARE",
+    "SELECT c.id AS conversation_id,\n      (c.processing_token IS NOT NULL OR c.processing_expires_at IS NOT NULL) AND c.processing_expires_at>clock_timestamp() AS processing,\n      t.id, t.prompt, t.response_text, t.created_at\n    FROM public.ai_conversations c\n    LEFT JOIN LATERAL (\n      SELECT id, prompt, response_text, created_at\n      FROM public.ai_conversation_turns\n      WHERE conversation_id = c.id\n      ORDER BY created_at DESC, id DESC LIMIT 20\n    ) t ON TRUE\n    WHERE c.id = $1\n    ORDER BY t.created_at DESC, t.id DESC",
+    "COMMIT",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "SELECT id FROM public.ai_conversations WHERE id=$1 FOR SHARE",
+    "SELECT c.id AS conversation_id,\n      (c.processing_token IS NOT NULL OR c.processing_expires_at IS NOT NULL) AND c.processing_expires_at>clock_timestamp() AS processing,\n      t.id, t.prompt, t.response_text, t.created_at\n    FROM public.ai_conversations c\n    LEFT JOIN LATERAL (\n      SELECT id, prompt, response_text, created_at\n      FROM public.ai_conversation_turns\n      WHERE conversation_id = c.id\n      ORDER BY created_at DESC, id DESC LIMIT 20\n    ) t ON TRUE\n    WHERE c.id = $1\n    ORDER BY t.created_at DESC, t.id DESC",
+    "COMMIT",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "conversation",
+    "turn",
+    "ROLLBACK",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "conversation",
+    "turn",
+    "COMMIT",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "conversation",
+    "turn",
+    "COMMIT",
+    "BEGIN",
+    "SELECT set_config('statement_timeout',$1,true), set_config('lock_timeout',$2,true),\n    set_config('idle_in_transaction_session_timeout',$3,true)",
+    "conversation",
+    "turn",
+    "COMMIT"
+  ],
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "finishedAt": "2026-12-07T15:44:48.058Z"
+}

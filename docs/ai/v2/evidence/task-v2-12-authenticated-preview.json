@@ -1,0 +1,10 @@
+{
+  "task": "TASK-V2-12",
+  "url": "https://ai-drive-project2026-482ckv26c-hyosetsus-projects.vercel.app/api/ai/v2/conversations",
+  "authentication": "connected Vercel account",
+  "http": 500,
+  "cacheControl": "public, max-age=0, must-revalidate",
+  "platformError": "FUNCTION_INVOCATION_FAILED",
+  "applicationStopVerified": false,
+  "recordedAt": "2026-12-07T22:21:33.539Z"
+}

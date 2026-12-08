@@ -1,0 +1,12 @@
+{
+  "task": "TASK-V2-07",
+  "test": "TEST-DRAFT-A07",
+  "status": "pass",
+  "fixtureId": "114",
+  "unavailableHttp": 503,
+  "unavailableSaveState": "unknown",
+  "aiCallsDuringFailure": 0,
+  "aiCallsAfterRecovery": 1,
+  "priorSavedTurnPreserved": true,
+  "finishedAt": "2026-12-07T22:12:13.280Z"
+}

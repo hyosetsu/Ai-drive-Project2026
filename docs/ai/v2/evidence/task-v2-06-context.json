@@ -1,0 +1,250 @@
+{
+  "task": "TASK-V2-06",
+  "scope": "Unit tests with in-memory DB/AI fixtures only; no real DB or AI calls",
+  "cases": [
+    {
+      "storedTurns": 0,
+      "selectedTurns": 0,
+      "conversationId": "101",
+      "messageCount": 1,
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "current question"
+            }
+          ]
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "storedTurns": 1,
+      "selectedTurns": 1,
+      "conversationId": "101",
+      "messageCount": 3,
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_1"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_1"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "current question"
+            }
+          ]
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "storedTurns": 5,
+      "selectedTurns": 5,
+      "conversationId": "101",
+      "messageCount": 11,
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_1"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_1"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_2"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_2"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_3"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_3"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_4"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_4"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_5"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_5"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "current question"
+            }
+          ]
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "storedTurns": 6,
+      "selectedTurns": 5,
+      "conversationId": "101",
+      "messageCount": 11,
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_2"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_2"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_3"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_3"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_4"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_4"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_5"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_5"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "A_question_6"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "A_answer_6"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "current question"
+            }
+          ]
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

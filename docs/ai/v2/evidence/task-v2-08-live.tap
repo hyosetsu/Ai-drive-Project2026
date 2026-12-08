@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: TASK-V2-08 Gemini API and isolated DB integration
+    # Subtest: A initial real Gemini: committed conversation and one turn
+    ok 1 - A initial real Gemini: committed conversation and one turn
+      ---
+      duration_ms: 1870.0941
+      type: 'test'
+      ...
+    # Subtest: A additional real Gemini: same conversation, prior contents and atomic save
+    ok 2 - A additional real Gemini: same conversation, prior contents and atomic save
+      ---
+      duration_ms: 2095.7244
+      type: 'test'
+      ...
+    # Subtest: B initial real Gemini: separate conversation
+    ok 3 - B initial real Gemini: separate conversation
+      ---
+      duration_ms: 1124.8453
+      type: 'test'
+      ...
+    # Subtest: API list and persisted A/B history agree; no V1 save
+    ok 4 - API list and persisted A/B history agree; no V1 save
+      ---
+      duration_ms: 1417.1775
+      type: 'test'
+      ...
+    1..4
+ok 1 - TASK-V2-08 Gemini API and isolated DB integration
+  ---
+  duration_ms: 9440.9019
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10293.7392

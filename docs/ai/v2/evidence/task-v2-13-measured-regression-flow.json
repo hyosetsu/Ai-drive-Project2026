@@ -1,0 +1,118 @@
+{
+  "task": "TASK-V2-11",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "UI initial and additional POST -> actual API/DB -> rendered answers",
+      "status": "pass"
+    },
+    {
+      "name": "reload is unselected; stored conversation can be selected and extended",
+      "status": "pass"
+    },
+    {
+      "name": "40-codepoint titles, collapsed whitespace, three identical titles, one generation per POST",
+      "status": "pass"
+    },
+    {
+      "name": "SQL and HTML payloads round-trip literally through API, DB and UI",
+      "status": "pass"
+    },
+    {
+      "name": "six saved turns -> latest five contents, no B/V1 mixture and no DB truncation",
+      "status": "pass"
+    },
+    {
+      "name": "UI input-limit preserves input/DB and recovers through normal submit",
+      "status": "pass"
+    },
+    {
+      "name": "UI output-limit preserves input/DB and recovers through normal submit",
+      "status": "pass"
+    },
+    {
+      "name": "UI invalid-answer preserves input/DB and recovers through normal submit",
+      "status": "pass"
+    },
+    {
+      "name": "UI ai-failure preserves input/DB and recovers through normal submit",
+      "status": "pass"
+    },
+    {
+      "name": "actual read acquisition failure -> 503/UI error; recovery is manual and not empty",
+      "status": "pass"
+    },
+    {
+      "name": "served V2 assets are no-store and never expose env, credentials, DB source or SDK",
+      "status": "pass"
+    },
+    {
+      "name": "real V1/TOP/TODO/DB/products regression after V2 normal",
+      "status": "pass"
+    },
+    {
+      "name": "real V1/TOP/TODO/DB/products regression after V2 ai-failure",
+      "status": "pass"
+    },
+    {
+      "name": "real V1/TOP/TODO/DB/products regression after V2 stopped",
+      "status": "pass"
+    },
+    {
+      "name": "V1 stop still bypasses generation and V2 cannot enable it",
+      "status": "pass"
+    }
+  ],
+  "startedAt": "2026-12-08T22:56:01.534Z",
+  "realAiCalls": 0,
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "v2GenerationEntries": 19,
+  "mockTokenCounts": 19,
+  "v1MockGenerations": 3,
+  "loggedRawErrors": 0,
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "cleanup": "pass",
+  "finishedAt": "2026-12-08T22:56:39.850Z"
+}

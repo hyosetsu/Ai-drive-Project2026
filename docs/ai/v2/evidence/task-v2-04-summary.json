@@ -1,0 +1,44 @@
+{
+  "task": "TASK-V2-04",
+  "dateJst": "2026-12-07",
+  "baseCommit": "8e769df3fcc04841f35eaa4793b302007c26d1b9",
+  "status": "pass",
+  "build": "npm run build: exit 0",
+  "unitAndMockTests": {
+    "total": 180,
+    "passed": 180,
+    "failed": 0,
+    "skipped": 0,
+    "report": "task-v2-04-tests.tap"
+  },
+  "realDbHttpTests": {
+    "checks": 10,
+    "nodeTestCount": 11,
+    "passed": 11,
+    "fixtureIds": {
+      "A": "16",
+      "B": "17",
+      "C_empty": "18"
+    },
+    "report": "task-v2-04-reads.json"
+  },
+  "getWrites": 0,
+  "realAiCalls": 0,
+  "historySnapshot": "One SELECT with LEFT JOIN LATERAL; expired token remains processing=true until safe recovery is implemented in TASK-V2-07.",
+  "unimplemented": [
+    "initial and additional POST generation/save",
+    "POST conversation existence checks",
+    "processing recovery and lock expiry takeover",
+    "V2 screen"
+  ],
+  "sourceSha256": {
+    "src/apps/ai/v2/aiV2Model.ts": "ae8849ccb1bfb568fbfa8c81a27429aff77a2bdb1ea49c8688afc82db96db195",
+    "src/apps/ai/v2/aiV2Controller.ts": "7479baf48bd59fc5d0a9287592214407b639536d66a5b8a15f2a447c4a6c82ad",
+    "src/apps/ai/v2/aiV2Error.ts": "666e00036ea9fefedebf6ffed776e2d6d1eead3f2c0d74e88eb6e76e89436bcc",
+    "src/apps/ai/v2/aiV2Router.ts": "7b2e07573a99ba7d6c46e3dc9c5bb0c3f38509a9d9d8d5157ee63256987c3440",
+    "tests/ai/v2/middleware.test.cjs": "2fb5cc57d0ebe52ab79f3c56e62723d378af33e897caf3acfded447e7875fa16",
+    "tests/ai/v2/routing.test.cjs": "96adcf5e158dacaff903de9ba402fe58683b10dd5211436f59ef05447d691b13",
+    "tests/ai/v2/conversations.test.cjs": "683601ab9c1d79d5ea59ba7c6a0f90f9f58ac0758c0d94344204acad8b78289c",
+    "tests/ai/v2/reads.integration.test.cjs": "fa310c522823a96aed255f6a6b7f21f60bb21ea8944580ce51fd6a5b6c2093f5"
+  }
+}

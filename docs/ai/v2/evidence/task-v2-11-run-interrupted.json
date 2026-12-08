@@ -1,0 +1,168 @@
+{
+  "task": "TASK-V2-11",
+  "status": "running",
+  "startedAt": "2026-12-07T15:44:15.483Z",
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "node": "v24.23.0",
+  "phases": [
+    {
+      "name": "build",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:15.578Z",
+      "args": [
+        "D:\\Users\\user\\Desktop\\Ai\\Ai-drive-Project2026\\node_modules\\typescript\\bin\\tsc"
+      ],
+      "isolatedDb": false,
+      "evidence": [],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-build.tap",
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T15:44:17.226Z"
+    },
+    {
+      "name": "syntax",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:17.228Z",
+      "args": [
+        "--check",
+        "public/ai/v2/app.js"
+      ],
+      "isolatedDb": false,
+      "evidence": [],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-syntax.tap",
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T15:44:17.594Z"
+    },
+    {
+      "name": "unit",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:17.597Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/concurrency.test.cjs",
+        "tests/ai/v2/context.test.cjs",
+        "tests/ai/v2/conversations.test.cjs",
+        "tests/ai/v2/gemini.test.cjs",
+        "tests/ai/v2/initial.test.cjs",
+        "tests/ai/v2/middleware.test.cjs",
+        "tests/ai/v2/routing.test.cjs",
+        "tests/ai/v2/ui-submit.test.cjs",
+        "tests/ai/v2/ui.test.cjs",
+        "tests/ai/v2/validation.test.cjs",
+        "tests/ai/task04-call-count.test.cjs",
+        "tests/ai/task08-boundaries.test.cjs",
+        "tests/ai/task09-failures.test.cjs",
+        "tests/ai/task10-history.test.cjs",
+        "tests/ai/task12-preview-gate.test.cjs"
+      ],
+      "isolatedDb": false,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-unit-06-context.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-unit.tap",
+      "exitCode": 0,
+      "tests": 345,
+      "pass": 345,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:22.237Z"
+    },
+    {
+      "name": "schema",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:22.241Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/database.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-schema-02-database.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-schema.tap",
+      "exitCode": 0,
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:32.088Z"
+    },
+    {
+      "name": "reads",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:32.092Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/reads.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-reads-07-reads-regression.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-reads.tap",
+      "exitCode": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:40.093Z"
+    },
+    {
+      "name": "initial",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:40.095Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/initial.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-initial-07-initial-regression.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-initial.tap",
+      "exitCode": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:48.205Z"
+    },
+    {
+      "name": "gemini-mock",
+      "status": "pass",
+      "startedAt": "2026-12-07T15:44:48.208Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/gemini.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": [
+        "docs\\ai\\v2\\evidence\\task-v2-11-gemini-mock-08-db-mock.json"
+      ],
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-11-gemini-mock.tap",
+      "exitCode": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T15:44:56.940Z"
+    },
+    {
+      "name": "concurrency",
+      "status": "running",
+      "startedAt": "2026-12-07T15:44:56.943Z",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "tests/ai/v2/concurrency.integration.test.cjs"
+      ],
+      "isolatedDb": true,
+      "evidence": []
+    }
+  ],
+  "realAiCalls": 0
+}

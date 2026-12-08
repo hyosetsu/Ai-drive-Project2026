@@ -1,0 +1,76 @@
+{
+  "task": "TASK-V2-09",
+  "status": "pass",
+  "recordedAt": "2026-12-07T15:14:22.658Z",
+  "method": "Observed via cua_repl accessibility/DOM and screenshot; recorded by assistant",
+  "checks": [
+    {
+      "name": "normal_list",
+      "status": "pass",
+      "observed": "同名3件をID・日時で識別"
+    },
+    {
+      "name": "history_order",
+      "status": "pass",
+      "observed": "Aの21往復から最新20往復を2～21の順で表示"
+    },
+    {
+      "name": "switch_resume",
+      "status": "pass",
+      "observed": "A→B→A、再読込後の未選択と手動再開"
+    },
+    {
+      "name": "empty_history",
+      "status": "pass",
+      "observed": "空fixtureは正常な空履歴"
+    },
+    {
+      "name": "draft_confirmation",
+      "status": "pass",
+      "observed": "破棄中止で下書き保持、承諾で移動"
+    },
+    {
+      "name": "literal_text",
+      "status": "pass",
+      "observed": "script文字列・長文を平文表示"
+    },
+    {
+      "name": "layout",
+      "status": "pass",
+      "observed": "狭幅の上下配置、1280pxの左右配置"
+    },
+    {
+      "name": "history_failure_recovery",
+      "status": "pass",
+      "observed": "履歴障害→手動再取得→B再表示"
+    },
+    {
+      "name": "list_failure",
+      "status": "pass",
+      "observed": "一覧障害は空一覧と区別"
+    },
+    {
+      "name": "empty_list",
+      "status": "pass",
+      "observed": "空一覧成功時は新規開始可能"
+    },
+    {
+      "name": "stale_response",
+      "status": "pass",
+      "observed": "遅延A成功後もBの表示を保持"
+    },
+    {
+      "name": "stopped",
+      "status": "pass",
+      "observed": "一覧・履歴・下書き消去、全操作無効、再読込後も停止"
+    }
+  ],
+  "wideLayout": {
+    "width": 1280,
+    "gridColumns": "300px 849px",
+    "horizontalOverflow": false
+  },
+  "bfcache": "event handling verified in automated DOM fixture; browser BFCache activation not forced",
+  "realAiCalls": 0,
+  "remaining": "TASK-V2-10 question submission and unknown-save UI"
+}

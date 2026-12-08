@@ -6,10 +6,10 @@
 |---|---|
 | 保存先 | `docs/ai/v2/design.md` |
 | 作成日 | 2026年12月2日 |
-| バージョン | 1.8 |
-| 最終改訂日 | 2026年12月6日 |
+| バージョン | 1.20 |
+| 最終改訂日 | 2026年12月8日 |
 | 対象 | Ai-drive-Project2026 |
-| 根拠 | `docs/ai/v2/requirements.md` Ver.2.6、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
+| 根拠 | `docs/ai/v2/requirements.md` Ver.2.9、V1 `docs/ai/spec.md`、既存mainコード（前回確認） |
 | 状態 | 設計レビュー前 |
 
 要件・保証範囲はrequirements.md、実装工程・実行手順はtasks.mdを正とする。本書は設計・試験仕様を定義する。コード・DB・デプロイは変更しない。
@@ -37,7 +37,7 @@
 
 **対応REQ：REQ-V2-27、34、35～39**
 
-`index.ts` で `/api/ai/v2` のRouterを `/api/ai` より先に登録する。V1の停止・404処理との競合を防ぐ。`/ai/v2/` の明示的な画面配信も静的配信より前に登録する。V1のRouter・データ・質問処理は維持する。
+`index.ts` で `/api/ai/v2` のRouterを `/api/ai` より先に登録する。TASK-V2-12：DB設定のない既存Previewでも停止APIと画面を配信するため、V1・TODO Routerと共通DBの読み込みは該当リクエスト時に遅延する。V2の停止・静的配信でDB／SDKを読み込まない。DB設定済みの既存ルートの動作は回帰試験で維持する。V1の停止・404処理との競合を防ぐ。`/ai/v2/` の明示的な画面配信も静的配信より前に登録する。V1のRouter・データ・質問処理は維持する。
 
 ### DES-V2-03：ディレクトリ構成／DES-V2-04：ファイル別の責務
 
@@ -62,7 +62,7 @@ V2の追加先・役割を以下に示す。既存ファイルはV1の構成を�
 | `src/apps/ai/v2/aiV2Lock.ts` | 新規：排他・期限・失効 |
 | `src/apps/ai/v2/aiV2Error.ts` | 新規：固定エラー・安全なログ |
 | `sql/ai/v2/040_create_ai_v2_tables.sql` | 新規：V2テーブル・制約 |
-| `tests/ai/v2/` | 新規：validation、conversations、turns、context、concurrency、middleware、ui の各 `.test.cjs` |
+| `tests/ai/v2/` | 新規：validation、conversations、turns、context、concurrency、middleware、ui の各 `.test.cjs`（予定）および database.test.cjs（TASK-V2-02実装済み・実DBオプトイン） |
 | `docs/ai/v2/` | request.md、requirements.md、design.md、tasks.md、04_test_results.md |
 
 V1の `public/ai/index.html`、`app.js`、`src/apps/ai/` の既存Router・Controller・Service・Model・Middleware・Error、`sql/ai/030_create_ai_qa_logs.sql`、既存文書・テストは維持する。V2ファイル名は設計案。SQL番号の重複・V1未確認ファイルは第9章参照。V1の単発専用 `generateAiAnswer()` は変更せず設定を継承する。
@@ -83,7 +83,7 @@ V1の `public/ai/index.html`、`app.js`、`src/apps/ai/` の既存Router・Contr
 | 入力 | 質問欄、正規化後の文字数、送信 |
 | 状態 | 処理中・成功・異常・停止、履歴確認 |
 
-標準課題は平文表示とし、Markdown変換を行わない。
+標準課題は平文表示とし、Markdown変換を行わない。TASK-V2-09で画面・一覧・切替・手動再開を実装済み。TASK-V2-10で初回／追加送信、保存結果不明の確認と通常送信への復帰を実装済み。
 
 ### DES-V2-06：画面状態管理
 
@@ -123,7 +123,7 @@ V1の `public/ai/index.html`、`app.js`、`src/apps/ai/` の既存Router・Contr
 
 **対応REQ：REQ-V2-09、11、18、19、21、32**
 
-送信対象会話ID・質問・要求番号を固定。送信中は入力・送信・切替・新規開始を無効化する。ブラウザ待機超過時はFetchを中断し保存結果不明に移行。古い要求番号の応答は反映しない。Fetch中断をサーバー保存中止と判断しない。
+送信対象会話ID・質問・要求番号を固定。送信中は入力・送信・切替・新規開始を無効化する。ブラウザ待機超過時はFetchを中断し保存結果不明に移行。古い要求番号の応答は反映しない。Fetch中断をサーバー保存中止と判断しない。TASK-V2-10では送信を45秒で中断し、送信先ID・正規化済みprompt・送信要求番号を固定する。本文はpromptのみ。停止・pagehideで要求番号を無効化し、遅延201でも画面を復帰させない。正常201のID・本文・時刻を検証してから成功扱いとし、回答を表示して一覧／履歴を再取得する。再取得失敗で保存成功を取り消さず、保存済み回答を保持して手動再取得を案内する。
 
 ## 3. API設計
 
@@ -164,7 +164,7 @@ API-V2-02（POST）は `{ "prompt": "質問" }` を受理し、初回質問の�
 **DES-V2-12 対応REQ：REQ-V2-04～06、09、14、15、25、28、32**  
 **DES-V2-13 対応REQ：REQ-V2-07～14、16～20、23、26、33**
 
-API-V2-03（GET）はID検証→存在確認→最新20往復と処理状態取得→200。履歴・処理状態は同一DBスナップショットで取得する。安全な復旧未完了時は `processing: true` または取得失敗。不存在は404。正常な空履歴は `items: []`。
+API-V2-03（GET）はID検証→存在確認→最新20往復と処理状態取得→200。履歴・処理状態は単一SELECT＋LEFT JOIN LATERALで同一DBスナップショットから取得する（TASK-V2-04）。TASK-V2-07では短いトランザクション内で対象行をFOR SHARE取得し、進行中の保存と直列化した後、新しいREAD COMMITTEDスナップショットの単一SELECTで履歴と状態を読む。期限切れならprocessing:false、未失効ならtrue。読取はDMLを行わず、待機上限超過・DB障害は503とする。安全な復旧未完了時は `processing: true` または取得失敗。不存在は404。正常な空履歴は `items: []`。
 
 ```json
 {"success":true,"conversationId":"12","processing":false,"items":[{"id":"101","conversationId":"12","prompt":"質問","response":"回答","createdAt":"2026-12-02T06:00:00.000Z"}]}
@@ -180,7 +180,9 @@ API-V2-04（POST）は `{ "prompt": "追加質問" }` を受理し、DES-V2-29�
 
 **対応REQ：REQ-V2-12～14、25、29～32**
 
-JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（設計案）。全APIはno-store、成功／失敗は `success: true/false`。
+JSON・UTF-8、POSTは `application/json`、圧縮identityのみ、本文16,384バイト以下（DES-V2-25）。IDはBIGINTの10進文字列（Number変換禁止）、日時はISO 8601。`response_text` → `response`、`created_at` → `createdAt`。POSTはオブジェクト・prompt必須・未知プロパティ拒否（TASK-V2-03実装済み）。全APIはno-store、成功／失敗は `success: true/false`。
+
+TASK-V2-05時点：GET一覧・履歴と初回POSTの処理を実装済み。模擬AIはサーバー側factoryから試験内でのみ注入する。標準のAI生成ServiceはTASK-V2-08まで未接続のため初回POSTは503 AI_UNAVAILABLE／not_saved、追加POSTは501 NOT_IMPLEMENTEDを継続する。停止時503を常に優先し、公開APIに模擬切替を追加しない。
 
 ### DES-V2-15：HTTPステータス・異常応答
 
@@ -243,7 +245,7 @@ HTTPステータスのみで保存成否を判断しない。通信断・応答�
 | processing_token | UUID | 可 | 所有権トークン |
 | processing_expires_at | TIMESTAMPTZ | 可 | 失効期限 |
 
-排他用2列は双方NULLまたは双方非NULL。40コードポイントは設計案。
+排他用2列は双方NULLまたは双方非NULL。40コードポイントをTASK-V2-02で採用し、DB境界試験済み。
 
 ### DES-V2-18：往復テーブル定義
 
@@ -301,7 +303,7 @@ DDLはトランザクション内で適用する。厳密なUnicode正規化は�
 
 **対応REQ：REQ-V2-10、16、21～24、33**
 
-AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RETURNING id,title,created_at → 取得IDで往復INSERT RETURNING id,conversation_id,prompt,response_text,created_at → COMMIT`。各SQLは独立したパラメーター配列を使用。COMMIT前異常はROLLBACK、未保存確定時のみ失敗確定。COMMIT応答不明は保存結果不明（DES-V2-36）。
+AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RETURNING id,title,created_at → 取得IDで往復INSERT RETURNING id,conversation_id,prompt,response_text,created_at → COMMIT`。各SQLは独立したパラメーター配列を使用。COMMIT前異常はROLLBACK、未保存確定時のみ失敗確定。COMMIT応答不明は保存結果不明（DES-V2-36）。TASK-V2-05で実装・試験済み。接続取得後と最初のINSERT直前にも期限を確認し、期限内にINSERT開始後は原子保存の完了を許容する。ROLLBACK未確認時も結果不明、COMMIT結果不明時は接続を破棄し成功済みデータを削除しない。
 
 ## 5. 質問送信・Gemini連携設計
 
@@ -309,13 +311,15 @@ AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RE
 
 **対応REQ：REQ-V2-07～09、13、26、27**
 
+TASK-V2-06でselectConversationContext（Model）・additionalContents（Service）を実装し単体試験済み。TASK-V2-07で追加POSTへ統合済み。存在確認・排他取得後に呼び出すこと。
+
 同一会話の保存済み最新5往復を古い順に並べ、質問→`user`、回答→`model`、今回質問→最後の`user`として `contents` を構築する。初回は今回質問のみ。0・1・5・6往復の履歴では使用往復0・1・5・5、メッセージ1・3・11・11。
 
 ```json
 [{"role":"user","parts":[{"text":"過去質問"}]},{"role":"model","parts":[{"text":"過去回答"}]},{"role":"user","parts":[{"text":"今回質問"}]}]
 ```
 
-文脈総量とモデルの入力上限・出力上限・費用予算はOPEN-V2-21で決定する。最新5往復を無断で切り捨てない。入力予算超過時はAI生成前に422 CONTEXT_LIMIT_EXCEEDED（saveState: not_saved）で拒否し、取得済みの自己排他を安全に解除する。入力保持・質問短縮または新規会話を案内する。出力上限による途中終了は503 AI_OUTPUT_LIMIT（saveState: not_saved、未保存確定時）とし、部分回答を保存しない。入力予算の計測方式・上限値・出力上限・費用は開発者が実AI接続前に確定する。計測は追加の回答生成を行わず、計測失敗時は生成を中止する。
+文脈総量とモデルの入力上限・出力上限・費用予算はTASK-V2-08で決定・検証済み（DES-V2-27）。最新5往復を無断で切り捨てない。入力予算超過時はAI生成前に422 CONTEXT_LIMIT_EXCEEDED（saveState: not_saved）で拒否し、取得済みの自己排他を安全に解除する。入力保持・質問短縮または新規会話を案内する。出力上限による途中終了は503 AI_OUTPUT_LIMIT（saveState: not_saved、未保存確定時）とし、部分回答を保存しない。入力予算の計測方式・上限値・出力上限・費用は開発者が実AI接続前に確定する。計測は追加の回答生成を行わず、計測失敗時は生成を中止する。
 
 文脈取得失敗時はAI生成を中止し、単発質問への代替処理や別会話・V1履歴の使用は禁止。
 
@@ -323,7 +327,13 @@ AI回答取得後、共有プールの同一接続で `BEGIN → 会話INSERT RE
 
 **対応REQ：REQ-V2-08、10、13、18、31、33**
 
-V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`、生成時に遅延SDK初期化。`models.generateContent` に `contents` を渡し、`retryOptions.attempts: 1`（再試行なし）、`automaticContinuation: false`、`abortSignal` を使用する。30秒を参考とし期限はDES-V2-31。非ストリーミング・平文回答、trim後空文字や取得失敗は保存しない。SDK互換性・モデル利用可否は要確認。生の例外・応答全体のログ出力は禁止。
+V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`、生成時に遅延SDK初期化。`models.generateContent` に `contents` を渡し、`retryOptions.attempts: 1`（再試行なし）、`automaticContinuation: false`、`abortSignal` を使用する。30秒を参考とし期限はDES-V2-31。非ストリーミング・平文回答、trim後空文字や取得失敗は保存しない。TASK-V2-08でSDK 3.6.1の型・模擬試験・実モデル情報・実生成3回が合格。生の例外・応答全体のログ出力は禁止。
+
+TASK-V2-08開始時の予算決定（2026-12-07）：テキストのみ、入力contents全体のUTF-8 JSON 32,768バイト以下、countTokensで8,192トークン以下、maxOutputTokens=1,024、candidateCount=1。直近5往復を予算のために削らない。バイト／トークン超過は422 CONTEXT_LIMIT_EXCEEDED、MAX_TOKENS・CONTINUATION等の未完了回答は503 AI_OUTPUT_LIMIT。いずれも保存なし・自己排他解除・自動再試行なし。UIの入力保持はTASK-V2-09・10で実装する。countTokensと生成を合計して既存AI待機30秒／サーバー残時間以内に収める。countTokens失敗は生成しない。SDKは3.6.1を維持する。
+
+費用条件：公式モデルページ（https://aistudio.google.com/docs/models/gemini-3.5-flash-lite 、2026-12-07参照）のStandard有料単価は入力$0.30／出力（thinking込み）$2.50 per 1M tokens。モデル上限は入力1,048,576／出力65,536。採用上限で1生成あたり約$0.00502、本工程の実生成3回は概算$0.0151以内（税・為替・提供者の実請求は別）。無料枠適用を仮定せず、実確認予算を$0.02とする。課金契約は変更せず、APIのアカウント別割当・請求額はこのアプリでは確認できない。ツール・検索・キャッシュ・自動継続を使わない。日次・全利用者の費用上限を実装したという意味ではなく、ローカル限定・手動停止を採用条件とする。
+
+実測・採用条件：実Gemini生成3回はSTOPで完了し、生成部分0.484～0.639秒、初回／追加APIの試験全体1.125～2.096秒で30秒以内。Windowsの同一証明書環境ではNode 24の --use-system-ca または起動前の NODE_USE_SYSTEM_CA=1 を使用する。TLS検証は維持する。生成失敗時に別モデルへ切り替えたり自動再送したりしない。SDKのAbortSignalはクライアント側の中断で、提供者側の処理停止・課金停止を保証しない（[公式SDK](https://googleapis.github.io/js-genai/release_docs/interfaces/types.GenerateContentConfig.html)）。
 
 ### DES-V2-28：初回質問シーケンス
 
@@ -361,13 +371,15 @@ V1設定を継承：`@google/genai`、`gemini-3.5-flash-lite`、`GEMINI_API_KEY`
 
 **対応REQ：REQ-V2-17～20、33**
 
-| 項目 | 設定案 | 起点 |
+| 項目 | 採用値（ローカル） | 起点 |
 |---|---:|---|
 | AI待機 | 30秒 | AI生成要求開始 |
 | ブラウザ待機 | 45秒 | 質問送信開始 |
 | サーバー処理期限 | 60秒 | サーバーでの質問受理 |
 
-起点は異なる。サーバー期限後に新たなAI呼び出し・保存を開始しない。AI待機時間はサーバー残り時間を超えないようにする。初回の期限内に開始した保存が期限後に完了することは許容する。追加質問は所有権確認と期限を組み合わせる。DB接続・ロック・SQL待機も無制限にせず具体値は実測で決定する。Vercel実行時間上限が条件を満たさない場合はPreviewを有効にしない。
+起点は異なる。サーバー期限後に新たなAI呼び出し・保存を開始しない。AI待機時間はサーバー残り時間を超えないようにする。初回の期限内に開始した保存が期限後に完了することは許容する。追加質問は所有権確認と期限を組み合わせる。DB接続取得3秒、statement_timeout 3秒、lock_timeout 1秒、ドライバquery_timeout 4秒、idle_in_transaction_session_timeout 5秒を採用。DB設定はset_config(...,true)でV2トランザクション内だけに適用し、V1の共有pool設定を変更しない。接続取得期限後に到着したクライアントも返却する。Vercel実行時間上限が条件を満たさない場合はPreviewを有効にしない。
+
+TASK-V2-07実測：AI待機30.011秒、独立ブラウザプローブ45.015秒、サーバー期限504到着60.600秒（DB後処理込み）。60秒は新規AI・保存開始の期限であり、応答到着保証ではない。サーバー期限の分離試験のみ模擬AI上限を90秒に注入し、製品値30秒は維持。接続待機3.003秒、SQL待機3.080秒、行ロック取得を含むHTTP全体1.402秒／履歴1.860秒。DB期限伝達差80.988msに対し250msの安全余裕を採用。AI開始前は残時間から余裕を差し引き、保存直前にも期限を確認する。AI待機中は接続・行ロックを保持しない。実AIの物理的中断、V2画面の45秒処理は後続工程。Preview・複数サーバー正常系は未採用。
 
 ### DES-V2-32：会話単位の排他制御
 
@@ -481,7 +493,7 @@ AI回答だけでは成功でない。正常な成功応答が届かなくても
 
 追加質問では対象会話の最新履歴取得と先行処理終了または安全な失効・復旧を確認した場合のみ追加質問を許可。processing=trueなら拒否して再確認を案内。最終可否は追加質問APIで再判定する。
 
-保存結果不明状態を保持する画面で通常送信前に明示的な重複リスク確認を求める。確認中止時はAPI呼び出し0回。専用再送ボタン・自動再送なし。会話切替や再取得だけで注意状態を消去しない。確認は今回の通常送信に適用し、新たな結果不明時には再確認する。状態は画面メモリ上で保持し、再読み込み・別タブでの復元は保証外。
+保存結果不明状態を保持する画面で通常送信前に明示的な重複リスク確認を求める。確認中止時はAPI呼び出し0回。専用再送ボタン・自動再送なし。会話切替や再取得だけで注意状態を消去しない。確認は今回の通常送信に適用し、新たな結果不明時には再確認する。状態は画面メモリ上で保持し、再読み込み・別タブでの復元は保証外。TASK-V2-10のunknownは発生元ID（初回はnull）と一覧／履歴の確認済み状態を保持し、新規・別会話への切替でも消さない。発生元の確認が済むまでは通常送信を保留する。初回は一覧の正常再取得、追加は発生元の履歴正常取得かつprocessing:falseが必要。確認済みでも通常送信ごとに重複リスクのconfirmを求め、中止時はAPI0回。了承して今回送信を開始したときだけ注意を解除し、新たな結果不明で再設定する。
 
 ### DES-V2-38：障害発生時の処理
 
@@ -598,7 +610,7 @@ Preview：VERCEL=1、VERCEL_ENV=preview、指定V2ブランチ、AI_V2_PREVIEW_E
 
 **対応REQ：REQ-V2-01、32、35、36、38**
 
-画面初期化時は操作を無効化し、一覧API成功後に有効化する。DEMO_DISABLED受信時は「現在AI機能は利用できません」と表示し、一覧・履歴・入力・送信・新規開始を無効化する。既存の会話表示はDES-V2-41に従い消去する。認証で画面アクセス自体が拒否された場合は独自停止表示の対象外。
+画面初期化時は操作を無効化し、一覧API成功後に有効化する。TASK-V2-09では一覧・履歴GETにcache:no-storeと10秒の取得待機上限を適用する。取得障害は空状態と区別し、固定メッセージと手動再取得を表示する。pagehideで情報と下書きを消去し、pageshowのpersisted復元で一覧を再確認する。IDと履歴要求番号を照合し、遅れた成功・失敗で別会話を上書きしない。DEMO_DISABLED受信時は「現在AI機能は利用できません」と表示し、一覧・履歴・入力・送信・新規開始を無効化する。既存の会話表示はDES-V2-41に従い消去する。認証で画面アクセス自体が拒否された場合は独自停止表示の対象外。
 
 ### DES-V2-46：既存機能の維持・回帰対策
 
@@ -612,19 +624,21 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 
 **対応REQ：REQ-V2-01～39**
 
-隔離DB・模擬Geminiを原則とし、実AI試験は最小限。単体・API・DB・結合・異常・同時実行・セキュリティ・環境・回帰を確認し、AI呼び出し回数・DB保存件数・処理順序も検証する。具体的な実行コマンド・証跡の取得手順はtasks.mdで定義する。
+隔離DB・模擬Geminiを原則とし、実AI試験は最小限。単体・API・DB・結合・異常・同時実行・セキュリティ・環境・回帰を確認し、AI呼び出し回数・DB保存件数・処理順序も検証する。具体的な実行コマンド・証跡の取得手順はtasks.mdで定義する。TASK-V2-11で直列実行runnerと57件の名前付きassertion対応監査を実装し、433件合格を確認した。判定はローカル範囲の合格50件、環境停止模擬のみ一部合格4件、Preview未採用の適用対象外3件。TASK-V2-12で371件の回帰、既存Previewの認証付きGET停止503と画面200、未認証保護拒否を確認。Production V2は未配置、認証後Preview POSTは未実測で4件の一部合格を維持。詳細は04_test_results.md TASK-V2-12節。
 
 ### DES-V2-48：受入試験一覧
 
 **対応REQ：REQ-V2-01～39**
 
-レビュー報告により従来のTEST-V2-01～48の所在はVer.1.6第14章と判明した。Ver.1.6原文およびVer.1.8との差分・枝番は本改訂で未取得。以下は暫定試験であり、原本照合までTEST-DRAFT番号を使用し、既存IDを再割り当てしない。TASK-V2-01と並行して旧ID・暫定ID・枝番・対応REQ/AC・差分を照合し、対応表を本節に確定する。追加試験は既存IDと衝突しないIDを付ける。TASK-V2-02開始前にtasks.mdの工程別試験参照と記録表も更新する。原本の一部でも取得できる場合は、Ver.1.6第14章（14.2・14.3を含む）の確認可能な全旧ID・枝番を優先して照合し、対応表に記録する。Ver.1.8が未取得でもVer.1.6との照合を省略しない。代替採用は原本未取得またはVer.1.8との差分未確認の範囲に限定し、確認済みの対応を維持する。原本が全く取得できない場合に限り現行57件全体を代替採用する。 代替採用対象のID文字列は変更しない。正式採用後のTEST-DRAFT-接頭辞は参照・証跡維持のための識別子であり、暫定・未確定・未承認を意味しない。試験仕様の確定状態と試験結果の合否は別々に管理する。全REQ・ACと対応DESの網羅性を確認し、不足は衝突しないA系列の追加試験で補う。採用理由、判断日、未確認の旧ID・枝番・版差分を記録する。原本照合済みとは扱わず、後日取得した場合は対応表で関連付け、既存証跡のIDを維持する。採用後は本節およびtasks.mdの暫定表記を現行正式試験に更新する。
+2026-12-07にTASK-V2-01操作8により現行57件（TEST-DRAFT-01～48、A01～A09）を正式採用した。ID文字列は変更しない。DRAFTは証跡を維持する識別子であり未確定を意味しない。試験仕様の確定と実測の合否は別に管理する。工程別の実測・残部分は04_test_results.mdを正とする。
 
-| 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
+原本調査：originをfetchし、全取得済みブランチのMarkdown履歴とV2ファイルを検索した。最古のV2要件書はコミット79c3d96のdocs/ai/v2/request.md（Ver.1.9）、次はbc96d75（Ver.2.0）、c32df43のrequirements.mdはVer.2.1だった。指定された要件書Ver.1.6第14章（14.2・14.3）およびVer.1.8は取得できなかった。design.md Ver.1.6／1.8は別文書であり原本の代用にしない。レビュー報告の旧33・34・35・36・44・46・47は原文ではないため照合済みとは扱わない。外部の未提供資料、旧48件の本文・全枝番、Ver.1.8との差分は未確認。確認可能な原本が0件のため57件全体を代替採用する。後日原本が得られた場合は既存IDを維持して対応表を追記する。
+
+| 現行正式試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
 |---|---|---|---|
 | TEST-DRAFT-01 | 01 | V2画面表示 | 必要要素・注意事項表示 |
-| TEST-DRAFT-02 | 02、21、22 | 新規開始のみ | DB会話件数増加なし |
-| TEST-DRAFT-03 | 03 | 同名含む3件以上 | IDで識別・選択可能 |
+| TEST-DRAFT-02 | 02、21、22 | 新規開始・未送信入力の放棄確認／中止・未保存のまま再読み込み | 空会話・往復の登録なし、確認中止時は入力保持 |
+| TEST-DRAFT-03 | 03、22、31 | 同名3件以上・改行／連続空白・絵文字を含む名称の40コードポイント境界 | IDで識別・選択可能、未保存会話を除外、名称生成の追加AI呼出0回 |
 | TEST-DRAFT-04 | 04、09 | A・B切替 | 選択会話の履歴のみ |
 | TEST-DRAFT-05 | 05 | 再読み込み後の再開 | 一覧から選択・追加質問可能 |
 | TEST-DRAFT-06 | 06、25、28 | 21往復以上 | APIは最新20往復降順・画面は古い順 |
@@ -663,7 +677,7 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | TEST-DRAFT-39 | 17、18、33 | AI・ブラウザ・サーバー期限 | 所定期限・自動再送なし |
 | TEST-DRAFT-40 | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし |
 | TEST-DRAFT-41 | 30 | SQLインジェクション・XSS | 不正操作・実行なし |
-| TEST-DRAFT-42 | 31、32 | 秘密値・キャッシュ | 露出なし・no-store |
+| TEST-DRAFT-42 | 31、32 | 秘密値・配信ファイル・ログ・ブラウザ保存領域、no-store、戻る／進む・復元と停止後取得 | 秘密値露出・古い応答混入なし、復元時に許可状態を再確認し停止時消去 |
 | TEST-DRAFT-43 | 35、38 | Production停止 | 全API503・AI/DB0回 |
 | TEST-DRAFT-44 | 36、38 | 未許可・対象外 | 全API503・停止画面 |
 | TEST-DRAFT-45 | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ |
@@ -673,9 +687,9 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 
 45・47の正常系およびA06の実環境有効化操作はPreviewを動作対象とする場合のみ実施。ローカルのみでもPreview・Production停止を確認し、A06の運用順序は模擬確認する。
 
-#### レビュー指摘による補足試験（暫定・正式IDを再割当しない）
+#### レビュー指摘による補足試験（正式採用済み・ID維持）
 
-| 暫定試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
+| 現行正式試験ID | 対応REQ-V2 | 確認内容 | 期待結果 |
 |---|---|---|---|
 | TEST-DRAFT-A01 | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる |
 | TEST-DRAFT-A02 | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 |
@@ -698,6 +712,55 @@ V1（`/ai`、`/ai/`、`POST /api/ai/ask`、`GET /api/ai/history`、`ai_qa_logs`�
 | 44（枝番未確認） | 39 | A05 |
 | 46 | 45、46 | A06 |
 | 47 | 37、38 | A07 |
+
+
+#### 2026-12-07 現行試験採用・網羅性対応表
+
+判断：操作8による全57件の代替採用。旧版の照合済み範囲は0件、未確認範囲は旧48件・全枝番・Ver.1.8との差分。旧IDとの同一性は推定しない。以下のDES番号はDES-V2-の接尾番号。57件の対応REQとDES-V2-51を照合し、39要件すべてに試験を割り当てた。試験02・03・42には放棄／再読み込み、名称生成、ブラウザ復元の具体条件を補記した。追加IDは不要。Unicode・JSON・ID境界はDES-V2-49、6件のACはDES-V2-50を併用する。
+
+| 対応REQ | 対応DES | 現行正式試験ID |
+|---|---|---|
+| REQ-V2-01 | 01、05、41、45 | TEST-DRAFT-01 |
+| REQ-V2-02 | 05～07、11、28 | TEST-DRAFT-02 |
+| REQ-V2-03 | 05、07、10、17、20 | TEST-DRAFT-03、TEST-DRAFT-07 |
+| REQ-V2-04 | 06、07、12 | TEST-DRAFT-04 |
+| REQ-V2-05 | 07、10、12 | TEST-DRAFT-05 |
+| REQ-V2-06 | 05、07、12、21 | TEST-DRAFT-06 |
+| REQ-V2-07 | 11、13、26、28、29 | TEST-DRAFT-08、TEST-DRAFT-09 |
+| REQ-V2-08 | 13、21、26、27 | TEST-DRAFT-10、TEST-DRAFT-11、TEST-DRAFT-A01、TEST-DRAFT-A09 |
+| REQ-V2-09 | 07、08、12、13、21、29、30、32 | TEST-DRAFT-04、TEST-DRAFT-12、TEST-DRAFT-35 |
+| REQ-V2-10 | 11、13、22、28、29、33、36 | TEST-DRAFT-08、TEST-DRAFT-09、TEST-DRAFT-13 |
+| REQ-V2-11 | 06、28～30 | TEST-DRAFT-32 |
+| REQ-V2-12 | 14、19、23、25、49 | TEST-DRAFT-14、TEST-DRAFT-15、TEST-DRAFT-16、TEST-DRAFT-17、TEST-DRAFT-A08 |
+| REQ-V2-13 | 15、26、27、34、36、38 | TEST-DRAFT-22、TEST-DRAFT-23、TEST-DRAFT-24、TEST-DRAFT-25、TEST-DRAFT-A04、TEST-DRAFT-A07、TEST-DRAFT-A08、TEST-DRAFT-A09 |
+| REQ-V2-14 | 12～15、24 | TEST-DRAFT-18、TEST-DRAFT-19 |
+| REQ-V2-15 | 06、07、10、12、38 | TEST-DRAFT-07、TEST-DRAFT-22、TEST-DRAFT-23 |
+| REQ-V2-16 | 11、22、33～36、38 | TEST-DRAFT-25、TEST-DRAFT-26、TEST-DRAFT-27、TEST-DRAFT-A04、TEST-DRAFT-A05、TEST-DRAFT-A08 |
+| REQ-V2-17 | 31～37、50 | TEST-DRAFT-28、TEST-DRAFT-29、TEST-DRAFT-30、TEST-DRAFT-31、TEST-DRAFT-39、TEST-DRAFT-A02、TEST-DRAFT-A07 |
+| REQ-V2-18 | 27、30、37、38 | TEST-DRAFT-25、TEST-DRAFT-31、TEST-DRAFT-39 |
+| REQ-V2-19 | 06、08、30 | TEST-DRAFT-33、TEST-DRAFT-A02 |
+| REQ-V2-20 | 13、31～35 | TEST-DRAFT-34、TEST-DRAFT-35、TEST-DRAFT-36、TEST-DRAFT-37、TEST-DRAFT-38、TEST-DRAFT-47、TEST-DRAFT-A01、TEST-DRAFT-A02、TEST-DRAFT-A07 |
+| REQ-V2-21 | 06、07、22、30、37 | TEST-DRAFT-02、TEST-DRAFT-29、TEST-DRAFT-30、TEST-DRAFT-A04 |
+| REQ-V2-22 | 11、16、17、20、22 | TEST-DRAFT-02、TEST-DRAFT-03、TEST-DRAFT-08、TEST-DRAFT-26、TEST-DRAFT-A05 |
+| REQ-V2-23 | 16、18、22、33 | TEST-DRAFT-08、TEST-DRAFT-09、TEST-DRAFT-27、TEST-DRAFT-28 |
+| REQ-V2-24 | 18、19、22、24 | TEST-DRAFT-19、TEST-DRAFT-40 |
+| REQ-V2-25 | 10、12、19、21 | TEST-DRAFT-06、TEST-DRAFT-40 |
+| REQ-V2-26 | 21、26、27 | TEST-DRAFT-10、TEST-DRAFT-11、TEST-DRAFT-24、TEST-DRAFT-A01、TEST-DRAFT-A09 |
+| REQ-V2-27 | 02、03、16、19、26、46 | TEST-DRAFT-12、TEST-DRAFT-48 |
+| REQ-V2-28 | 16、21 | TEST-DRAFT-06、TEST-DRAFT-40 |
+| REQ-V2-29 | 14、15、25、49 | TEST-DRAFT-20、TEST-DRAFT-21 |
+| REQ-V2-30 | 08、19、24、39 | TEST-DRAFT-41、TEST-DRAFT-A08 |
+| REQ-V2-31 | 08、27、40～42 | TEST-DRAFT-03、TEST-DRAFT-42、TEST-DRAFT-A09 |
+| REQ-V2-32 | 06、08、30、41、45 | TEST-DRAFT-33、TEST-DRAFT-42 |
+| REQ-V2-33 | 27、31～35 | TEST-DRAFT-37、TEST-DRAFT-38、TEST-DRAFT-39、TEST-DRAFT-47、TEST-DRAFT-A02、TEST-DRAFT-A05、TEST-DRAFT-A07、TEST-DRAFT-A09 |
+| REQ-V2-34 | 02、03、15、25、38、46 | TEST-DRAFT-21、TEST-DRAFT-48 |
+| REQ-V2-35 | 42～45 | TEST-DRAFT-43、TEST-DRAFT-A06 |
+| REQ-V2-36 | 42～45 | TEST-DRAFT-44、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-37 | 41、43、44 | TEST-DRAFT-45、TEST-DRAFT-47、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-38 | 25、43、44 | TEST-DRAFT-43、TEST-DRAFT-44、TEST-DRAFT-46、TEST-DRAFT-A03、TEST-DRAFT-A06 |
+| REQ-V2-39 | 02、03、42、46 | TEST-DRAFT-48 |
+
+AC-V2-17-01→28、02→29・30、03→29、04→31、05→30・31、06→30・36～38。ACの具体的な操作と期待結果はDES-V2-50およびtasks.md §4.3を正とする。現行要件に対する網羅性確認であり、旧版の欠落なしを証明するものではない。
 
 ### DES-V2-49：Unicode・JSON境界試験データ
 
@@ -738,7 +801,7 @@ UTF-16コードユニット数とUnicodeコードポイント数の違いを確�
 
 **対応REQ：REQ-V2-17、18、20、21**
 
-| AC ID | 対応DES-V2 | 暫定試験番号 | 内容 |
+| AC ID | 対応DES-V2 | 現行正式試験番号 | 内容 |
 |---|---|---|---|
 | AC-V2-17-01 | 36、37 | 28 | 保存済みの可能性表示 |
 | AC-V2-17-02 | 37 | 29、30 | 一覧・履歴確認案内 |
@@ -809,25 +872,25 @@ DES番号はDES-V2-に続く番号を示す。
 |---|---|---|
 | OPEN-V2-01 | 共有会話の適用範囲 | 要確認 |
 | OPEN-V2-02 | 初回会話作成 | 要件採用案に従う |
-| OPEN-V2-03 | 名称最大文字数 | 40コードポイント案 |
-| OPEN-V2-04 | 一覧上限・保持期間 | 全件取得案・保持未決定 |
-| OPEN-V2-05 | V1関連ファイル | Controller・Error・UI等要再確認 |
-| OPEN-V2-06 | SDK・モデル | V1継承・V2未検証 |
-| OPEN-V2-07 | 期限 | 30・45・60秒案。TASK-V2-07でローカル実測・確定 |
-| OPEN-V2-08 | Vercel実行時間上限 | Preview併用時のみTASK-V2-07完了までに確認 |
-| OPEN-V2-09 | 実行環境 | ローカルのみ／Preview併用未決定。TASK-V2-01で決定 |
-| OPEN-V2-10 | ブランチ | feature/ai-app-v2に統一（実在・起点は開始時確認） |
+| OPEN-V2-03 | 名称最大文字数 | 40コードポイント採用、TASK-V2-02のDB境界試験合格 |
+| OPEN-V2-04 | 一覧上限・保持期間 | 2026-12-07：今週のローカル専用DBで全件取得・自動削除なし。長期／大規模運用は対象外、必要時に要件見直し |
+| OPEN-V2-05 | V1関連ファイル | 2026-12-07：Controller・Error・UI・Model・Router・SQL・既存試験の配置と実装を確認。実HTTP27チェック合格、実AI201と保存／履歴一致を含む（04_test_results.md） |
+| OPEN-V2-06 | SDK・モデル | TASK-V2-08でSDK 3.6.1／gemini-3.5-flash-liteの実接続合格。WindowsではNode --use-system-caが必要 |
+| OPEN-V2-07 | 期限 | TASK-V2-07で30・45・60秒をローカル採用・実測済み。DES-V2-31参照 |
+| OPEN-V2-08 | Vercel実行時間上限 | ローカルのみ採用のため対象外。Preview有効化前に再確認 |
+| OPEN-V2-09 | 実行環境 | 2026-12-07：ローカル単一プロセスを採用。Preview正常系・複数実行単位は対象外、環境停止試験は必須 |
+| OPEN-V2-10 | ブランチ | 2026-12-07：feature/ai-app-v2、起点68593ce。TASK-V2-01は25ab387、02はa516afe、03は8e769df、04は6574bbf、05はd304593、06は630a641、07はf2502db、08は5039b16、09はbe5e90b、10は1cfd469でpush済み |
 | OPEN-V2-11 | Preview保護・ホスト | 要実環境確認 |
-| OPEN-V2-12 | DB接続・SQL待機 | 実測で決定 |
-| OPEN-V2-13 | 排他・時刻整合性 | DBトークン・期限案、未検証 |
-| OPEN-V2-14 | TEST-V2-01～48 | 所在判明（Ver.1.6第14章・レビュー報告）、原文照合・枝番移管は未完了。TASK-V2-01と並行しTASK-V2-02開始前に照合または代替採用を決定。確認可能範囲は照合必須。代替採用時は現行試験の確定状態と旧版の照合済み・未確認範囲を区別 |
-| OPEN-V2-15 | 残留リスク | 要確認 |
-| OPEN-V2-16 | SQL番号・配置 | 重複確認必要 |
+| OPEN-V2-12 | DB接続・SQL待機 | TASK-V2-07で接続3秒・SQL3秒・ロック1秒・ドライバ4秒・アイドルTX5秒採用、実測済み |
+| OPEN-V2-13 | 排他・時刻整合性 | TASK-V2-07でローカル・独立DB接続の競合／旧処理復帰／復旧を検証済み。Preview複数実行単位は対象外 |
+| OPEN-V2-14 | TEST-V2-01～48 | 2026-12-07：現行57件正式採用済み（DES-V2-48）。旧版原文・枝番・Ver.1.8差分は未取得、照合0件。旧版未照合のみを理由とする移行保留は不要。原本取得後にIDを維持して追記 |
+| OPEN-V2-15 | 残留リスク | 2026-12-07：DEC-V2-12として04_test_results.mdに記録。期限2026-12-13、残り32.5時間を確保する条件付き計画 |
+| OPEN-V2-16 | SQL番号・配置 | 2026-12-07：既存000・010・020・030と重複なし。040をTASK-V2-02で作成・専用DBへ適用、制約・索引試験合格 |
 | OPEN-V2-17 | 設計書名 | design.mdに統一済み（要件Ver.2.0） |
 | OPEN-V2-18 | 保存不能文字 | 拒否方針決定・実装試験待ち |
 | OPEN-V2-19 | HTTPエラー仕様 | V1命名・形式整合要確認 |
 | OPEN-V2-20 | 授業時間内実現性 | TASK-V2-01でDEC-V2-11・12を記録し工程見積り。ローカル先行を推奨 |
-| OPEN-V2-21 | 文脈総量・Gemini入力／出力上限・費用 | モデルとSDKの上限、出力上限、入力予算を実AI接続前に確認・決定 |
+| OPEN-V2-21 | 文脈総量・Gemini入力／出力上限・費用 | TASK-V2-08で入力32KiB・8,192トークン、出力1,024トークン採用、境界／実接続合格。費用と保証条件はDES-V2-27 |
 
 要件保証範囲を変更する場合は要件定義書を更新し、設計だけで無断変更しない。
 
@@ -856,3 +919,24 @@ DES番号はDES-V2-に続く番号を示す。
 | 1.6 | 2026-12-04 | 正式試験ID・枝番の照合と文書反映をTASK-V2-02開始前へ前倒し。要件Ver.2.4に対応 |
 | 1.7 | 2026-12-04 | 原本未取得時の現行試験採用手順を追加。要件Ver.2.5に対応 |
 | 1.8 | 2026-12-06 | 代替採用範囲の限定・正式採用後のDRAFT接頭辞の定義。要件Ver.2.6に対応 |
+| 1.9 | 2026-12-07 | TASK-V2-01：原本調査・現行57件正式採用、REQ/DES対応表、実行環境・ブランチ記録 |
+| 1.10 | 2026-12-07 | TASK-V2-02のSQL040・DB試験と名称40コードポイント採用、ブランチpush状況を記録 |
+| 1.11 | 2026-12-07 | TASK-V2-03の停止優先・入力検証と開発途中501応答を記録。V1と分離したRouterを追加 |
+| 1.12 | 2026-12-07 | TASK-V2-04一覧・履歴の単一SQLスナップショットと安全側processing、一覧規模・保持方針を記録 |
+| 1.13 | 2026-12-07 | TASK-V2-05初回POST・原子保存・期限確認、模擬AI注入と実接続未実装範囲を記録 |
+| 1.14 | 2026-12-07 | TASK-V2-06の文脈Model・Serviceと0/1/5/6往復contents検証、07での統合条件を記録 |
+| 1.15 | 2026-12-07 | 追加POST・DB排他・安全な履歴復旧、DB待機上限と期限実測を記録 |
+| 1.16 | 2026-12-07 | TASK-V2-08の実SDK接続・予算・中断条件・Windows起動条件を記録 |
+| 1.17 | 2026-12-08 | TASK-V2-09の画面・手動再開・取得失敗・停止／復元制御と検証範囲を記録 |
+| 1.18 | 2026-12-08 | TASK-V2-10の質問送信・保存状態分類・重複確認・45秒中断・安全な操作復帰を記録 |
+| 1.19 | 2026-12-08 | TASK-V2-11の433件再実測、57件の証跡監査と実環境未実施の切り分けを記録 |
+
+| 1.20 | 2026-12-08 | TASK-V2-12：DBなし起動、環境10条件・回帰371件、既存Preview修正と未検証範囲 |
+
+## TASK13追加：停止試験の永続計測（2026-12-09）
+
+AI入口・countTokens・generateContent・V2 DB接続取得・SQL試行をAsyncLocalStorageの要求コンテキストに関連付ける。認証済み計測ヘッダーを持つ要求だけを対象とし、要求ID・試験ID・配置SHA・起動UUID・イベントUUID・連番・各回数をV2保存先とは別のai_v2_audit DBへ非サンプリングでINSERTする。専用writerはINSERT権限のみ。質問・回答・SQL本文・資格情報は記録しない。
+
+操作前イベントのCOMMIT受領を待って操作を開始する。要求受付と終了も永続化し、終了受領前にHTTP応答を完了しない。受付失敗は業務処理を開始せず、途中失敗は計測無効とする。トランザクション後処理の受領失敗は接続を破棄する。実行済み操作の成功/失敗を問わず試行を数える。計測が操作を止めた場合も試行イベントは残るため、0回と誤判定しない側へ倒す。
+
+クライアント要求一覧・配置SHA・環境と受付/終了・連番・イベント一意性・各カウンターを独立照合する。欠落・重複・未終了・invalidは0回にしない。独立したDBも共有Neon computeの費用を消費する。通常要求の動作と費用を変えないため、計測ヘッダーなしでは収集しない。AI_V2_AUDIT_*はデモ許可フラグではなく、有効化を認めない。正例・SDK/DB失敗・収集障害・3プロセス/再起動を専用DBで検証する。

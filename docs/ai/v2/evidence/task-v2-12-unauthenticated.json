@@ -1,0 +1,72 @@
+{
+  "task": "TASK-V2-12",
+  "recordedAt": "2026-12-07T22:20:59.937Z",
+  "checks": [
+    {
+      "target": "preview",
+      "host": "ai-drive-project2026-482ckv26c-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "http": 302,
+      "cacheControl": "no-store, max-age=0",
+      "redirect": "https://vercel.com/sso-api",
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 525
+    },
+    {
+      "target": "preview",
+      "host": "ai-drive-project2026-git-feature-ai-app-v2-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "http": 302,
+      "cacheControl": "no-store, max-age=0",
+      "redirect": "https://vercel.com/sso-api",
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 355
+    },
+    {
+      "target": "production",
+      "host": "ai-drive-project2026-c61fdu5d1-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "http": 302,
+      "cacheControl": "no-store, max-age=0",
+      "redirect": "https://vercel.com/sso-api",
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 415
+    },
+    {
+      "target": "production",
+      "host": "ai-drive-project2026-nine.vercel.app",
+      "path": "/ai/v2/",
+      "http": 404,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "redirect": null,
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 1169
+    },
+    {
+      "target": "production",
+      "host": "ai-drive-project2026-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "http": 302,
+      "cacheControl": "no-store, max-age=0",
+      "redirect": "https://vercel.com/sso-api",
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 376
+    },
+    {
+      "target": "production",
+      "host": "ai-drive-project2026-git-main-hyosetsus-projects.vercel.app",
+      "path": "/ai/v2/",
+      "http": 302,
+      "cacheControl": "no-store, max-age=0",
+      "redirect": "https://vercel.com/sso-api",
+      "isAuthenticationPage": false,
+      "isV2Page": false,
+      "elapsedMs": 388
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "task": "TASK-V2-12",
+  "status": "pass",
+  "startedAt": "2026-12-07T22:25:35.237Z",
+  "baseCommit": "d5755195c879e49357a9a6577fc2716753264c3e",
+  "phases": [
+    {
+      "name": "build",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:25:35.298Z",
+      "exitCode": 0,
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-12-build.tap",
+      "finishedAt": "2026-12-07T22:25:37.196Z"
+    },
+    {
+      "name": "syntax",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:25:37.198Z",
+      "exitCode": 0,
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-12-syntax.tap",
+      "finishedAt": "2026-12-07T22:25:37.570Z"
+    },
+    {
+      "name": "unit",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:25:37.572Z",
+      "exitCode": 0,
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-12-unit.tap",
+      "tests": 355,
+      "pass": 355,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T22:25:46.858Z"
+    },
+    {
+      "name": "full-flow",
+      "status": "pass",
+      "startedAt": "2026-12-07T22:25:46.859Z",
+      "exitCode": 0,
+      "tap": "docs\\ai\\v2\\evidence\\task-v2-12-full-flow.tap",
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "finishedAt": "2026-12-07T22:26:26.495Z"
+    }
+  ],
+  "realAiCalls": 0,
+  "tests": 371,
+  "historicalEvidenceRestored": true,
+  "finishedAt": "2026-12-07T22:26:26.500Z"
+}

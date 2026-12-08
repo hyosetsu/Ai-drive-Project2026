@@ -1,0 +1,76 @@
+{
+  "task": "TASK-V2-10",
+  "status": "pass",
+  "recordedAt": "2026-12-07T15:38:24.770Z",
+  "baseCommit": "be5e90bfdada90a233fd760bbd6c8c6d460ecbd1",
+  "workingChangesCommitted": false,
+  "syntaxCheck": "pass",
+  "build": "pass",
+  "mockRegressionTests": 345,
+  "newSubmitUiTests": 35,
+  "totalUiTests": 57,
+  "browserObservedChecks": 14,
+  "acceptance": [
+    {
+      "id": "AC-V2-17-01",
+      "status": "pass"
+    },
+    {
+      "id": "AC-V2-17-02",
+      "status": "pass"
+    },
+    {
+      "id": "AC-V2-17-03",
+      "status": "pass"
+    },
+    {
+      "id": "AC-V2-17-04",
+      "status": "pass"
+    },
+    {
+      "id": "AC-V2-17-05",
+      "status": "pass"
+    },
+    {
+      "id": "AC-V2-17-06",
+      "status": "pass"
+    }
+  ],
+  "realAiCalls": 0,
+  "browserPosts": 10,
+  "committedTurns": 8,
+  "seedTurns": 1,
+  "serverObservedBrowserDisconnectMs": 45032,
+  "dbCleanup": "pass",
+  "existingContentHashesUnchanged": true,
+  "v2DemoEnabled": false,
+  "previewEnabled": false,
+  "fixtureServerStopped": true,
+  "nextTaskStarted": false,
+  "sourceSha256": {
+    "public/ai/v2/app.js": "2e5f61b05df92bbabc0f50d1de4ed315b0c439d3bf33dc26a659f3823ea398f8",
+    "public/ai/v2/index.html": "c6035c2531f0a3aab5aedb64704795ef83718269f6982d934f97d87dfdf8f414",
+    "public/ai/v2/style.css": "9e8972516df974871fe75c5c0c3f679674f9bc3d21bd30ab0e7dc94e79989eb2",
+    "scripts/ai/v2/serve-submit-fixture.cjs": "c57e57a8e5321acbd7ab3447c5b9f09269bd44e7fc0cbff2cca4453f98192fc1",
+    "tests/ai/v2/ui-fixture.cjs": "de020591437e5f086c79fc6f1c91f2aa5073277b733a5da4958fe9c8e3866888",
+    "tests/ai/v2/ui-submit.test.cjs": "837d4a8eb34f4a7b7def2d0320b48353c3d9574c63113accaa3d31396e01cca4",
+    "tests/ai/v2/ui.test.cjs": "55c8c2e75b9228a3a40b3588bd74f7622d543a1ce090f61d21adf7f034388952"
+  },
+  "evidence": [
+    "task-v2-10-tests.tap",
+    "task-v2-10-browser-observations.json",
+    "task-v2-10-browser-db.json",
+    "task-v2-10-busy-fixture.json"
+  ],
+  "limitations": [
+    "Processing=true after the measured hold was checked too late; independently active owned DB lease verified the UI prohibition",
+    "Request wall-clock isolation used injected mock AI timeout 90s with server deadline unchanged at 60s",
+    "Browser state across reload or another tab is outside guarantee"
+  ],
+  "retainedGuarantees": [
+    "Local single process only",
+    "No automatic or dedicated immediate resend",
+    "Unknown warning survives selection/list/history refresh; fresh explicit confirmation required",
+    "Reload/other tab unknown-state restoration outside guarantee"
+  ]
+}

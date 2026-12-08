@@ -1,0 +1,39 @@
+{
+  "task": "TASK-V2-05",
+  "dateJst": "2026-12-07",
+  "baseCommit": "6574bbf9061df05c369b647a0f057940dce27523",
+  "status": "pass",
+  "build": "npm run build: exit 0",
+  "unitAndMockTests": {
+    "total": 205,
+    "passed": 205,
+    "failed": 0,
+    "skipped": 0,
+    "newInitialTests": 25,
+    "report": "task-v2-05-tests.tap"
+  },
+  "realDbTests": {
+    "checks": 8,
+    "nodeTestCount": 9,
+    "passed": 9,
+    "report": "task-v2-05-initial.json"
+  },
+  "realAiCalls": 0,
+  "provider": "Only server-side injected mock generators; default generator returns AI_UNAVAILABLE until TASK-V2-08.",
+  "deadlines": "Reference defaults AI 30s/server 60s; synthetic clock and short timer tests verify control flow. Real deadline/DB wait measurements remain TASK-V2-07.",
+  "unimplemented": [
+    "additional question/context/locking",
+    "real Gemini V2 integration",
+    "V2 browser UI"
+  ],
+  "sourceSha256": {
+    "src/apps/ai/v2/aiV2Service.ts": "d454127d274a5a7a5d0164c6e676d78226adbe40350c56ead9cda95fdd7e8969",
+    "src/apps/ai/v2/aiV2Model.ts": "5827d8bb0ef60b585455687c2920195e02caefa1c8835595f69046597f79562b",
+    "src/apps/ai/v2/aiV2Controller.ts": "ceb6d7ad126bde595075a8544dad21fa29ff9222ac0c915b6dc9dbfc420a408a",
+    "src/apps/ai/v2/aiV2Router.ts": "86ad568189ede7587adf64bc85948adc543293e66ae7871df4e1c4eebe259ad7",
+    "src/apps/ai/v2/aiV2Error.ts": "107e70e2a1b5f07d3dfb194ce5db8c33134840b93a1fae83936850b8c643f833",
+    "tests/ai/v2/middleware.test.cjs": "fd246fa060a08e158871a79cd741a7576c7273516279e0bfc9292b198a15583c",
+    "tests/ai/v2/initial.test.cjs": "13efe3f3b3d29ba1bf8337a20fdcffbd0a32327b0c1095744c8fab7ff58082f3",
+    "tests/ai/v2/initial.integration.test.cjs": "d6e93faf1ad1e2e081e65c706505f542f34c10c4f8ad6b1699cb20884a644dd9"
+  }
+}

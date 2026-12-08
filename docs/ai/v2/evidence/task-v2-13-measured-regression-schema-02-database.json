@@ -1,0 +1,471 @@
+{
+  "task": "TASK-V2-02",
+  "startedAt": "2026-12-08T22:53:29.313Z",
+  "checks": [
+    {
+      "name": "column types, nullability, identity ALWAYS and timestamp defaults",
+      "status": "pass"
+    },
+    {
+      "name": "both primary keys and FK ON DELETE RESTRICT",
+      "status": "pass"
+    },
+    {
+      "name": "named descending indexes include required leading keys",
+      "status": "pass"
+    },
+    {
+      "name": "duplicate titles allowed; generated BIGINT IDs remain strings",
+      "status": "pass"
+    },
+    {
+      "name": "title rejects null",
+      "status": "pass"
+    },
+    {
+      "name": "title rejects empty",
+      "status": "pass"
+    },
+    {
+      "name": "title rejects 41 code points",
+      "status": "pass"
+    },
+    {
+      "name": "title permits 1 and 40 Unicode code points",
+      "status": "pass"
+    },
+    {
+      "name": "conversation identity rejects explicit ID",
+      "status": "pass"
+    },
+    {
+      "name": "token alone rejected",
+      "status": "pass"
+    },
+    {
+      "name": "expiry alone rejected",
+      "status": "pass"
+    },
+    {
+      "name": "processing pair allows both non-null and both null",
+      "status": "pass"
+    },
+    {
+      "name": "orphan turn rejected",
+      "status": "pass"
+    },
+    {
+      "name": "null conversation rejected",
+      "status": "pass"
+    },
+    {
+      "name": "prompt rejects null",
+      "status": "pass"
+    },
+    {
+      "name": "prompt rejects empty",
+      "status": "pass"
+    },
+    {
+      "name": "prompt rejects spaces",
+      "status": "pass"
+    },
+    {
+      "name": "prompt rejects 2001 code points",
+      "status": "pass"
+    },
+    {
+      "name": "response rejects null",
+      "status": "pass"
+    },
+    {
+      "name": "response rejects empty",
+      "status": "pass"
+    },
+    {
+      "name": "response rejects spaces",
+      "status": "pass"
+    },
+    {
+      "name": "valid prompt boundaries 1 and 2000 code points",
+      "status": "pass"
+    },
+    {
+      "name": "turn identity rejects explicit ID",
+      "status": "pass"
+    },
+    {
+      "name": "parent deletion restricted while turns exist",
+      "status": "pass"
+    },
+    {
+      "name": "21 same-time turns: stable ID DESC, latest 20/context 5, no deletion",
+      "status": "pass"
+    },
+    {
+      "name": "zero orphan turns",
+      "status": "pass"
+    },
+    {
+      "name": "rollback removed all fixtures; existing V1/TODO/products unchanged",
+      "status": "pass"
+    }
+  ],
+  "status": "pass",
+  "database": "ai_v2_development",
+  "commit": "e25df2b40aa91483a50e99da2d71f9f5c38475e3",
+  "ddlSha256": "8dd5eb46bff1ded55b8b8ba39b97d00b07519c46625aa2b497d74f9bbed1cb92",
+  "columns": [
+    {
+      "table_name": "ai_conversation_turns",
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS",
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "column_name": "conversation_id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "column_name": "prompt",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "column_name": "response_text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "ai_conversations",
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS",
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversations",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversations",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "ai_conversations",
+      "column_name": "processing_token",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    },
+    {
+      "table_name": "ai_conversations",
+      "column_name": "processing_expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "is_identity": "NO",
+      "identity_generation": null,
+      "column_default": null
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_created_at_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_id_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL id"
+    },
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_pkey",
+      "contype": "p",
+      "confdeltype": " ",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_processing_pair_chk",
+      "contype": "c",
+      "confdeltype": " ",
+      "definition": "CHECK ((((processing_token IS NULL) AND (processing_expires_at IS NULL)) OR ((processing_token IS NOT NULL) AND (processing_expires_at IS NOT NULL))))"
+    },
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_title_length_chk",
+      "contype": "c",
+      "confdeltype": " ",
+      "definition": "CHECK (((char_length(title) >= 1) AND (char_length(title) <= 40)))"
+    },
+    {
+      "table_name": "ai_conversations",
+      "conname": "ai_conversations_title_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL title"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_conversation_fk",
+      "contype": "f",
+      "confdeltype": "r",
+      "definition": "FOREIGN KEY (conversation_id) REFERENCES ai_conversations(id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_conversation_id_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL conversation_id"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_created_at_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_id_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL id"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_pkey",
+      "contype": "p",
+      "confdeltype": " ",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_prompt_length_chk",
+      "contype": "c",
+      "confdeltype": " ",
+      "definition": "CHECK ((((char_length(prompt) >= 1) AND (char_length(prompt) <= 2000)) AND (char_length(btrim(prompt)) > 0)))"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_prompt_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL prompt"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_response_nonempty_chk",
+      "contype": "c",
+      "confdeltype": " ",
+      "definition": "CHECK ((char_length(btrim(response_text)) > 0))"
+    },
+    {
+      "table_name": "ai_conversation_turns",
+      "conname": "ai_conversation_turns_response_text_not_null",
+      "contype": "n",
+      "confdeltype": " ",
+      "definition": "NOT NULL response_text"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "ai_conversation_turns",
+      "indexname": "ai_conversation_turns_pkey",
+      "indexdef": "CREATE UNIQUE INDEX ai_conversation_turns_pkey ON public.ai_conversation_turns USING btree (id)"
+    },
+    {
+      "tablename": "ai_conversations",
+      "indexname": "ai_conversations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX ai_conversations_pkey ON public.ai_conversations USING btree (id)"
+    },
+    {
+      "tablename": "ai_conversation_turns",
+      "indexname": "idx_ai_conversation_turns_history",
+      "indexdef": "CREATE INDEX idx_ai_conversation_turns_history ON public.ai_conversation_turns USING btree (conversation_id, created_at DESC, id DESC)"
+    },
+    {
+      "tablename": "ai_conversations",
+      "indexname": "idx_ai_conversations_created",
+      "indexdef": "CREATE INDEX idx_ai_conversations_created ON public.ai_conversations USING btree (created_at DESC, id DESC)"
+    }
+  ],
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "rejections": [
+    {
+      "name": "title rejects null",
+      "expectedSqlstate": "23502",
+      "actualSqlstate": "23502"
+    },
+    {
+      "name": "title rejects empty",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "title rejects 41 code points",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "conversation identity rejects explicit ID",
+      "expectedSqlstate": "428C9",
+      "actualSqlstate": "428C9"
+    },
+    {
+      "name": "token alone rejected",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "expiry alone rejected",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "orphan turn rejected",
+      "expectedSqlstate": "23503",
+      "actualSqlstate": "23503"
+    },
+    {
+      "name": "null conversation rejected",
+      "expectedSqlstate": "23502",
+      "actualSqlstate": "23502"
+    },
+    {
+      "name": "prompt rejects null",
+      "expectedSqlstate": "23502",
+      "actualSqlstate": "23502"
+    },
+    {
+      "name": "prompt rejects empty",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "prompt rejects spaces",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "prompt rejects 2001 code points",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "response rejects null",
+      "expectedSqlstate": "23502",
+      "actualSqlstate": "23502"
+    },
+    {
+      "name": "response rejects empty",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "response rejects spaces",
+      "expectedSqlstate": "23514",
+      "actualSqlstate": "23514"
+    },
+    {
+      "name": "turn identity rejects explicit ID",
+      "expectedSqlstate": "428C9",
+      "actualSqlstate": "428C9"
+    },
+    {
+      "name": "parent deletion restricted while turns exist",
+      "expectedSqlstate": "23001",
+      "actualSqlstate": "23001"
+    }
+  ],
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "finishedAt": "2026-12-08T22:53:38.387Z"
+}

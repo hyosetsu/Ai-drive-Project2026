@@ -1,0 +1,82 @@
+{
+  "task": "TASK-V2-10",
+  "status": "pass",
+  "recordedAt": "2026-12-07T15:37:48.261Z",
+  "method": "Assistant-recorded cua_repl accessibility/DOM observations plus isolated DB request/save log",
+  "checks": [
+    {
+      "status": "pass",
+      "observed": "初回201と選択ID設定・履歴更新"
+    },
+    {
+      "status": "pass",
+      "observed": "追加201で同じ会話に1往復追加"
+    },
+    {
+      "status": "pass",
+      "observed": "ダブルクリックでPOST1・保存1、送信中操作無効"
+    },
+    {
+      "status": "pass",
+      "observed": "未保存確定で入力保持・編集可能"
+    },
+    {
+      "status": "pass",
+      "observed": "初回COMMIT後応答遮断で結果不明・一覧から再発見"
+    },
+    {
+      "status": "pass",
+      "observed": "保存済み会話再開・confirm中止時POST増加0"
+    },
+    {
+      "status": "pass",
+      "observed": "重複リスク了承後だけ通常送信"
+    },
+    {
+      "status": "pass",
+      "observed": "追加COMMIT後応答遮断・対象履歴取得"
+    },
+    {
+      "status": "pass",
+      "observed": "会話切替後も結果不明注意を保持"
+    },
+    {
+      "status": "pass",
+      "observed": "201後のGET障害でも保存成功・回答を保持"
+    },
+    {
+      "status": "pass",
+      "observed": "45秒中断で注意・入力保持、遅延処理の保存なし"
+    },
+    {
+      "status": "pass",
+      "observed": "有効排他fixtureでprocessing:true・送信不可"
+    },
+    {
+      "status": "pass",
+      "observed": "自己排他解除後の履歴falseと確認後の送信復帰"
+    },
+    {
+      "status": "pass",
+      "observed": "停止時の情報消去と全操作無効"
+    }
+  ],
+  "acceptanceConditions": [
+    "AC-V2-17-01",
+    "AC-V2-17-02",
+    "AC-V2-17-03",
+    "AC-V2-17-04",
+    "AC-V2-17-05",
+    "AC-V2-17-06"
+  ],
+  "browserDisconnectFromServerRequestMs": 45032,
+  "postCountAfterCancellation": 5,
+  "totalPosts": 10,
+  "committedTurns": 8,
+  "realAiCalls": 0,
+  "limitations": [
+    "Processing=true after the measured hold was checked too late; independently active owned DB lease verified the UI prohibition",
+    "Request wall-clock isolation used injected mock AI timeout 90s with server deadline unchanged at 60s",
+    "Browser state across reload or another tab is outside guarantee"
+  ]
+}

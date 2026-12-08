@@ -1,0 +1,164 @@
+{
+  "task": "TASK-V2-07",
+  "startedAt": "2026-12-07T22:10:17.477Z",
+  "checks": [
+    {
+      "name": "independent backends: exactly one concurrent lease owner",
+      "status": "pass"
+    },
+    {
+      "name": "same conversation: second HTTP POST 409 and no additional AI",
+      "status": "pass"
+    },
+    {
+      "name": "different conversations run concurrently; no DB held during AI",
+      "status": "pass"
+    },
+    {
+      "name": "post-COMMIT context includes preceding saved turn, no B/V1 mixture",
+      "status": "pass"
+    },
+    {
+      "name": "invalid/missing IDs never call AI",
+      "status": "pass"
+    },
+    {
+      "name": "AI/context/empty-answer failures preserve history and release ownership",
+      "status": "pass"
+    },
+    {
+      "name": "INSERT failure rolls back and unlocks; existing history unchanged",
+      "status": "pass"
+    },
+    {
+      "name": "COMMIT acknowledgement loss preserves saved turn and unknown outcome",
+      "status": "pass"
+    },
+    {
+      "name": "expired old process cannot save or clear new ownership",
+      "status": "pass"
+    },
+    {
+      "name": "failed cleanup is unsafe; expiry plus locked GET permits safe recovery",
+      "status": "pass"
+    },
+    {
+      "name": "save/expiry contention: GET fails safely while row locked, takeover follows COMMIT",
+      "status": "pass"
+    },
+    {
+      "name": "row-lock timeout prevents AI and recovers after blocker rollback",
+      "status": "pass"
+    },
+    {
+      "name": "pool acquisition bounded at 3s; late client released and max=2 preserved",
+      "status": "pass"
+    },
+    {
+      "name": "SQL cancels near 3s and transaction-local timeouts do not affect V1",
+      "status": "pass"
+    },
+    {
+      "name": "DB lease clock offset fits 250ms transmission margin",
+      "status": "pass"
+    },
+    {
+      "name": "real 30s AI / 45s browser / 60s server deadlines with no auto resend",
+      "status": "pass"
+    },
+    {
+      "name": "owned fixtures removed; V1/TODO/products and all prior content unchanged",
+      "status": "pass"
+    }
+  ],
+  "measurements": {
+    "historyLockWaitMs": 1857.5564999999988,
+    "acquireLockWaitMs": 1348.8789999999935,
+    "connectionWaitMs": 3010.402500000004,
+    "statementWaitMs": 3085.479099999997,
+    "leaseClockOffsetMs": 81.64649999999892,
+    "wallClock": {
+      "request": {
+        "aiStarted": 45656.1166,
+        "timeoutMs": 59009.712700000004,
+        "aiElapsedMs": 59013.674399999996,
+        "serverHttp": 504,
+        "serverCode": "REQUEST_TIMEOUT",
+        "requestElapsedMs": 60601.421599999994
+      },
+      "ai": {
+        "aiStarted": 45676.1523,
+        "timeoutMs": 30000,
+        "aiElapsedMs": 30011.273400000005,
+        "serverHttp": 504,
+        "serverCode": "AI_TIMEOUT",
+        "requestElapsedMs": 31618.1092
+      },
+      "browserAbortMs": 45014.814099999996
+    }
+  },
+  "status": "pass",
+  "baseCommit": "1cfd46941b59410daeef74545f8a703b5841a4a9",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtureIds": {
+    "A": "110",
+    "B": "111",
+    "wallA": "112",
+    "wallB": "113"
+  },
+  "independentBackendCount": 2,
+  "dbLimits": {
+    "connectionMs": 3000,
+    "statementMs": 3000,
+    "lockMs": 1000,
+    "driverMs": 4000,
+    "idleTransactionMs": 5000,
+    "leaseMarginMs": 250
+  },
+  "poolMaxObserved": 2,
+  "realAiCalls": 0,
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "finishedAt": "2026-12-07T22:12:03.783Z"
+}

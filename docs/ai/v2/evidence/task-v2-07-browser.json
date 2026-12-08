@@ -1,0 +1,8 @@
+{
+  "task": "TASK-V2-07",
+  "outcome": "AbortError",
+  "elapsedMs": 45014.89999999991,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "status": "pass",
+  "finishedAt": "2026-12-07T09:07:58.345Z"
+}
