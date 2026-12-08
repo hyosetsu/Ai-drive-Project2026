@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: TASK-V2-08 Gemini API and isolated DB integration
+    # Subtest: initial input limit preserves DB and releases own lease
+    ok 1 - initial input limit preserves DB and releases own lease
+      ---
+      duration_ms: 1247.6732
+      type: 'test'
+      ...
+    # Subtest: additional input limit preserves DB and releases own lease
+    ok 2 - additional input limit preserves DB and releases own lease
+      ---
+      duration_ms: 1747.5317
+      type: 'test'
+      ...
+    # Subtest: initial output limit preserves DB and releases own lease
+    ok 3 - initial output limit preserves DB and releases own lease
+      ---
+      duration_ms: 625.8952
+      type: 'test'
+      ...
+    # Subtest: additional output limit preserves DB and releases own lease
+    ok 4 - additional output limit preserves DB and releases own lease
+      ---
+      duration_ms: 1726.7358
+      type: 'test'
+      ...
+    1..4
+ok 1 - TASK-V2-08 Gemini API and isolated DB integration
+  ---
+  duration_ms: 7156.1028
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8090.2929

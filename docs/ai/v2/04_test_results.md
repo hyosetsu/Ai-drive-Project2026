@@ -1,3 +1,5 @@
+> 現行判定（2026-12-09）：TASK-V2-13の適用条件充足。両環境各0回を永続実測、正式57件は合格54・対象外3。以下の旧工程判定は当時の履歴として保持し、末尾の最新実測を優先する。
+
 # AI質問アプリV2 テスト結果・開始条件記録
 
 記録日：2026-12-07～08（日本時間）。記録対象はTASK-V2-01～12。手順・予定・過去の報告と、今回の実測を区別する。TASK-V2-12は採用環境の範囲で完了。ProductionのV2は未配置・実環境未検証。TASK-V2-13は提出・レビュー実施、最終完了保留（末尾TASK13節）。
@@ -648,15 +650,15 @@ TASK12時点では認証後Preview POSTとクラウドAI／DB呼出回数が未�
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) schema・reads・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow・unit | 合格（ローカル適用範囲） |
-| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答は合格。クラウドAI／V2 DB各0回の実測待ち |
-| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答・画面は追加実測で確認済み |
+| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK13計測](evidence/task-v2-13-cloud-measurement.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答は合格。クラウドAI／V2 DB各0回の実測待ち |
+| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK13計測](evidence/task-v2-13-cloud-measurement.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答・画面は追加実測で確認済み |
 | TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json)・[停止時の未認証保護実測](evidence/task-v2-12-protection-after.json)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 正常系は対象外。停止時の未認証拒否と認証後POSTの応答は確認済み |
-| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 不正JSON・不正ID・未知APIの503を追加実測で確認済み |
+| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK13計測](evidence/task-v2-13-cloud-measurement.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 不正JSON・不正ID・未知APIの503を追加実測で確認済み |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A01 | L/U | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
-| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | アプリ到達時の停止応答は確認済み。クラウドAI／V2 DB各0回の実測待ち |
+| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK13計測](evidence/task-v2-13-cloud-measurement.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | アプリ到達時の停止応答は確認済み。クラウドAI／V2 DB各0回の実測待ち |
 | TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) initial・unit | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
@@ -719,3 +721,11 @@ Preview正常系・複数実行単位は現行範囲では対象外。旧試験�
 **現行判定。** 認証済みPreviewとProduction公開ドメインは各8件のAPI停止とブラウザの停止表示に合格。既存のローカル単一プロセス・共有会話・授業用架空データの範囲は技術的に受入済み。最終受入は両環境でのAI生成・V2 DB処理各0回の直接計測待ち。[計測と証跡の判定条件](05_submission.md#クラウド呼出0回の判定条件)
 
 提出記録の更新時に `fcdae2c` を基準として `npm run build` と `node --test tests/ai/v2/environment-stop.test.cjs tests/ai/v2/ui.test.cjs tests/ai/v2/ui-submit.test.cjs` を実行。ビルド成功、環境11件・UI59件の計70件合格、失敗・スキップ0。クラウド追加実測時の各配置SHAと、先行の回帰446件の対象SHAは上記のとおり。
+
+## 2026-12-09 永続計測・最終受入
+
+計測版7a9c3f7でPreview・Production各8要求、各16永続受領を全件照合。AI入口/countTokens/generateContent/DB取得/SQL試行が全て各0回。要求欠落・未終了・重複・連番不一致なし。正例では期待件数3/3/2/2/2を検出し、収集障害を0回に誤認しないことも確認。計測実装自己レビュー済み、最新回帰452件＋追加HTTP1件合格、build/JS構文合格、実AI生成0回。旧証跡は復元して保持。
+
+[正例](evidence/task-v2-13-audit-positive.json)、[クラウド各0回](evidence/task-v2-13-cloud-measurement.json)、[全回帰](evidence/task-v2-13-measured-regression-run.json)、[HTTP試験](evidence/task-v2-13-audit-http.tap)。実測区間・配置URL/SHA・要求一覧・boot/event ID・受領時刻はJSON参照。計測SQLはV2処理には含めず、別DB・別writerで永続化する。
+
+現行判定：正式57件の合格54、対象外3（45/47/A06）。ローカル単一プロセスの採用範囲で要件13章を充足し、TASK13完了。共有方式と保証対象外は05_submission.mdに維持する。GitHub CI/Vercel合格を確認し、全未解決スレッドへ根拠を返信、ドラフト解除。マージはしない。

@@ -1,0 +1,609 @@
+{
+  "recordedAt": "2026-12-08T22:53:14.812Z",
+  "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+  "status": "pass",
+  "sink": "Independent ai_v2_audit database, INSERT-only writer",
+  "results": [
+    {
+      "mode": "success",
+      "failed": false,
+      "queries": 1,
+      "started": 1,
+      "released": [
+        false
+      ]
+    },
+    {
+      "mode": "sdk-failure",
+      "failed": true,
+      "queries": 0,
+      "started": 0,
+      "released": []
+    },
+    {
+      "mode": "db-failure",
+      "failed": true,
+      "queries": 1,
+      "started": 1,
+      "released": [
+        false
+      ]
+    },
+    {
+      "mode": "collector-before",
+      "failed": true,
+      "queries": 0,
+      "started": 0,
+      "released": []
+    },
+    {
+      "mode": "collector-mid",
+      "failed": true,
+      "queries": 1,
+      "started": 1,
+      "released": [
+        true
+      ]
+    },
+    {
+      "mode": "zero",
+      "failed": false,
+      "queries": 0,
+      "started": 0,
+      "released": []
+    },
+    {
+      "mode": "zero",
+      "failed": false,
+      "queries": 0,
+      "started": 0,
+      "released": []
+    },
+    {
+      "mode": "zero",
+      "failed": false,
+      "queries": 0,
+      "started": 0,
+      "released": []
+    }
+  ],
+  "positive": {
+    "status": "complete",
+    "failures": [],
+    "requests": 3,
+    "events": 18,
+    "boots": [
+      "f96b327b-6049-4fb1-8314-549db310da5f",
+      "dfb5b5af-83f6-45d7-a279-e365b2ac6b5b",
+      "b754fa84-2bbf-42ab-a163-f62c9fc539b6"
+    ],
+    "totals": {
+      "ai.entry": 3,
+      "ai.countTokens": 3,
+      "ai.generateContent": 2,
+      "db.acquire": 2,
+      "db.query": 2
+    },
+    "zero": false
+  },
+  "zero": {
+    "status": "complete",
+    "failures": [],
+    "requests": 3,
+    "events": 6,
+    "boots": [
+      "2661ca96-8525-404c-8964-036210037289",
+      "9a734825-5018-4ad9-b17b-b96cee852d6c",
+      "c596b6a5-194e-42df-a245-f2ad615fcff3"
+    ],
+    "totals": {
+      "ai.entry": 0,
+      "ai.countTokens": 0,
+      "ai.generateContent": 0,
+      "db.acquire": 0,
+      "db.query": 0
+    },
+    "zero": true
+  },
+  "collectorFailures": {
+    "status": "invalid",
+    "failures": [
+      "missing receipt collector-before",
+      "missing receipt collector-mid",
+      "sequence/boot collector-mid",
+      "invalid event collector-mid",
+      "counter mismatch collector-mid"
+    ],
+    "requests": 2,
+    "events": 4,
+    "boots": [
+      "3752dc9b-29d0-42bd-9ca6-28d1a9b01900"
+    ],
+    "totals": {
+      "ai.entry": 0,
+      "ai.countTokens": 0,
+      "ai.generateContent": 0,
+      "db.acquire": 1,
+      "db.query": 1
+    },
+    "zero": false
+  },
+  "rows": [
+    {
+      "event": "9841b038-fd5f-4074-ac71-b16ea9e968f3",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "2e85bc89-62a1-4ce8-9fb6-8b0e0cf2a2ac",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "ai.entry",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "80ea9420-1342-4cd6-9878-3c8e6e860532",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "sdk-failure",
+      "boot": "dfb5b5af-83f6-45d7-a279-e365b2ac6b5b",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "5cc52e29-bd0e-48e0-a8ab-727c8755b68d",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 3,
+      "kind": "ai.countTokens",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "aef11a31-96fa-406f-9898-6209d4e5f333",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "sdk-failure",
+      "boot": "dfb5b5af-83f6-45d7-a279-e365b2ac6b5b",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "ai.entry",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "d4d4ce65-b9f7-4ddf-9fa6-969affe30163",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 4,
+      "kind": "ai.generateContent",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "2a3a013b-ea83-42ba-89ec-6cb1a3e0a22c",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 5,
+      "kind": "db.acquire",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "4638957a-ff93-45b8-a88d-c8211377ccd9",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "sdk-failure",
+      "boot": "dfb5b5af-83f6-45d7-a279-e365b2ac6b5b",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 3,
+      "kind": "ai.countTokens",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "7d029149-f957-40b8-b982-c9ecd1f1c0b4",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "ad93adf7-a231-499a-969c-1b9a9fbde477",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "sdk-failure",
+      "boot": "dfb5b5af-83f6-45d7-a279-e365b2ac6b5b",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 4,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "b21ea6ce-f1be-4154-8bb5-7cbc5a903231",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 6,
+      "kind": "db.query",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 1,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "210bb78d-1583-4b28-8700-1d8ed3ecd781",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "ai.entry",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "a692aade-273e-4dfb-9cba-244b71beebbd",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "success",
+      "boot": "f96b327b-6049-4fb1-8314-549db310da5f",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 7,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 1,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "0a0756fb-94c7-4dcd-9bfa-c952d8a07a76",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 3,
+      "kind": "ai.countTokens",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "5b4eff78-c604-404b-860f-90ec456efce3",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 4,
+      "kind": "ai.generateContent",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "4b846d12-5230-4711-9604-da59a18b9e86",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 5,
+      "kind": "db.acquire",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 0,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "a6a37304-38b4-4780-a9c9-11d11c88a6d9",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 6,
+      "kind": "db.query",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 1,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "38cbd46c-f273-49d4-a776-76b2941f25e9",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "collector-mid",
+      "boot": "3752dc9b-29d0-42bd-9ca6-28d1a9b01900",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "8de8fd72-4bd2-4205-b969-98d705d36cb0",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "db-failure",
+      "boot": "b754fa84-2bbf-42ab-a163-f62c9fc539b6",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 7,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 1,
+        "db.query": 1,
+        "db.acquire": 1,
+        "ai.countTokens": 1,
+        "ai.generateContent": 1
+      }
+    },
+    {
+      "event": "0cf736a2-89c6-4afb-b0aa-cfae48d97566",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "collector-mid",
+      "boot": "3752dc9b-29d0-42bd-9ca6-28d1a9b01900",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "db.acquire",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 1,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "dffaa443-24df-4668-abfa-f3333338e3a6",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "collector-mid",
+      "boot": "3752dc9b-29d0-42bd-9ca6-28d1a9b01900",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 3,
+      "kind": "db.query",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 1,
+        "db.acquire": 1,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "39e79e06-f5cf-481d-808d-ea2e49c18bcd",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "zero-one",
+      "boot": "2661ca96-8525-404c-8964-036210037289",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "b8a700b3-9526-4121-b536-f58402f7b397",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "collector-mid",
+      "boot": "3752dc9b-29d0-42bd-9ca6-28d1a9b01900",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 5,
+      "kind": "invalid",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 2,
+        "db.acquire": 1,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "e29d019f-032f-4e7b-8403-4c8f5d82ec9a",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "zero-one",
+      "boot": "2661ca96-8525-404c-8964-036210037289",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "d0631ddf-1717-457b-9cb8-eaa14f397dd1",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "zero-two",
+      "boot": "9a734825-5018-4ad9-b17b-b96cee852d6c",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "fc540a62-e68e-47cf-9a85-a95f12e893ce",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "zero-two",
+      "boot": "9a734825-5018-4ad9-b17b-b96cee852d6c",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "a96d2421-6e7f-455c-a3f2-da3dcd2668a8",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "restart",
+      "boot": "c596b6a5-194e-42df-a245-f2ad615fcff3",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 1,
+      "kind": "accepted",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    },
+    {
+      "event": "d2f9dc45-4260-4619-8dc3-59fb7cb51465",
+      "run": "positive-a971983d-3384-4d83-89a9-42d5da74e4cd",
+      "request": "restart",
+      "boot": "c596b6a5-194e-42df-a245-f2ad615fcff3",
+      "sha": "local",
+      "environment": "local",
+      "sequence": 2,
+      "kind": "finished",
+      "counts": {
+        "ai.entry": 0,
+        "db.query": 0,
+        "db.acquire": 0,
+        "ai.countTokens": 0,
+        "ai.generateContent": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "task": "TASK-V2-04",
+  "startedAt": "2026-12-08T22:53:39.724Z",
+  "checks": [
+    {
+      "name": "zero conversations: 200 with empty items",
+      "status": "pass"
+    },
+    {
+      "name": "same-title list: creation date DESC then BIGINT ID DESC",
+      "status": "pass"
+    },
+    {
+      "name": "A: exactly latest 20 of 21 same-time turns, stable descending order",
+      "status": "pass"
+    },
+    {
+      "name": "B: isolated history, no A or V1 rows",
+      "status": "pass"
+    },
+    {
+      "name": "existing fixture C: 200 with empty history",
+      "status": "pass"
+    },
+    {
+      "name": "invalid ID 400 without SQL; nonexistent valid ID 404",
+      "status": "pass"
+    },
+    {
+      "name": "active processing true, safely expired processing false; GET never clears tokens",
+      "status": "pass"
+    },
+    {
+      "name": "DB outages return distinct fixed 503, recover without treating error as empty",
+      "status": "pass"
+    },
+    {
+      "name": "GET SQL is read-only and counts remain A=21/B=1",
+      "status": "pass"
+    },
+    {
+      "name": "rollback removed fixtures; V1/TODO/products content hashes unchanged",
+      "status": "pass"
+    }
+  ],
+  "status": "pass",
+  "database": "ai_v2_development",
+  "baseCommit": "e25df2b40aa91483a50e99da2d71f9f5c38475e3",
+  "before": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtureIds": {
+    "A": "168",
+    "B": "169",
+    "C_empty": "170"
+  },
+  "listIds": [
+    "170",
+    "169",
+    "168"
+  ],
+  "aHistoryIds": [
+    "553",
+    "552",
+    "551",
+    "550",
+    "549",
+    "548",
+    "547",
+    "546",
+    "545",
+    "544",
+    "543",
+    "542",
+    "541",
+    "540",
+    "539",
+    "538",
+    "537",
+    "536",
+    "535",
+    "534"
+  ],
+  "apiQueryCount": 18,
+  "after": {
+    "ai_qa_logs": {
+      "count": 1,
+      "sha256": "9510377392f48558b3ed4df1672ba673f005aed2dab31a39d9da1a8c711e4bb8"
+    },
+    "todo_tasks": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "products": {
+      "count": 3,
+      "sha256": "607a0891b1e8eed3cee1a25fd1870a01216d5a406bda8e0ed9c58106b78ee4b6"
+    },
+    "ai_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_conversation_turns": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "finishedAt": "2026-12-08T22:53:46.414Z"
+}
