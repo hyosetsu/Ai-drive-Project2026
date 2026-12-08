@@ -1,0 +1,374 @@
+{
+  "recordedAt": "2026-12-08T16:21:25.105Z",
+  "testedCommit": "b4853019e4f60b5bd2d7285b341fe3b1378f9350",
+  "previewDeployment": "dpl_ZLUf84g6KMZP1fkfVzB3oh4rGeMZ",
+  "previewUrl": "https://ai-drive-project2026-68c7nh95q-hyosetsus-projects.vercel.app",
+  "authentication": "Existing temporary share link exchanged for cookie; credentials omitted",
+  "start": "2026-12-08T16:21:20.011Z",
+  "end": "2026-12-08T16:21:25.105Z",
+  "authStatus": 307,
+  "cookiePresent": true,
+  "observations": [
+    {
+      "method": "GET",
+      "path": "/api/ai/v2/conversations",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "bytes": 128
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "bytes": 128
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/v2/conversations/001/turns",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "bytes": 128
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/v2/unknown",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "bytes": 128
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/v2/conversations",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "saveState": "not_saved",
+      "bytes": 152
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/v2/conversations",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "saveState": "not_saved",
+      "bytes": 152
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "saveState": "not_saved",
+      "bytes": 152
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/v2/conversations/1/turns",
+      "status": 503,
+      "cacheControl": "no-store",
+      "code": "DEMO_DISABLED",
+      "saveState": "not_saved",
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/ai/v2/",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "bytes": 3552
+    },
+    {
+      "method": "GET",
+      "path": "/ai/v2/app.js",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "bytes": 17953
+    }
+  ],
+  "production": {
+    "path": "/ai/v2/",
+    "status": 404,
+    "statusInterpretation": "V2 absent, stop test not executable on current deployment"
+  },
+  "recordedOnJst": "2026-12-09",
+  "previewApiResult": "8/8 pass",
+  "browser": {
+    "status": "pass",
+    "method": "Authenticated in-app browser, existing share link",
+    "url": "https://ai-drive-project2026-68c7nh95q-hyosetsus-projects.vercel.app/ai/v2/",
+    "observedMessage": "現在AI機能は利用できません。",
+    "disabledControls": [
+      "new-conversation",
+      "conversations-reload",
+      "history-reload",
+      "prompt",
+      "question-submit"
+    ]
+  },
+  "cloudCounters": {
+    "status": "unverified",
+    "runtimeLogsRetrieved": true,
+    "window": {
+      "start": "2026-12-08T16:21:20.011Z",
+      "end": "2026-12-08T16:21:25.105Z"
+    },
+    "observedLogRecords": 3,
+    "observedMessage": "Legacy server listening...",
+    "reason": "Application has no AI/V2 DB call counters in runtime logs. Log absence does not establish zero calls."
+  },
+  "acceptance": {
+    "decision": "accept_for_existing_local_scope",
+    "basis": "requirements.md §12.1 developer policy management and existing DEC-V2-01/11/12",
+    "scope": "Local single process, shared conversations, fictional teaching data only",
+    "limitations": [
+      "No per-user access isolation",
+      "No long-term/large-scale operation guarantee",
+      "No recovery of unknown-save state after reload"
+    ],
+    "finalAcceptance": "pending_cloud_stop_verification"
+  },
+  "productionFollowup": {
+    "start": "2026-12-08T16:23:45.920Z",
+    "end": "2026-12-08T16:23:47.105Z",
+    "authStatus": 302,
+    "cookiePresent": true,
+    "observations": [
+      {
+        "method": "GET",
+        "path": "/api/ai/v2/conversations",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 625
+      },
+      {
+        "method": "GET",
+        "path": "/api/ai/v2/conversations/1/turns",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 637
+      },
+      {
+        "method": "GET",
+        "path": "/api/ai/v2/conversations/001/turns",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 639
+      },
+      {
+        "method": "GET",
+        "path": "/api/ai/v2/unknown",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 619
+      },
+      {
+        "method": "POST",
+        "path": "/api/ai/v2/conversations",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 625
+      },
+      {
+        "method": "POST",
+        "path": "/api/ai/v2/conversations",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 625
+      },
+      {
+        "method": "POST",
+        "path": "/api/ai/v2/conversations/1/turns",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 637
+      },
+      {
+        "method": "POST",
+        "path": "/api/ai/v2/conversations/1/turns",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 637
+      },
+      {
+        "method": "GET",
+        "path": "/ai/v2/",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 606
+      },
+      {
+        "method": "GET",
+        "path": "/ai/v2/app.js",
+        "status": 401,
+        "cacheControl": "no-store, max-age=0",
+        "code": "401",
+        "bytes": 612
+      }
+    ],
+    "production": {
+      "path": "/ai/v2/",
+      "status": 200
+    },
+    "testedCommit": "c074966009fd4e3302c994dd25db83299844d5c2",
+    "deploymentId": "dpl_HiaDxf3XBxF3XkaW91T2zhJWqp9p",
+    "target": "production",
+    "url": "https://ai-drive-project2026-n4ey2sik5-hyosetsus-projects.vercel.app",
+    "authorizedByUser": true,
+    "protectedDeploymentUrlResult": "Platform protection 401; not application stop proof",
+    "publicDomain": {
+      "start": "2026-12-08T16:24:01.830Z",
+      "end": "2026-12-08T16:24:05.279Z",
+      "authStatus": 0,
+      "cookiePresent": false,
+      "observations": [
+        {
+          "method": "GET",
+          "path": "/api/ai/v2/conversations",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "bytes": 128
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/v2/conversations/1/turns",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "bytes": 128
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/v2/conversations/001/turns",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "bytes": 128
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/v2/unknown",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "bytes": 128
+        },
+        {
+          "method": "POST",
+          "path": "/api/ai/v2/conversations",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "saveState": "not_saved",
+          "bytes": 152
+        },
+        {
+          "method": "POST",
+          "path": "/api/ai/v2/conversations",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "saveState": "not_saved",
+          "bytes": 152
+        },
+        {
+          "method": "POST",
+          "path": "/api/ai/v2/conversations/1/turns",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "saveState": "not_saved",
+          "bytes": 152
+        },
+        {
+          "method": "POST",
+          "path": "/api/ai/v2/conversations/1/turns",
+          "status": 503,
+          "cacheControl": "no-store",
+          "code": "DEMO_DISABLED",
+          "saveState": "not_saved",
+          "bytes": 152
+        },
+        {
+          "method": "GET",
+          "path": "/ai/v2/",
+          "status": 200,
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "bytes": 3552
+        },
+        {
+          "method": "GET",
+          "path": "/ai/v2/app.js",
+          "status": 200,
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "bytes": 17953
+        }
+      ],
+      "production": {
+        "path": "/ai/v2/",
+        "status": 200
+      },
+      "url": "https://ai-drive-project2026-nine.vercel.app"
+    },
+    "browser": {
+      "status": "pass",
+      "url": "https://ai-drive-project2026-nine.vercel.app/ai/v2/",
+      "message": "現在AI機能は利用できません。",
+      "inputAndSubmitDisabled": true
+    },
+    "result": "8/8 API stop checks pass; browser stop display pass",
+    "rollbackDeploymentId": "dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAV"
+  },
+  "localRerun": {
+    "build": "pass",
+    "environment": {
+      "passed": 11,
+      "failed": 0
+    },
+    "ui": {
+      "passed": 59,
+      "failed": 0
+    }
+  },
+  "remaining": [
+    "Cloud AI generation and V2 DB operation counts not directly measured"
+  ],
+  "reviewDisposition": [
+    {
+      "id": 4835771874,
+      "decision": "resolvable",
+      "basis": "entry dotenv import, build pass, environment 11/11 pass"
+    },
+    {
+      "id": 4835771883,
+      "decision": "resolvable",
+      "basis": "UI tests 59/59 pass including list failure recovery"
+    },
+    {
+      "id": 4843034481,
+      "decision": "resolvable",
+      "basis": "c074966 records b485301 build, environment/UI/regression results separately from historical tests"
+    },
+    {
+      "id": 4843034501,
+      "decision": "documentation_request_resolvable_with_operational_remainder",
+      "basis": "Required stop tests separated from optional normal flow; cloud counters still unverified"
+    }
+  ]
+}

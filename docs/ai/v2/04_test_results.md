@@ -698,3 +698,22 @@ GitHub Actionsは対象SHAの `pull_request` / `push` で実行を確認でき�
 ### 適用範囲と受入判断
 
 Preview正常系・複数実行単位は現行範囲では対象外。ローカル単一プロセス・利用者別分離なしの共有会話を今回の受入範囲として認める判断は保留。旧試験原本は未照合だが、2026-12-07に現行57件を正式採用し、39 REQ・6 ACとの対応を確認した。原本未照合だけではマージを保留せず、入手後に対応を追記する。[提出・レビュー資料](05_submission.md)
+
+
+## 2026-12-09 追加実測・受入判断
+
+通常のCodexタスクとして固定Preview（b485301、dpl_ZLUf84g6KMZP1fkfVzB3oh4rGeMZ）を認証付きで確認した。実測区間は2026-12-09 01:21:20～01:21:25 JST。API GET 4件と、両POSTの正常本文・不正JSONの4件は全8件503／DEMO_DISABLED／no-store。POSTはsaveState=not_saved。認証済みブラウザで「現在AI機能は利用できません。」と質問入力・送信等の無効状態を確認した。HTML・JSは200だがCache-Controlはpublic, max-age=0, must-revalidateだった。APIのno-storeと区別する。
+
+同一区間のVercel実行ログを取得し、起動メッセージ3件を確認した。AI生成・V2 DB処理のカウンターは実装されておらず、クラウド側の各0回は未証明。ログに呼出記録がないことを0回の証明にはしない。Productionの/ai/v2/は404で、現在配置でのV2停止試験は実施不能。本番配置の承認を確認中。
+
+要件12.1の開発者による方針管理とDEC-V2-01／11／12に基づき、ローカル単一プロセス・共有会話・授業用架空データの既存利用範囲を技術的に受入可能と判断した。根拠は記録済みの回帰446件と保証範囲の開示。利用者別分離、長期大規模運用、再読み込み後の保存結果不明状態復元は保証範囲外。一般公開・利用者別分離を採用する場合は要件見直しが必要。クラウド停止の残件があるため全体の最終受入は保留。
+
+証跡は[evidence/task-v2-13-cloud-followup.json](evidence/task-v2-13-cloud-followup.json)。この節は上記の認証後Preview POST・画面表示の未確認、および採用範囲の判断保留を更新する。過去の実測記録は履歴として保持する。
+
+### 許可後のProduction停止実測
+
+利用者が本番配置・停止試験を明示許可したため、c074966をProductionへ配置した。配置IDはdpl_HiaDxf3XBxF3XkaW91T2zhJWqp9p、固定URLはhttps://ai-drive-project2026-n4ey2sik5-hyosetsus-projects.vercel.app。Vercel READYとGit SHA一致を確認。公開ドメインhttps://ai-drive-project2026-nine.vercel.appで2026-12-09 01:24:01～01:24:05 JSTにAPI停止8件すべて503／DEMO_DISABLED／no-store、両POSTはnot_savedを確認した。ブラウザで停止表示・質問入力と送信の無効状態を確認した。固定配置URLの保護境界401は別途観測し、アプリ停止合格の根拠にはしていない。旧配置dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAVを復旧参照先として記録する。
+
+この追加実測でProduction未配置・停止未確認を解消した。ローカルbuild、環境試験11件、UI試験59件も今回再実行して全件合格。回帰446件はc074966に記録済みの過去実測であり今回再実行したとは扱わない。レビュースレッド4件の解決可否と根拠は追加証跡JSONのreviewDispositionに記録した。
+
+残件はクラウド側のAI生成・V2 DB処理各0回の直接計測。現配置にカウンターがなく、取得できた実行ログだけでは確定できない。直接計測にはAI／DB処理入口の計測実装とその配置、または同一試験区間を特定できる外部サービス側の計測が必要。最終受入はこの残件により保留。
