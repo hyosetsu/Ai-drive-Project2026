@@ -95,7 +95,7 @@
   "production": {
     "path": "/ai/v2/",
     "status": 404,
-    "statusInterpretation": "V2 absent, stop test not executable on current deployment"
+    "statusInterpretation": "Historical pre-promotion observation: V2 absent on the production deployment at the time of the Preview test"
   },
   "recordedOnJst": "2026-12-09",
   "previewApiResult": "8/8 pass",
@@ -132,7 +132,7 @@
       "No long-term/large-scale operation guarantee",
       "No recovery of unknown-save state after reload"
     ],
-    "finalAcceptance": "pending_cloud_stop_verification"
+    "finalAcceptance": "pending_cloud_call_counts"
   },
   "productionFollowup": {
     "start": "2026-12-08T16:23:45.920Z",
@@ -367,8 +367,8 @@
     },
     {
       "id": 4843034501,
-      "decision": "documentation_request_resolvable_with_operational_remainder",
-      "basis": "Required stop tests separated from optional normal flow; cloud counters still unverified"
+      "decision": "pending_cloud_call_counts",
+      "basis": "Authenticated Preview and public Production stop responses and browser displays pass; existing local scope accepted; cloud call counts remain unverified"
     }
   ]
 }

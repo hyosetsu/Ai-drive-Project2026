@@ -597,7 +597,7 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 再現：`node scripts/ai/v2/run-task12-local.cjs`（隔離DB用.envが必要）、`node --use-system-ca scripts/ai/v2/check-task12-protection.cjs`。後者は記録した固定PreviewとブランチURLの未認証境界を調べる。初回はNodeの証明書検証で中断したためWindows証明書ストアを使用し、TLS検証は無効化していない。POST保護の期待値を実際の401へ修正後、全10件合格。
 
-必須の停止確認では、認証後Preview POSTとクラウドAI／DB呼出回数が未計測で、ProductionもV2未配置。ローカルの0回と旧配置の未認証POST 401はそれぞれ観測済み。正式ID43・44・46・A03は一部合格を維持する。45・47・A06のPreview正常系に関する確認は、DEC-V2-11に従い現行範囲では対象外。最新配置の実測と残件は末尾の「クラウド停止の必須残件」を参照。
+TASK12時点では認証後Preview POSTとクラウドAI／DB呼出回数が未計測で、ProductionもV2未配置だった。ローカルの0回と旧配置の未認証POST 401を観測し、正式ID43・44・46・A03は当時一部合格とした。45・47・A06のPreview正常系はDEC-V2-11に従い現行範囲では対象外。後続の停止実測と現行判定は末尾の「2026-12-09 追加実測・受入判断」を参照。
 
 ## 現行V2試験の記録表
 
@@ -648,15 +648,15 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 | TEST-DRAFT-40 | L/U | 24、25、28 | FK・同時刻順序・保存件数 | 孤立なし・安定・削除なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) schema・reads・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-41 | L/U | 30 | SQLインジェクション・XSS | 不正操作・実行なし | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-42 | L/U | 31、32 | 秘密値・配信・ログ・保存領域、復元と停止後取得 | 露出・古い応答混入なし・no-store・停止時消去 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow・unit | 合格（ローカル適用範囲） |
-| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
-| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
-| TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json)・[停止時の未認証保護実測](evidence/task-v2-12-protection-after.json) | 正常系は適用対象外。停止の認証後POSTは43・44・46・A03の必須残件 |
-| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
+| TEST-DRAFT-43 | E | 35、38 | Production条件・許可trueで全4 APIと未定義APIを確認 | 全API503・AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答は合格。クラウドAI／V2 DB各0回の実測待ち |
+| TEST-DRAFT-44 | E | 36、38 | 未設定/空/false/対象外、初期画面と停止後画面を確認 | 全API503・停止画面 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 停止応答・画面は追加実測で確認済み |
+| TEST-DRAFT-45 | P（正常系は採用時）/E（停止） | 37 | Preview認証保護 | 未認証拒否・許可利用者のみ | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json)・[停止時の未認証保護実測](evidence/task-v2-12-protection-after.json)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 正常系は対象外。停止時の未認証拒否と認証後POSTの応答は確認済み |
+| TEST-DRAFT-46 | E | 38 | 停止条件で不正JSON・不正ID・未知ルートを送る | 本文解析前503 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | 不正JSON・不正ID・未知APIの503を追加実測で確認済み |
 | TEST-DRAFT-47 | P（採用時） | 20、33、37 | 複数実行単位の排他 | 同時実行防止・安全復旧 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
 | TEST-DRAFT-48 | L/U | 27、34、39 | V2正常/異常/停止後にV1質問・履歴、TOP、TODO CRUD、DB確認、サンプルを再試験 | V1・TOP・TODO等維持 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A01 | L/U | 08、20、26 | 先行処理COMMIT後に追加質問 | 直前の保存済み往復がcontentsに含まれる | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A02 | L/U | 17、19、20、33 | ブラウザ待機終了後も先行処理を継続 | 同一会話の後続POSTは409、AI追加0回 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) concurrency | 合格（ローカル適用範囲） |
-| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap) | 一部合格（TASK12確認済み。Production未配置／認証後Preview POST未実測） |
+| TEST-DRAFT-A03 | E/P（有効化は採用時） | 36、37、38 | 未保護・保護未確認Preview | 有効化不可、アプリ到達時503、AI/DB0回 | [TASK11](evidence/task-v2-11-matrix.json)・[TASK12配置](evidence/task-v2-12-deployed.json)・[環境](evidence/task-v2-12-environment.tap)・[追加実測](evidence/task-v2-13-cloud-followup.json) | アプリ到達時の停止応答は確認済み。クラウドAI／V2 DB各0回の実測待ち |
 | TEST-DRAFT-A04 | L/U | 13、16、21 | 入力不正・AI障害・保存失敗確定後に修正送信 | 入力保持・修正後に通常送信可能 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) unit・full-flow | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A05 | L/U | 16、22、33 | 初回質問の期限前後を個別検証 | 期限後の新規保存開始なし、期限内開始の保存完了は許容 | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) initial・unit | 合格（ローカル適用範囲） |
 | TEST-DRAFT-A06 | E/P（有効化は採用時） | 35～38 | Preview保護確認→許可、停止反映→保護変更 | 順序違反では有効化・保護解除を行わない | [TASK-V2-11対応表](evidence/task-v2-11-matrix.json) DEC-V2-11 | 適用対象外（未実施・有効化なし） |
@@ -668,7 +668,7 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 2026-12-08の初回自己レビュー（`a8f6735`）では、要件13章の全20項目を[提出・レビュー資料](05_submission.md)に照合し、build・JS構文・差分・秘密値検査を実施した。この時点のTASK11 433件とTASK12 371件はそれぞれ当時の実測。以降のPRレビューを受けた2件の修正とその検証は次節に記録する。
 
-**最終判定は保留。** 要件13.3の必須停止確認と採用範囲の受入判断が残る。正式57件の判定は合格50・一部合格4・対象外3。TASK12操作5はProductionへの新規配置を要求しておらず、停止実測は別途許可された公開工程で行う。
+初回レビュー時点の判定は保留で、正式57件の内訳は合格50・一部合格4・対象外3だった。追加実測で確認済みとなった停止応答・画面・利用範囲と、現在の最終受入の残件は末尾に記録する。
 
 提出先：[日本語ドラフトPR #9](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9)。作成時draft=true／open／merged=falseを確認。提出資料は855058eと後続のPRリンク記録コミットに保存。
 
@@ -689,31 +689,33 @@ Remove-Item Env:AI_V2_DB_TEST_ENABLED
 
 GitHub Actionsは対象SHAの `pull_request` / `push` で実行を確認できず、ワークフロー実行URLはなし。同じSHAでVercelのステータスは成功。[PRのチェック](https://github.com/hyosetsu/Ai-drive-Project2026/pull/9/checks)・[Vercelのビルド・配置](https://vercel.com/hyosetsus-projects/ai-drive-project2026/ZLUf84g6KMZP1fkfVzB3oh4rGeMZ)
 
-### クラウド停止の必須残件
+### 追加実測前の判定（履歴）
 
-- **Production。** 現在の配置は `68593ce`。公開V2画面の404を再確認した。許可済み公開工程でV2入り配置のSHA・URLを固定し、全4 API、不正JSON・不正ID・未知APIの503／`DEMO_DISABLED`／`no-store` と、アクセス可能な画面の停止表示を確認する。
-- **Preview。** 固定配置 `b485301` で、認証付きの一覧GET・履歴GET・不正ID GET・未知API GETは4件とも503／`DEMO_DISABLED`／`no-store`。画面HTMLは200。公開設定を変更せず、利用できた認証付きコネクターはGETのみ。両POSTの正常本文・不正JSONと認証済み画面での停止表示は未実施。旧配置 `038c7bd` の未認証POST 401は保護境界の観測。
-- **クラウドAI／DB。** 停止試験と同じ測定区間でAI生成・V2 DB処理が各0回であることをクラウド側で確認する。現時点では直接計測なし。ローカルの0回は環境試験に記録。
+- **Production。** 当時の配置 `68593ce` では公開V2画面が404で、停止試験を実施できなかった。
+- **Preview。** 固定配置 `b485301` で認証付きGET 4件の停止応答と画面HTML 200を確認した。この段階ではコネクター経由のGETのみで、認証後POSTとブラウザの停止表示は未実施だった。
+- **クラウドAI／DB・採用範囲。** クラウド側の直接計測は未取得で、既存ローカル範囲の受入判断も当時は保留だった。
 
-### 適用範囲と受入判断
+### 適用条件
 
-Preview正常系・複数実行単位は現行範囲では対象外。ローカル単一プロセス・利用者別分離なしの共有会話を今回の受入範囲として認める判断は保留。旧試験原本は未照合だが、2026-12-07に現行57件を正式採用し、39 REQ・6 ACとの対応を確認した。原本未照合だけではマージを保留せず、入手後に対応を追記する。[提出・レビュー資料](05_submission.md)
+Preview正常系・複数実行単位は現行範囲では対象外。旧試験原本は未照合だが、2026-12-07に現行57件を正式採用し、39 REQ・6 ACとの対応を確認した。原本未照合だけではマージを保留せず、入手後に対応を追記する。[提出・レビュー資料](05_submission.md)
 
 
 ## 2026-12-09 追加実測・受入判断
 
 通常のCodexタスクとして固定Preview（b485301、dpl_ZLUf84g6KMZP1fkfVzB3oh4rGeMZ）を認証付きで確認した。実測区間は2026-12-09 01:21:20～01:21:25 JST。API GET 4件と、両POSTの正常本文・不正JSONの4件は全8件503／DEMO_DISABLED／no-store。POSTはsaveState=not_saved。認証済みブラウザで「現在AI機能は利用できません。」と質問入力・送信等の無効状態を確認した。HTML・JSは200だがCache-Controlはpublic, max-age=0, must-revalidateだった。APIのno-storeと区別する。
 
-同一区間のVercel実行ログを取得し、起動メッセージ3件を確認した。AI生成・V2 DB処理のカウンターは実装されておらず、クラウド側の各0回は未証明。ログに呼出記録がないことを0回の証明にはしない。Productionの/ai/v2/は404で、現在配置でのV2停止試験は実施不能。本番配置の承認を確認中。
+同一区間のVercel実行ログでは起動メッセージ3件を観測した。クラウド側のAI生成・V2 DB処理の回数は未計測。Preview計測時点の旧Production配置 `68593ce` では `/ai/v2/` が404だった。
 
 要件12.1の開発者による方針管理とDEC-V2-01／11／12に基づき、ローカル単一プロセス・共有会話・授業用架空データの既存利用範囲を技術的に受入可能と判断した。根拠は記録済みの回帰446件と保証範囲の開示。利用者別分離、長期大規模運用、再読み込み後の保存結果不明状態復元は保証範囲外。一般公開・利用者別分離を採用する場合は要件見直しが必要。クラウド停止の残件があるため全体の最終受入は保留。
 
-証跡は[evidence/task-v2-13-cloud-followup.json](evidence/task-v2-13-cloud-followup.json)。この節は上記の認証後Preview POST・画面表示の未確認、および採用範囲の判断保留を更新する。過去の実測記録は履歴として保持する。
+証跡は[evidence/task-v2-13-cloud-followup.json](evidence/task-v2-13-cloud-followup.json)。
 
 ### 許可後のProduction停止実測
 
 利用者が本番配置・停止試験を明示許可したため、c074966をProductionへ配置した。配置IDはdpl_HiaDxf3XBxF3XkaW91T2zhJWqp9p、固定URLはhttps://ai-drive-project2026-n4ey2sik5-hyosetsus-projects.vercel.app。Vercel READYとGit SHA一致を確認。公開ドメインhttps://ai-drive-project2026-nine.vercel.appで2026-12-09 01:24:01～01:24:05 JSTにAPI停止8件すべて503／DEMO_DISABLED／no-store、両POSTはnot_savedを確認した。ブラウザで停止表示・質問入力と送信の無効状態を確認した。固定配置URLの保護境界401は別途観測し、アプリ停止合格の根拠にはしていない。旧配置dpl_Cdhe58yk9KUMzo3snH9qRiGeEmAVを復旧参照先として記録する。
 
-この追加実測でProduction未配置・停止未確認を解消した。ローカルbuild、環境試験11件、UI試験59件も今回再実行して全件合格。回帰446件はc074966に記録済みの過去実測であり今回再実行したとは扱わない。レビュースレッド4件の解決可否と根拠は追加証跡JSONのreviewDispositionに記録した。
+この追加実測時のローカル再実行ではbuild、環境試験11件、UI試験59件が合格した。回帰446件は `b485301` を対象とした先行実測。
 
-残件はクラウド側のAI生成・V2 DB処理各0回の直接計測。現配置にカウンターがなく、取得できた実行ログだけでは確定できない。直接計測にはAI／DB処理入口の計測実装とその配置、または同一試験区間を特定できる外部サービス側の計測が必要。最終受入はこの残件により保留。
+**現行判定。** 認証済みPreviewとProduction公開ドメインは各8件のAPI停止とブラウザの停止表示に合格。既存のローカル単一プロセス・共有会話・授業用架空データの範囲は技術的に受入済み。最終受入は両環境でのAI生成・V2 DB処理各0回の直接計測待ち。[計測と証跡の判定条件](05_submission.md#クラウド呼出0回の判定条件)
+
+提出記録の更新時に `fcdae2c` を基準として `npm run build` と `node --test tests/ai/v2/environment-stop.test.cjs tests/ai/v2/ui.test.cjs tests/ai/v2/ui-submit.test.cjs` を実行。ビルド成功、環境11件・UI59件の計70件合格、失敗・スキップ0。クラウド追加実測時の各配置SHAと、先行の回帰446件の対象SHAは上記のとおり。
