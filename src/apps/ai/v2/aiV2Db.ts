@@ -1,10 +1,12 @@
+import { auditOperation } from './aiV2Audit';
 import type { Pool, PoolClient, QueryResultRow, QueryResult, QueryConfig } from 'pg';
 
 export const V2_DB_LIMITS = { connectionMs: 3000, statementMs: 3000, lockMs: 1000, driverMs: 4000, idleTransactionMs: 5000, leaseMarginMs: 250 } as const;
 
 export function getV2Pool(): Pool { return (require('../../../../db') as { pool: Pool }).pool; }
 
-export function acquireV2Client(): Promise<PoolClient> {
+export async function acquireV2Client(): Promise<PoolClient> {
+  await auditOperation('db.acquire');
   return new Promise((resolve, reject) => {
     let settled = false;
     const timer = setTimeout(() => { settled = true; reject(new Error('V2 connection wait exceeded')); }, V2_DB_LIMITS.connectionMs);
@@ -15,8 +17,9 @@ export function acquireV2Client(): Promise<PoolClient> {
   });
 }
 
-export function queryV2<T extends QueryResultRow = QueryResultRow>(client: PoolClient, text: string, values: unknown[] = []): Promise<QueryResult<T>> {
+export async function queryV2<T extends QueryResultRow = QueryResultRow>(client: PoolClient, text: string, values: unknown[] = []): Promise<QueryResult<T>> {
   const config: QueryConfig & { query_timeout: number } = { text, values, query_timeout: V2_DB_LIMITS.driverMs };
+  await auditOperation('db.query');
   return client.query<T>(config);
 }
 

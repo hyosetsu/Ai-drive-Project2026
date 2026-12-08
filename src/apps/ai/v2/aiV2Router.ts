@@ -1,3 +1,4 @@
+import { aiV2AuditContext } from './aiV2Audit';
 import express, { Router } from 'express';
 import { aiV2ListConversations, aiV2ListTurns, createInitialConversationHandler } from './aiV2Controller';
 import type { InitialConversationDependencies } from './aiV2Controller';
@@ -10,6 +11,7 @@ import { aiV2ValidateId, aiV2ValidatePrompt } from './aiV2Validation';
 export function createAiV2Router(initialDependencies: Partial<InitialConversationDependencies> = {}, additionalDependencies: Partial<AdditionalConversationDependencies> = {}) {
   const aiV2Router = Router();
   aiV2Router.use(aiV2RequestContext);
+  aiV2Router.use(aiV2AuditContext);
   aiV2Router.use(aiV2DemoGate);
   aiV2Router.use(aiV2EncodingGuard);
   aiV2Router.use(aiV2ContentTypeGuard);

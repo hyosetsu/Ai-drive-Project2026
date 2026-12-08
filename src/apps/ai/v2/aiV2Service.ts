@@ -1,3 +1,4 @@
+import { auditOperation } from './aiV2Audit';
 import { isValidConversationId, validatePromptBody } from './aiV2Validation';
 import type { ContextTurn } from './aiV2Model';
 
@@ -54,6 +55,7 @@ export async function generateAdditionalAnswer(conversationId: string, prompt: s
 
 // Provider loading occurs only after gate and input/context validation.
 export const generateAiV2Answer: AiV2Generator = async (contents, options) => {
+  await auditOperation('ai.entry');
   const { createGeminiV2Generator } = await import('./aiV2Gemini');
   return createGeminiV2Generator()(contents, options);
 };

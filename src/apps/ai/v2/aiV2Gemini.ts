@@ -1,3 +1,4 @@
+import { auditOperation } from './aiV2Audit';
 import type { GoogleGenAI } from '@google/genai';
 import { AiV2GenerationError, isPersistableAnswer } from './aiV2Service';
 import type { AiV2Generator } from './aiV2Service';
@@ -37,11 +38,13 @@ export function createGeminiV2Generator(getClient = createV2GeminiClient): AiV2G
           if (abort.signal.aborted || ms <= 0) throw new AiV2GenerationError('timeout');
           return Math.max(1, Math.floor(ms));
         };
+        await auditOperation('ai.countTokens');
         const counted = await client.models.countTokens({ model: V2_GEMINI.model, contents,
           config: { abortSignal: abort.signal, httpOptions: { timeout: remaining(), retryOptions: { attempts: 1 } } } });
         remaining();
         if (!Number.isSafeInteger(counted.totalTokens) || counted.totalTokens! < 0) throw new AiV2GenerationError('unavailable');
         if (counted.totalTokens! > V2_GEMINI.inputTokens) throw new AiV2BudgetError('input');
+        await auditOperation('ai.generateContent');
         const response = await client.models.generateContent({ model: V2_GEMINI.model, contents,
           config: { abortSignal: abort.signal, httpOptions: { timeout: remaining(), retryOptions: { attempts: 1 } },
             automaticContinuation: false, candidateCount: 1, maxOutputTokens: V2_GEMINI.outputTokens } });
