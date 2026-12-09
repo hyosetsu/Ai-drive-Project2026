@@ -2,8 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter, once } = require('node:events');
-const { createServer } = require('node:http');
-const express = require('express');
+const { createServer, Server } = require('node:http');
 
 test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages after V2 failures',async t=>{
   Object.assign(process.env,{DATABASE_URL:'postgresql://fixture@127.0.0.1:1/unused',NODE_ENV:'development',
@@ -36,9 +35,12 @@ test('compiled entry isolates V2 and preserves V1, TOP, TODO CRUD and DB pages a
   process.env.GOOGLE_GEMINI_BASE_URL='http://127.0.0.1:'+gemini.address().port;
   let server;
   t.after(async()=>{if(server)await new Promise(resolve=>server.close(resolve));await new Promise(resolve=>gemini.close(resolve));await pool.end();});
-  const listen=express.application.listen;
-  express.application.listen=function(_port,callback){server=listen.call(this,0,'127.0.0.1',callback);return server;};
-  try{require('../../../dist/index.js');}finally{express.application.listen=listen;}
+  const listen=Server.prototype.listen;
+  Server.prototype.listen = function (_port, _host, callback) {
+    server = listen.call(this, 0, '127.0.0.1', callback);
+    return server;
+  };
+  try{require('../../../dist/index.js');}finally{Server.prototype.listen=listen;}
   await once(server,'listening');
   const send=async(path,method='GET',body)=>{
     const r=await fetch('http://127.0.0.1:'+server.address().port+path,{method,

@@ -1,14 +1,23 @@
 import 'dotenv/config';
+import { createServer } from 'node:http';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { aiV2Router } from './src/apps/ai/v2/aiV2Router';
+import { createChatRouter } from './src/apps/chat/chatRouter';
+import { attachChat } from './src/apps/chat/chatService';
 
 // A stopped V2 deployment needs neither DB configuration nor legacy app modules.
 // Data routes still use the same shared pool and routers when requested.
 const getPool = () => (require('./db') as typeof import('./db')).pool;
 
 const app = express(); // Expressアプリケーションを作成
-const port: number = 3000; // ローカルで使用するポート番号
+const port = Number(process.env.PORT ?? '3000');
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('Invalid PORT');
+}
+
+let chatEnabled = process.env.CHAT_ENABLED === 'true';
+const isChatEnabled = () => chatEnabled;
 
 // AI APIは既存の本文解析・静的配信より前に登録する。
 app.use('/api/ai/v2', aiV2Router);
@@ -33,10 +42,11 @@ app.get(['/ai', '/ai/'], (_req: Request, res: Response): void => {
 // ------------------------------
 // Expressの基本設定
 // ------------------------------
-app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
-app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
+app.use(createChatRouter(isChatEnabled));
+app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
+app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
 
 // ------------------------------
 // ルーティング
@@ -133,6 +143,28 @@ app.use((req, res, next) => {
 // サーバー起動
 // ------------------------------
 
-app.listen(port, (): void => {
+const allowedOrigins = new Set(
+  (process.env.CHAT_ALLOWED_ORIGINS ?? `http://localhost:${port},http://127.0.0.1:${port}`)
+    .split(',').map(origin => origin.trim()).filter(Boolean),
+);
+const httpServer = createServer(app);
+const io = attachChat(httpServer, isChatEnabled, allowedOrigins);
+
+let shuttingDown = false;
+function shutdown(): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  chatEnabled = false;
+
+  // Socket.IO closes both active WebSockets and its attached HTTP server.
+  void io.close().catch(() => {
+    console.error('Server shutdown failed');
+    process.exitCode = 1;
+  });
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+httpServer.listen(port, '127.0.0.1', (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });

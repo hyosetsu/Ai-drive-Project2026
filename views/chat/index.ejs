@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>チャット</title>
+  <% if (enabled) { %>
+    <script defer src="/socket.io/socket.io.js"></script>
+    <script defer src="/chat/chat.js"></script>
+  <% } %>
+</head>
+<body>
+  <main>
+    <h1>チャット</h1>
+    <p id="chat-status" role="status"><%= enabled ? '接続待ち' : '現在利用できません' %></p>
+  </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {once}=require('node:events'),{createHash}=require('node:crypto'),{Client}=require('pg'),express=require('express');
+const {once}=require('node:events'),{createHash}=require('node:crypto'),{Client}=require('pg'),{Server}=require('node:http');
 const {screen}=require('./ui-fixture.cjs');require('dotenv').config({quiet:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async check=>{const end=Date.now()+15000;while(!check()){if(Date.now()>end)throw Error('UI verification deadline');await wait(20);}};
@@ -28,8 +28,12 @@ test('TASK-V2-11 compiled app, UI, isolated DB and existing app regressions',{
     v2.generateAiV2Answer=async(contents,options)=>{calls.push(structuredClone(contents));return generate(contents,options);};
     Object.assign(process.env,{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'true',AI_DEMO_ENABLED:'true'});for(const key of Object.keys(process.env))if(key.startsWith('VERCEL'))delete process.env[key];
     console.error=(...args)=>errors.push(args.length);
-    const listen=express.application.listen;express.application.listen=function(_port,callback){server=listen.call(this,0,'127.0.0.1',callback);return server;};
-    try{require('../../../dist/index.js');}finally{express.application.listen=listen;}
+    const listen = Server.prototype.listen;
+    Server.prototype.listen = function (_port, _host, callback) {
+      server = listen.call(this, 0, '127.0.0.1', callback);
+      return server;
+    };
+    try{require('../../../dist/index.js');}finally{Server.prototype.listen=listen;}
     await once(server,'listening');const origin='http://127.0.0.1:'+server.address().port,root='/api/ai/v2/conversations';
     const capture=async(path,options={})=>{
       const response=await fetch(origin+path,{...options,signal:options.signal??AbortSignal.timeout(15000)});
