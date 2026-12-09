@@ -11,6 +11,7 @@ const messages = {
   ROOM_UNAVAILABLE: 'チャットに接続できません。時間をおいて再入室してください',
   SEAT_EXPIRED: '入室の有効期限が切れました。再入室してください',
   HISTORY_UNAVAILABLE: '履歴を読み込めません。再入室してください',
+  SYNC_UNAVAILABLE: '新着の受信を確認できません。再入室してください',
   RATE_LIMITED: '投稿は1秒に1件までです',
   BUSY: '処理中です。少し待ってからお試しください',
   SAVE_FAILED: '投稿を保存できませんでした',

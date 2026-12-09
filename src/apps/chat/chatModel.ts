@@ -197,9 +197,10 @@ export async function renewSeats(seats: readonly Seat[]): Promise<SeatRenewal[]>
 export async function readRoomChanges(subscriptions: readonly SeatSubscription[], renew: boolean): Promise<{
   authorized: AuthorizedSeat[];
   messages: Message[];
+  watermark: string;
 }> {
   const owners = serializeOwners(subscriptions.map(subscription => subscription.seat));
-  return withRoomTx(async query => {
+  return withRoomTx(async (query, watermark) => {
     const renewedTokens = renew ? new Set((await renewInTx(query, owners)).map(seat => seat.ownerToken)) : undefined;
     const result = await query<AuthorizedSeat>(
       `WITH lease AS (SELECT clock_timestamp() AS db_now), expired AS (
@@ -222,7 +223,7 @@ export async function readRoomChanges(subscriptions: readonly SeatSubscription[]
       }
     }
     const messages = cursor === undefined ? [] : await readMessagesAfter(query, String(cursor));
-    return { authorized, messages };
+    return { authorized, messages, watermark };
   });
 }
 

@@ -954,6 +954,8 @@ curl.exe -i http://localhost:3001/api/chat/status
 
 両サーバーのログに異なるinstance_id、別のPID・ポートを記録。チャット用DBが同じことを秘密値を出さずに確認。ブラウザAを http://localhost:3000/chat、Bを http://localhost:3001/chat へ接続する。複数ターミナルで.envを競合編集しない。
 
+自動試験はB-4とC-4の検証用DB・Chrome設定を共用する。ビルド後に `npx tsx tests/chat/multi.check.ts` を実行すると、ポート33212・33213で別PIDのサーバーを起動する。`node tests/chat/regression.check.cjs` はポート33214で既存機能と停止状態を再確認する。検証DBのチャットデータを空にし、他の試験と順番に実行する。
+
 ### E-3. 2台での確認・期待結果
 
 | 操作 | 期待結果 |

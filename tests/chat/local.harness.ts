@@ -58,15 +58,28 @@ async function devtools(url: string) {
 
 export type ChatTab = Awaited<ReturnType<typeof devtools>>;
 type StoredMessage = { id: string; seq: string; userName: string; comment: string; createdAt: Date };
+export type SyncSample = {
+  seats: number; renew: boolean; begins: number; commits: number; locks: number; authorizations: number;
+  updates: number; differences: number; poolMs: number; lockMs: number; elapsedMs: number;
+};
+type FixtureStats = { syncs: number; renewals: number; samples?: SyncSample[]; standaloneRenewals?: number };
+export type LocalServer = {
+  origin: string;
+  pid: number;
+  command(message: string): Promise<FixtureStats>;
+  log(): string;
+  forceStop(): Promise<void>;
+};
 export type LocalChat = {
   observer: Client;
   marker: string;
   origin: string;
-  open(route: string, script?: string): Promise<ChatTab>;
+  open(route: string, script?: string, server?: LocalServer): Promise<ChatTab>;
   seats(): Promise<number>;
   contents(): Promise<StoredMessage[]>;
-  command(message: string): Promise<{ syncs: number; renewals: number }>;
+  command(message: string): Promise<FixtureStats>;
   log(): string;
+  servers: LocalServer[];
 };
 
 export const status = (tab: ChatTab) => tab.evaluate<string>("document.querySelector('#chat-status')?.textContent");
@@ -80,7 +93,7 @@ export const submit = (tab: ChatTab, marker: string, comment: string) => tab.eva
   document.querySelector('#comment').value = ${JSON.stringify(comment)};
   document.querySelector('#chat-form').requestSubmit();
 })()`);
-export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): Promise<void> {
+export async function withLocalChat(check: (chat: LocalChat) => Promise<void>, ports = [33212]): Promise<void> {
   const { DATABASE_URL, CHAT_TEST_DATABASE, CHAT_TEST_HOST } = process.env;
   assert.ok(DATABASE_URL && CHAT_TEST_DATABASE && CHAT_TEST_HOST);
   const url = new URL(DATABASE_URL);
@@ -90,9 +103,8 @@ export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): 
 
   const observer = new Client({ connectionString: DATABASE_URL, connectionTimeoutMillis: 10000, query_timeout: 10000 });
   const marker = `chat-ui-${randomUUID().slice(0, 13)}`;
-  const port = 33212;
-  const origin = `http://127.0.0.1:${port}`;
-  let app: ChildProcess | undefined;
+  const apps: ChildProcess[] = [];
+  const forcedInstances = new Set<string>();
   let chrome: ChildProcess | undefined;
   let profile: string | undefined;
   let fixtureStarted = false;
@@ -107,11 +119,42 @@ export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): 
        FROM public.chat_messages ORDER BY room_seq`,
     )).rows;
   }
-  async function command(message: string): Promise<{ syncs: number; renewals: number }> {
-    assert.ok(app?.connected);
-    const reply = once(app, 'message', { signal: AbortSignal.timeout(5000) });
-    app.send(message);
-    return (await reply)[0];
+  async function startServer(port: number): Promise<LocalServer> {
+    const origin = `http://127.0.0.1:${port}`;
+    const app = fork(path.resolve('tests/chat/local.fixture.cjs'), [], {
+      execArgv: [], stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true,
+      env: {
+        ...process.env, PORT: String(port), CHAT_ENABLED: 'true', CHAT_ALLOWED_ORIGINS: origin,
+        AI_DEMO_ENABLED: 'false', AI_V2_DEMO_ENABLED: 'false', NODE_USE_SYSTEM_CA: '1',
+      },
+    });
+    apps.push(app);
+    let log = '';
+    app.stdout?.on('data', data => { log += String(data); });
+    app.stderr?.on('data', data => { log += String(data); });
+    await until('app listen', async () => {
+      assert.equal(app.exitCode, null, 'Test server exited');
+      return log.includes('Server started:');
+    });
+    assert.ok(app.pid);
+    return {
+      origin, pid: app.pid, log: () => log,
+      async command(message) {
+        assert.ok(app.connected);
+        const reply = once(app, 'message', { signal: AbortSignal.timeout(5000) });
+        app.send(message);
+        return (await reply)[0];
+      },
+      async forceStop() {
+        assert.ok(app.connected);
+        const instanceId = /chat connected \{ instanceId: '([a-f0-9-]{36})'/.exec(log)?.[1];
+        assert.ok(instanceId, 'Match the running child to its recorded instance before stopping');
+        forcedInstances.add(instanceId);
+        const ended = once(app, 'exit');
+        assert.equal(app.kill('SIGKILL'), true);
+        assert.equal((await ended)[1], 'SIGKILL');
+      },
+    };
   }
 
   try {
@@ -124,20 +167,8 @@ export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): 
       [{ room_id: 'general', last_message_seq: '0' }]);
     fixtureStarted = true;
 
-    app = fork(path.resolve('tests/chat/local.fixture.cjs'), [], {
-      execArgv: [], stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true,
-      env: {
-        ...process.env, PORT: String(port), CHAT_ENABLED: 'true', CHAT_ALLOWED_ORIGINS: origin,
-        AI_DEMO_ENABLED: 'false', AI_V2_DEMO_ENABLED: 'false', NODE_USE_SYSTEM_CA: '1',
-      },
-    });
-    let log = '';
-    app.stdout?.on('data', data => { log += String(data); });
-    app.stderr?.on('data', data => { log += String(data); });
-    await until('app listen', async () => {
-      assert.equal(app?.exitCode, null, 'Test server exited');
-      return log.includes('Server started:');
-    });
+    const servers = await Promise.all(ports.map(startServer));
+    const primary = servers[0];
 
     profile = await mkdtemp(path.join(tmpdir(), 'task-chat-chrome-'));
     const browser = process.env.CHAT_TEST_CHROME
@@ -152,7 +183,7 @@ export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): 
       return readFile(path.join(profile!, 'DevToolsActivePort'), 'utf8').then(text => text.split(/\s/)[0], () => null);
     });
     const debuggerOrigin = `http://127.0.0.1:${debuggerPort}`;
-    async function open(route: string, script?: string) {
+    async function open(route: string, script?: string, server = primary) {
       const response = await fetch(`${debuggerOrigin}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(5000) });
       assert.equal(response.ok, true);
       const { webSocketDebuggerUrl } = await response.json();
@@ -162,25 +193,31 @@ export async function withLocalChat(check: (chat: LocalChat) => Promise<void>): 
         await tab.send('Page.enable');
         await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: script, runImmediately: true });
       }
-      await tab.send('Page.navigate', { url: origin + route });
+      await tab.send('Page.navigate', { url: server.origin + route });
       return tab;
     }
 
-    await check({ observer, marker, origin, open, seats, contents, command, log: () => log });
+    await check({ observer, marker, origin: primary.origin, open, seats, contents, command: primary.command, log: primary.log, servers });
   } finally {
     for (const tab of tabs) tab.close();
     if (chrome?.pid) {
       if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(chrome.pid), '/t', '/f'], { stdio: 'ignore' });
       else chrome.kill();
     }
-    if (app?.connected) {
+    await Promise.all(apps.filter(app => app.connected).map(async app => {
       const exited = once(app, 'exit');
       app.send('finish');
       await exited;
-    }
+    }));
     try {
       if (fixtureStarted) {
-        await until('seat release', async () => (await seats()) === 0);
+        await until('seat release', async () => {
+          if (forcedInstances.size) await observer.query(
+            'DELETE FROM public.chat_seats WHERE instance_id = ANY($1::uuid[]) AND expires_at <= clock_timestamp()',
+            [[...forcedInstances]],
+          );
+          return (await seats()) === 0;
+        }, 35000);
         await observer.query('BEGIN');
         try {
           await observer.query("SELECT 1 FROM public.chat_rooms WHERE room_id = 'general' FOR UPDATE");

@@ -42,6 +42,7 @@ export function attachChat(
 
     members.delete(socket);
     clearTimeout(member.historyTimer);
+    member.pending = undefined;
     sync.membershipChanged();
     try {
       await socket.leave(CHAT_ROOM_ID);

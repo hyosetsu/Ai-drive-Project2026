@@ -42,7 +42,7 @@ const inspectSocket = `(() => {
           if (value.data[0] === 'chat:messages') test.lastBatch = value.data[1];
           onevent(value);
         };
-        test.deliver = batch => onevent({ data: ['chat:messages', batch] });
+        test.deliver = batch => socket.listeners('chat:messages')[0](batch, () => {});
         return socket;
       };
     },
@@ -179,7 +179,7 @@ async function history(chat: LocalChat, lead: ChatTab, peer: ChatTab): Promise<v
   await lead.evaluate(`(() => {
     const batch = chatTest.lastBatch;
     const overlap = chatTest.held.messages.at(-1);
-    chatTest.deliver({ ...batch, fromSeq: overlap.seq, messages: [overlap, ...batch.messages] });
+    chatTest.deliver({ ...batch, batchId: 'overlap-fixture', fromSeq: overlap.seq, messages: [overlap, ...batch.messages] });
     chatTest.release();
   })()`);
   await ready(lead);

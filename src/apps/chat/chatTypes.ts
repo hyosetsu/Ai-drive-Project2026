@@ -25,3 +25,8 @@ export type ChatBatch = {
   toSeq: string;
   messages: Message[];
 };
+
+export type ChatBatchAck = {
+  success: true;
+  data: Pick<ChatBatch, 'generation' | 'batchId' | 'toSeq'>;
+};

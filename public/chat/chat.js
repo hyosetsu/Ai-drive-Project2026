@@ -32,7 +32,7 @@
   let connection = 0;
   let generation = null;
   let cursor = 0n;
-  let buffered = [];
+  const buffered = new Map();
   let phase = 'connecting';
   let sending = false;
   let notifiedDisconnect = false;
@@ -58,7 +58,7 @@
     connection += 1;
     generation = null;
     cursor = 0n;
-    buffered = [];
+    buffered.clear();
     messages.clear();
     list.replaceChildren();
   }
@@ -144,6 +144,10 @@
     return true;
   }
 
+  function acknowledge(batch, ack) {
+    ack({ success: true, data: { generation: batch.generation, batchId: batch.batchId, toSeq: batch.toSeq } });
+  }
+
   socket.on('connect', () => {
     notifiedDisconnect = false;
     reset();
@@ -168,33 +172,44 @@
         }
         cursor = BigInt(data.watermark);
         for (const message of data.messages) messages.set(message.id, message);
-        if (!buffered.every(mergeBatch)) {
+        const received = [...buffered.values()];
+        if (!received.every(({ batch }) => mergeBatch(batch))) {
           stop('新着を確認できません。再入室してください');
           return;
         }
-        buffered = [];
+        buffered.clear();
         renderMessages();
         setPhase('ready', '入室済み');
+        for (const { batch, ack } of received) acknowledge(batch, ack);
       });
     });
   });
 
-  socket.on('chat:messages', batch => {
+  socket.on('chat:messages', (batch, ack) => {
     if (!generation || batch?.generation !== generation) return;
-    if (!validBatch(batch)) {
+    if (typeof ack !== 'function' || !validBatch(batch)) {
       stop('新着を読み込めません。再入室してください');
       return;
     }
     if (phase === 'loading') {
-      buffered.push(batch);
-      if (buffered.reduce((total, value) => total + value.messages.length, 0) > 20) {
+      const prior = buffered.get(batch.batchId);
+      if (prior && JSON.stringify(prior.batch) !== JSON.stringify(batch)) {
+        stop('新着を確認できません。再入室してください');
+        return;
+      }
+      buffered.set(batch.batchId, { batch, ack });
+      if ([...buffered.values()].reduce((total, value) => total + value.batch.messages.length, 0) > 20) {
         stop('新着を確認できません。再入室してください');
       }
       return;
     }
     if (phase !== 'ready') return;
-    if (mergeBatch(batch)) renderMessages();
-    else stop('新着が欠けています。再入室してください');
+    if (!mergeBatch(batch)) {
+      stop('新着が欠けています。再入室してください');
+      return;
+    }
+    renderMessages();
+    acknowledge(batch, ack);
   });
 
   socket.on('chat:error', error => {
