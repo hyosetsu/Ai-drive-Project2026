@@ -1,5 +1,13 @@
 (() => {
   const status = document.querySelector('#chat-status');
+  const form = document.querySelector('#chat-form');
+  const nameInput = document.querySelector('#user-name');
+  const commentInput = document.querySelector('#comment');
+  const send = document.querySelector('#send-button');
+  const leave = document.querySelector('#leave-button');
+  const rejoin = document.querySelector('#rejoin-button');
+  const sendStatus = document.querySelector('#send-status');
+  const list = document.querySelector('#messages');
   if (typeof io !== 'function') {
     status.textContent = '接続できません';
     return;
@@ -16,8 +24,226 @@
     randomizationFactor: 0,
   });
 
-  socket.on('connect', () => { status.textContent = '接続済み・未入室'; });
-  socket.on('connect_error', () => { status.textContent = '接続できません'; });
-  socket.on('disconnect', () => { status.textContent = '切断しました'; });
+  const messages = new Map();
+  const dateFormat = new Intl.DateTimeFormat('ja', { dateStyle: 'short', timeStyle: 'medium' });
+  const unknownResult = '保存結果を確認できません。再送すると重複する可能性があるため、履歴を確認してください。';
+  const positiveInteger = /^[1-9]\d{0,18}$/;
+  let connection = 0;
+  let generation = null;
+  let cursor = 0n;
+  let buffered = [];
+  let phase = 'connecting';
+  let sending = false;
+  let notifiedDisconnect = false;
+
+  function controls() {
+    nameInput.disabled = commentInput.disabled = send.disabled = phase !== 'ready' || sending;
+    leave.disabled = phase !== 'ready' && phase !== 'loading';
+    rejoin.hidden = phase !== 'manual';
+  }
+
+  function setPhase(next, text) {
+    phase = next;
+    status.textContent = text;
+    controls();
+  }
+
+  function reset() {
+    if (sending) sendStatus.textContent = unknownResult;
+    sending = false;
+    connection += 1;
+    generation = null;
+    cursor = 0n;
+    buffered = [];
+    messages.clear();
+    list.replaceChildren();
+  }
+
+  function stop(text) {
+    notifiedDisconnect = true;
+    socket.disconnect();
+    reset();
+    setPhase('manual', text);
+  }
+
+  function renderMessages() {
+    const ordered = [...messages.values()].sort((left, right) => {
+      const byTime = left.createdAt.localeCompare(right.createdAt);
+      if (byTime) return byTime;
+      return BigInt(left.id) < BigInt(right.id) ? -1 : 1;
+    });
+    for (const { id } of ordered.splice(0, Math.max(0, ordered.length - 200))) messages.delete(id);
+
+    const fragment = document.createDocumentFragment();
+    for (const message of ordered) {
+      const item = document.createElement('li');
+      item.dataset.messageId = message.id;
+      const name = document.createElement('strong');
+      name.textContent = message.userName;
+      const time = document.createElement('time');
+      time.dateTime = message.createdAt;
+      time.textContent = dateFormat.format(new Date(message.createdAt));
+      const comment = document.createElement('span');
+      comment.className = 'message-body';
+      comment.textContent = message.comment;
+      item.append(name, time, comment);
+      fragment.append(item);
+    }
+    list.replaceChildren(fragment);
+  }
+
+  function validMessage(message) {
+    return message && typeof message.id === 'string' && positiveInteger.test(message.id)
+      && typeof message.seq === 'string' && positiveInteger.test(message.seq) && message.roomId === 'general'
+      && typeof message.userName === 'string' && typeof message.comment === 'string'
+      && typeof message.createdAt === 'string' && Number.isFinite(Date.parse(message.createdAt));
+  }
+
+  function validBatch(batch) {
+    return typeof batch.batchId === 'string' && Array.isArray(batch.messages) && batch.messages.length > 0
+      && batch.messages.length <= 20 && batch.messages.every(validMessage)
+      && batch.fromSeq === batch.messages[0].seq && batch.toSeq === batch.messages[batch.messages.length - 1].seq;
+  }
+
+  function mergeBatch(batch) {
+    let last = cursor;
+    const fresh = [];
+    for (const message of batch.messages) {
+      const seq = BigInt(message.seq);
+      if (seq <= cursor) continue;
+      if (seq !== last + 1n) return false;
+      fresh.push(message);
+      last = seq;
+    }
+    for (const message of fresh) messages.set(message.id, message);
+    cursor = last;
+    return true;
+  }
+
+  socket.on('connect', () => {
+    notifiedDisconnect = false;
+    reset();
+    const current = connection;
+    setPhase('joining', '入室を確認しています');
+    socket.timeout(25000).emit('chat:join', {}, (error, reply) => {
+      if (connection !== current || !socket.connected) return;
+      if (error || !reply?.success || typeof reply.data?.generation !== 'string') {
+        stop(reply?.error?.message || '入室を確認できません。再入室してください');
+        return;
+      }
+
+      generation = reply.data.generation;
+      setPhase('loading', '履歴を読み込んでいます');
+      socket.timeout(10000).emit('chat:history', { generation }, (historyError, result) => {
+        if (connection !== current || phase !== 'loading' || !socket.connected) return;
+        const data = result?.data;
+        if (historyError || !result?.success || data?.generation !== generation || !Array.isArray(data.messages)
+          || data.messages.length > 20 || !data.messages.every(validMessage)
+          || typeof data.watermark !== 'string' || !(data.watermark === '0' || positiveInteger.test(data.watermark))) {
+          stop(result?.error?.message || '履歴を読み込めません。再入室してください');
+          return;
+        }
+        cursor = BigInt(data.watermark);
+        for (const message of data.messages) messages.set(message.id, message);
+        if (!buffered.every(mergeBatch)) {
+          stop('新着を確認できません。再入室してください');
+          return;
+        }
+        buffered = [];
+        renderMessages();
+        setPhase('ready', '入室済み');
+      });
+    });
+  });
+
+  socket.on('chat:messages', batch => {
+    if (!generation || batch?.generation !== generation) return;
+    if (!validBatch(batch)) {
+      stop('新着を読み込めません。再入室してください');
+      return;
+    }
+    if (phase === 'loading') {
+      buffered.push(batch);
+      if (buffered.reduce((total, value) => total + value.messages.length, 0) > 20) {
+        stop('新着を確認できません。再入室してください');
+      }
+      return;
+    }
+    if (phase !== 'ready') return;
+    if (mergeBatch(batch)) renderMessages();
+    else stop('新着が欠けています。再入室してください');
+  });
+
+  socket.on('chat:error', error => {
+    if (error?.generation && error.generation !== generation) return;
+    stop(error?.message || 'チャットを利用できません。再入室してください');
+  });
+
+  socket.on('disconnect', () => {
+    reset();
+    if (notifiedDisconnect) return;
+    if (socket.active) setPhase('connecting', '切断されました。再接続しています');
+    else setPhase('manual', '切断されました。再入室してください');
+  });
+
+  socket.on('connect_error', () => {
+    reset();
+    if (socket.active) setPhase('connecting', '接続できません。再試行しています');
+    else setPhase('manual', '接続できません。再入室してください');
+  });
+  socket.io.on('reconnect_failed', () => setPhase('manual', '再接続できません。再入室してください'));
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!socket.connected || phase !== 'ready' || sending || !generation) return;
+    const userName = nameInput.value.trim();
+    const comment = commentInput.value.trim();
+    if (!userName || !comment || [...userName].length > 30 || [...comment].length > 1000) {
+      sendStatus.textContent = '名前を1〜30文字、コメントを1〜1,000文字で入力してください';
+      return;
+    }
+
+    const current = connection;
+    sending = true;
+    sendStatus.textContent = '保存しています';
+    controls();
+    socket.volatile.timeout(12000).emit('chat:send', { generation, userName, comment }, (error, reply) => {
+      if (connection !== current || phase !== 'ready') return;
+      sending = false;
+      controls();
+      if (error || !reply || reply.outcome === 'unknown' || (reply.success && reply.data?.generation !== generation)) {
+        sendStatus.textContent = unknownResult;
+      } else if (!reply.success) {
+        sendStatus.textContent = reply.error?.message || '投稿を保存できませんでした';
+      } else {
+        commentInput.value = '';
+        sendStatus.textContent = '保存しました';
+      }
+    });
+  });
+
+  leave.addEventListener('click', () => {
+    if (!socket.connected || !generation) return;
+    const current = connection;
+    const leavingGeneration = generation;
+    if (sending) sendStatus.textContent = unknownResult;
+    sending = false;
+    generation = null;
+    messages.clear();
+    list.replaceChildren();
+    setPhase('leaving', '退室しています');
+    socket.timeout(10000).emit('chat:leave', { generation: leavingGeneration }, () => {
+      if (current === connection) stop('退室しました');
+    });
+  });
+
+  rejoin.addEventListener('click', () => {
+    setPhase('connecting', '接続しています');
+    socket.connect();
+  });
+  window.addEventListener('pagehide', () => socket.disconnect());
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) socket.connect();
+  });
   socket.connect();
 })();

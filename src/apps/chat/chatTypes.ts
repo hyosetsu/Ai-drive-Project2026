@@ -1,4 +1,5 @@
 export const CHAT_ROOM_ID = 'general';
+export const CHAT_MAX_PAYLOAD_BYTES = 16 * 1024;
 
 export type Message = {
   id: string;
@@ -15,4 +16,12 @@ export type Seat = {
   ownerToken: string;
   instanceId: string;
   socketId: string;
+};
+
+export type ChatBatch = {
+  generation: string;
+  batchId: string;
+  fromSeq: string;
+  toSeq: string;
+  messages: Message[];
 };

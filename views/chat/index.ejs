@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>チャット</title>
   <% if (enabled) { %>
+    <style>
+      form { display: grid; gap: 0.5rem; max-width: 32rem; }
+      form input, form textarea { font: inherit; }
+      #messages li { margin-block: 0.75rem; }
+      #messages time { margin-inline-start: 0.5rem; }
+      .message-body { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+    </style>
     <script defer src="/socket.io/socket.io.js"></script>
     <script defer src="/chat/chat.js"></script>
   <% } %>
@@ -13,6 +20,21 @@
   <main>
     <h1>チャット</h1>
     <p id="chat-status" role="status"><%= enabled ? '接続待ち' : '現在利用できません' %></p>
+    <% if (enabled) { %>
+      <form id="chat-form">
+        <label for="user-name">ユーザー名</label>
+        <input id="user-name" autocomplete="nickname" required disabled>
+        <label for="comment">コメント</label>
+        <textarea id="comment" rows="3" required disabled></textarea>
+        <div>
+          <button id="send-button" type="submit" disabled>送信</button>
+          <button id="leave-button" type="button" disabled>退室</button>
+          <button id="rejoin-button" type="button" hidden>再入室</button>
+        </div>
+      </form>
+      <p id="send-status" role="status"></p>
+      <ul id="messages" aria-label="チャット履歴"></ul>
+    <% } %>
   </main>
 </body>
 </html>

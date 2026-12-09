@@ -666,6 +666,8 @@ form.addEventListener('submit', event => {
 
 実行場所：ルート（検証DB、CHAT_ENABLED=true）、`npm run build`、`node --check public/chat/chat.js`、`npm run dev`。ブラウザで /chat をA・Bの2タブで開く。
 
+自動検証はB-4と同じ専用DB・環境変数の設定で、ビルド後に `npx tsx tests/chat/local.check.ts` を実行する。Chromeのパスが既定と異なる場合は `CHAT_TEST_CHROME` に実行ファイルのパスを設定する。試験はローカルポート33212を使用し、試験前に投稿・席が空であることを確認する。
+
 | 操作 | 期待結果 |
 |---|---|
 | A/B接続・入室 | 2席、history取得後READY。接続だけのタブには履歴なし。 |

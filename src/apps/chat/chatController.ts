@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { CHAT_MAX_PAYLOAD_BYTES } from './chatService';
+import { CHAT_MAX_PAYLOAD_BYTES } from './chatTypes';
 
 export function sendChatError(res: Response, status: number, code: string, message: string): void {
   res.status(status).json({ success: false, error: { code, message } });
