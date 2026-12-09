@@ -493,7 +493,7 @@ const messages = result.rows.reverse().map(toMessage);
 
 ### B-4. Modelテスト・期待結果
 
-実行場所：ルート、検証DB指定済みPowerShell。Aの起動サーバーを停止。将来作成する `tests/chat/model.check.ts` に、fixture作成・試験・後始末を含む検証コードを用意してから実行する。
+実行場所：ルート、検証DB指定済みPowerShell。Aの起動サーバーを停止する。`tests/chat/model.check.ts` はfixtureの作成・試験・後始末を行う。Neonで検証ブランチと対象DBを照合し、そのセッションの `DATABASE_URL` に検証用接続文字列、`CHAT_TEST_HOST` に照合済みのホスト名、`CHAT_TEST_DATABASE` にDB名を設定する。試験は `chat_development` または `chat_test`（接尾辞付きも可）で、チャットの投稿・席が空かつ `general` のカウンターが0の場合に実行できる。
 
 ```powershell
 npm run build
