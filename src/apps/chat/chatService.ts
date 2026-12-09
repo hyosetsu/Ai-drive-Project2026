@@ -3,8 +3,8 @@ import type { Server as HttpServer } from 'node:http';
 import { performance } from 'node:perf_hooks';
 import { Server, type Socket } from 'socket.io';
 import { ChatRequestError, chatError, classifyChatError, type ChatErrorCode } from './chatError';
-import { acquireSeat, getInitialHistory, releaseSeat, saveMessage } from './chatModel';
-import { confirmSeat, createChatSync, type ChatMember } from './chatSync';
+import { acquireSeat, getHistoryWithLease, releaseSeat, saveMessage } from './chatModel';
+import { confirmSeat, createChatSync, leaseDeadline, type ChatMember } from './chatSync';
 import { CHAT_MAX_PAYLOAD_BYTES, CHAT_ROOM_ID, type Message } from './chatTypes';
 import { readChatPayload, readGeneration } from './chatValidation';
 
@@ -15,6 +15,7 @@ type SuccessData = { roomId: string; generation: string }
 
 type Ack = (response: { success: true; data: SuccessData }
   | { success: false; error: ReturnType<typeof chatError>; outcome?: 'not_saved' | 'unknown' }) => void;
+type ConfirmedReply = SuccessData & { validUntil?: number };
 
 export function attachChat(
   httpServer: HttpServer,
@@ -86,26 +87,29 @@ export function attachChat(
       return member;
     }
 
-    async function confirmMember(member: ChatMember): Promise<void> {
+    async function confirmMember(member: ChatMember): Promise<number> {
       const deadline = await confirmSeat(member.seat).catch(() => { throw new ChatRequestError('ROOM_UNAVAILABLE'); });
       if (!sameMember(member)) throw new ChatRequestError('NOT_JOINED');
       if (performance.now() >= deadline) throw new ChatRequestError('SEAT_EXPIRED');
+      return deadline;
     }
 
-    function register(event: string, handle: (raw: unknown) => Promise<SuccessData>): void {
+    function register(event: string, handle: (raw: unknown) => Promise<ConfirmedReply>): void {
       socket.on(event, async (...args: unknown[]) => {
         const response = args.at(-1);
         if (typeof response !== 'function') return;
         const ack = response as Ack;
         const originalMember = members.get(socket);
-        let data: SuccessData;
+        let reply: ConfirmedReply;
         try {
           if (args.length !== 2) throw new ChatRequestError('INVALID_PAYLOAD');
           if (!isEnabled()) throw new ChatRequestError('CHAT_DISABLED');
-          data = await handle(args[0]);
+          reply = await handle(args[0]);
         } catch (error) {
           const code = classifyChatError(error);
-          if (code === 'INTERNAL_SERVER_ERROR') console.error('chat event failed', { instanceId, event, code });
+          if (['INTERNAL_SERVER_ERROR', 'ROOM_UNAVAILABLE', 'HISTORY_UNAVAILABLE', 'SAVE_FAILED', 'SAVE_UNKNOWN'].includes(code)) {
+            console.error('chat event failed', { instanceId, event, code });
+          }
           const outcome = event === 'chat:send' ? (code === 'SAVE_UNKNOWN' ? 'unknown' : 'not_saved') : undefined;
           if (socket.connected) ack({ success: false, error: chatError(code), ...(outcome && { outcome }) });
           if (socket.connected && originalMember && members.get(socket) === originalMember
@@ -116,7 +120,14 @@ export function attachChat(
         }
 
         if (!isEnabled() || !socket.connected) return;
+        const { validUntil, ...data } = reply;
         if ('generation' in data && members.get(socket)?.generation !== data.generation) return;
+        if (validUntil !== undefined && performance.now() >= validUntil) {
+          if (event === 'chat:send') ack({ success: false, error: chatError('SAVE_UNKNOWN'), outcome: 'unknown' });
+          else ack({ success: false, error: chatError('SEAT_EXPIRED') });
+          invalidate(socket, 'SEAT_EXPIRED');
+          return;
+        }
         ack({ success: true, data });
       });
     }
@@ -128,8 +139,8 @@ export function attachChat(
       try {
         const existing = members.get(socket);
         if (existing) {
-          await confirmMember(existing);
-          return { roomId: CHAT_ROOM_ID, generation: existing.generation };
+          const validUntil = await confirmMember(existing);
+          return { roomId: CHAT_ROOM_ID, generation: existing.generation, validUntil };
         }
 
         const seat = await acquireSeat(instanceId, socket.id);
@@ -163,14 +174,20 @@ export function attachChat(
       if (member.loading || member.cursor !== undefined) throw new ChatRequestError('NOT_READY');
       member.loading = true;
       clearTimeout(member.historyTimer);
+      const started = performance.now();
+      member.historyTimer = setTimeout(() => {
+        if (sameMember(member)) invalidate(socket, 'HISTORY_UNAVAILABLE');
+      }, 10000);
       try {
-        const result = await getInitialHistory(member.seat);
-        if (sameMember(member)) await confirmMember(member);
+        const { messages, watermark, remainingMs } = await getHistoryWithLease(member.seat);
         if (!sameMember(member)) throw new ChatRequestError('NOT_JOINED');
-        member.cursor = BigInt(result.watermark);
+        const validUntil = leaseDeadline(started, remainingMs);
+        if (performance.now() >= validUntil) throw new ChatRequestError('SEAT_EXPIRED');
+        member.cursor = BigInt(watermark);
         sync.wake();
-        return { generation: member.generation, ...result };
+        return { generation: member.generation, messages, watermark, validUntil };
       } finally {
+        clearTimeout(member.historyTimer);
         member.loading = false;
       }
     });
@@ -191,13 +208,13 @@ export function attachChat(
         sync.wake();
         if (!sameMember(member)) throw new ChatRequestError('SAVE_UNKNOWN');
         try {
-          await confirmMember(member);
+          const validUntil = await confirmMember(member);
+          return { generation: member.generation, id: saved.id, seq: saved.seq, validUntil };
         } catch (error) {
           const code = classifyChatError(error);
           if (sameMember(member)) invalidate(socket, code);
           throw new ChatRequestError('SAVE_UNKNOWN');
         }
-        return { generation: member.generation, id: saved.id, seq: saved.seq };
       } finally {
         member.sending = false;
       }

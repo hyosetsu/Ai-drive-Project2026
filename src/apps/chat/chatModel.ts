@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { ChatModelError, warmChatDb, withRoomTx, type ChatQuery } from './chatDb';
+import { ChatModelError, isChatDbUnavailable, warmChatDb, withRoomTx, type ChatQuery } from './chatDb';
 import { CHAT_ROOM_ID, type Message, type Seat } from './chatTypes';
 import { normalizeChatMessage } from './chatValidation';
 
 type MessageRow = Omit<Message, 'createdAt'> & { createdAt: Date };
 type SeatRenewal = { seatNo: number; expiresAt: Date };
+type RenewedOwner = SeatRenewal & { ownerToken: string };
 type SeatSubscription = { seat: Seat; cursor?: bigint };
 type AuthorizedSeat = { ownerToken: string; remainingMs: number };
 
@@ -25,12 +26,16 @@ function toMessage(row: MessageRow): Message {
   return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
-async function assertSeat(query: ChatQuery, seat: Seat): Promise<void> {
-  const active = await query(
-    `SELECT 1 FROM public.chat_seats WHERE ${seatOwner} AND ${activeLease}`,
+async function assertSeat(query: ChatQuery, seat: Seat): Promise<number> {
+  const active = await query<{ remainingMs: number }>(
+    `WITH lease AS (SELECT clock_timestamp() AS db_now)
+     SELECT floor(extract(epoch FROM expires_at - lease.db_now) * 1000)::int AS "remainingMs"
+     FROM public.chat_seats CROSS JOIN lease
+     WHERE ${seatOwner} AND tstzrange(acquired_at, expires_at) @> lease.db_now`,
     seatValues(seat),
   );
   if (active.rows.length === 0) throw new ChatModelError('SEAT_EXPIRED');
+  return active.rows[0].remainingMs;
 }
 
 export async function acquireSeat(instanceId: string, socketId: string): Promise<Seat> {
@@ -40,10 +45,15 @@ export async function acquireSeat(instanceId: string, socketId: string): Promise
 
   try {
     return await withRoomTx(async query => {
-      await query('DELETE FROM public.chat_seats WHERE room_id = $1 AND expires_at <= clock_timestamp()', [CHAT_ROOM_ID]);
       const existing = await query<Pick<Seat, 'seatNo' | 'ownerToken'>>(
-        `SELECT seat_no AS "seatNo", owner_token AS "ownerToken"
-         FROM public.chat_seats WHERE room_id = $1 AND instance_id = $2 AND socket_id = $3`,
+        `WITH lease AS (SELECT clock_timestamp() AS db_now), expired AS (
+           DELETE FROM public.chat_seats AS s USING lease
+           WHERE s.room_id = $1 AND s.expires_at <= lease.db_now
+         )
+         SELECT seat_no AS "seatNo", owner_token AS "ownerToken"
+         FROM public.chat_seats CROSS JOIN lease
+         WHERE room_id = $1 AND instance_id = $2 AND socket_id = $3
+           AND tstzrange(acquired_at, expires_at) @> lease.db_now`,
         [CHAT_ROOM_ID, instanceId, socketId],
       );
       if (existing.rows[0]) return { roomId: CHAT_ROOM_ID, instanceId, socketId, ...existing.rows[0] };
@@ -101,13 +111,21 @@ export async function saveMessage(seat: Seat, userName: unknown, comment: unknow
       return toMessage(inserted.rows[0]);
     });
   } catch (error) {
-    if (error instanceof ChatModelError && error.code === 'SEAT_EXPIRED') throw error;
-    if (error instanceof ChatModelError && error.code === 'COMMIT_UNKNOWN') throw new ChatModelError('SAVE_UNKNOWN', error);
+    if (error instanceof ChatModelError) {
+      if (error.code === 'SEAT_EXPIRED' || error.code === 'ROOM_UNAVAILABLE') throw error;
+      if (error.code === 'COMMIT_UNKNOWN') throw new ChatModelError('SAVE_UNKNOWN', error);
+    }
+    if (isChatDbUnavailable(error)) throw new ChatModelError('ROOM_UNAVAILABLE', error);
     throw new ChatModelError('SAVE_FAILED', error);
   }
 }
 
 export async function getInitialHistory(seat: Seat): Promise<{ messages: Message[]; watermark: string }> {
+  const { messages, watermark } = await getHistoryWithLease(seat);
+  return { messages, watermark };
+}
+
+export async function getHistoryWithLease(seat: Seat): Promise<{ messages: Message[]; watermark: string; remainingMs: number }> {
   try {
     return await withRoomTx(async (query, watermark) => {
       await assertSeat(query, seat);
@@ -116,7 +134,8 @@ export async function getInitialHistory(seat: Seat): Promise<{ messages: Message
          WHERE room_id = $1 ORDER BY chat_messages.created_at DESC, chat_messages.id DESC LIMIT 20`,
         [seat.roomId],
       );
-      return { messages: result.rows.reverse().map(toMessage), watermark };
+      const remainingMs = await assertSeat(query, seat);
+      return { messages: result.rows.reverse().map(toMessage), watermark, remainingMs };
     });
   } catch (error) {
     if (error instanceof ChatModelError && error.code === 'SEAT_EXPIRED') throw error;
@@ -156,14 +175,14 @@ const ownsActiveSeat = `s.room_id = $1 AND s.seat_no = owner.seat_no AND s.owner
   AND s.instance_id = owner.instance_id AND s.socket_id = owner.socket_id
   AND s.expires_at > lease.db_now AND lease.db_now >= s.acquired_at`;
 
-async function renewInTx(query: ChatQuery, owners: string): Promise<SeatRenewal[]> {
-  const renewed = await query<SeatRenewal>(
+async function renewInTx(query: ChatQuery, owners: string): Promise<RenewedOwner[]> {
+  const renewed = await query<RenewedOwner>(
     `WITH lease AS (SELECT clock_timestamp() AS db_now)
      UPDATE public.chat_seats AS s
      SET expires_at = lease.db_now + interval '30 seconds'
      FROM ${ownerRows} CROSS JOIN lease
      WHERE ${ownsActiveSeat}
-     RETURNING s.seat_no AS "seatNo", s.expires_at AS "expiresAt"`,
+     RETURNING s.seat_no AS "seatNo", s.expires_at AS "expiresAt", s.owner_token AS "ownerToken"`,
     [CHAT_ROOM_ID, owners],
   );
   return renewed.rows;
@@ -171,7 +190,8 @@ async function renewInTx(query: ChatQuery, owners: string): Promise<SeatRenewal[
 
 export async function renewSeats(seats: readonly Seat[]): Promise<SeatRenewal[]> {
   if (seats.length === 0) return [];
-  return withRoomTx(query => renewInTx(query, serializeOwners(seats)));
+  return withRoomTx(async query => (await renewInTx(query, serializeOwners(seats)))
+    .map(({ seatNo, expiresAt }) => ({ seatNo, expiresAt })));
 }
 
 export async function readRoomChanges(subscriptions: readonly SeatSubscription[], renew: boolean): Promise<{
@@ -180,7 +200,7 @@ export async function readRoomChanges(subscriptions: readonly SeatSubscription[]
 }> {
   const owners = serializeOwners(subscriptions.map(subscription => subscription.seat));
   return withRoomTx(async query => {
-    if (renew) await renewInTx(query, owners);
+    const renewedTokens = renew ? new Set((await renewInTx(query, owners)).map(seat => seat.ownerToken)) : undefined;
     const result = await query<AuthorizedSeat>(
       `WITH lease AS (SELECT clock_timestamp() AS db_now), expired AS (
          DELETE FROM public.chat_seats AS s USING lease
@@ -192,7 +212,8 @@ export async function readRoomChanges(subscriptions: readonly SeatSubscription[]
        WHERE ${ownsActiveSeat}`,
       [CHAT_ROOM_ID, owners],
     );
-    const tokens = new Set(result.rows.map(row => row.ownerToken));
+    const authorized = renewedTokens ? result.rows.filter(row => renewedTokens.has(row.ownerToken)) : result.rows;
+    const tokens = new Set(authorized.map(row => row.ownerToken));
     let cursor: bigint | undefined;
     for (const subscription of subscriptions) {
       if (subscription.cursor !== undefined && tokens.has(subscription.seat.ownerToken)
@@ -201,7 +222,7 @@ export async function readRoomChanges(subscriptions: readonly SeatSubscription[]
       }
     }
     const messages = cursor === undefined ? [] : await readMessagesAfter(query, String(cursor));
-    return { authorized: result.rows, messages };
+    return { authorized, messages };
   });
 }
 

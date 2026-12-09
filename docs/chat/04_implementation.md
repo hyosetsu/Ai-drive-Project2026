@@ -825,7 +825,7 @@ HTTPの例外はchatRouter専用エラーハンドラー、既存共通エラー
 
 ### D-4. 確認操作・期待結果
 
-実行場所：ルート、PowerShell。`npm run build`、`node --check public/chat/chat.js`、`npm run dev`。ブラウザの6つの独立タブを利用。必要なら新設テストスクリプトを作成後、`npx tsx tests/chat/seats.check.ts` と `npx tsx tests/chat/reconnect.check.ts` で並列競合を再現する。
+実行場所はリポジトリのルート。`npm run build` と `node --check public/chat/chat.js` の後、C-4と同じ専用DB・Chromeの設定で `npx tsx tests/chat/recovery.check.ts` を実行する。6つのタブで残席の競合と実際のWebSocket再接続を確認する。DB障害と応答喪失は試験プロセス内で再現する。試験中のアプリと接続先はC-4と同じため、CとDは順番に実行する。
 
 | 操作 | 期待結果 |
 |---|---|

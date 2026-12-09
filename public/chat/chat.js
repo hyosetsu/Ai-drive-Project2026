@@ -7,6 +7,7 @@
   const leave = document.querySelector('#leave-button');
   const rejoin = document.querySelector('#rejoin-button');
   const sendStatus = document.querySelector('#send-status');
+  const empty = document.querySelector('#chat-empty');
   const list = document.querySelector('#messages');
   if (typeof io !== 'function') {
     status.textContent = '接続できません';
@@ -35,11 +36,13 @@
   let phase = 'connecting';
   let sending = false;
   let notifiedDisconnect = false;
+  let resumeOnShow = false;
 
   function controls() {
     nameInput.disabled = commentInput.disabled = send.disabled = phase !== 'ready' || sending;
     leave.disabled = phase !== 'ready' && phase !== 'loading';
-    rejoin.hidden = phase !== 'manual';
+    rejoin.hidden = phase !== 'manual' && phase !== 'full';
+    empty.hidden = phase !== 'ready' || messages.size !== 0;
   }
 
   function setPhase(next, text) {
@@ -50,6 +53,7 @@
 
   function reset() {
     if (sending) sendStatus.textContent = unknownResult;
+    else if (sendStatus.textContent === '保存しました') sendStatus.textContent = '';
     sending = false;
     connection += 1;
     generation = null;
@@ -59,17 +63,18 @@
     list.replaceChildren();
   }
 
-  function stop(text) {
+  function stop(text, next = 'manual') {
     notifiedDisconnect = true;
     socket.disconnect();
     reset();
-    setPhase('manual', text);
+    setPhase(next, text);
   }
 
   function renderMessages() {
     const ordered = [...messages.values()].sort((left, right) => {
-      const byTime = left.createdAt.localeCompare(right.createdAt);
+      const byTime = Date.parse(left.createdAt) - Date.parse(right.createdAt);
       if (byTime) return byTime;
+      if (left.id === right.id) return 0;
       return BigInt(left.id) < BigInt(right.id) ? -1 : 1;
     });
     for (const { id } of ordered.splice(0, Math.max(0, ordered.length - 200))) messages.delete(id);
@@ -90,19 +95,36 @@
       fragment.append(item);
     }
     list.replaceChildren(fragment);
+    empty.hidden = phase !== 'ready' || messages.size !== 0;
   }
 
   function validMessage(message) {
     return message && typeof message.id === 'string' && positiveInteger.test(message.id)
       && typeof message.seq === 'string' && positiveInteger.test(message.seq) && message.roomId === 'general'
       && typeof message.userName === 'string' && typeof message.comment === 'string'
-      && typeof message.createdAt === 'string' && Number.isFinite(Date.parse(message.createdAt));
+      && typeof message.createdAt === 'string' && Number.isFinite(Date.parse(message.createdAt))
+      && new Date(message.createdAt).toISOString() === message.createdAt;
   }
 
   function validBatch(batch) {
-    return typeof batch.batchId === 'string' && Array.isArray(batch.messages) && batch.messages.length > 0
-      && batch.messages.length <= 20 && batch.messages.every(validMessage)
-      && batch.fromSeq === batch.messages[0].seq && batch.toSeq === batch.messages[batch.messages.length - 1].seq;
+    if (typeof batch.batchId !== 'string' || !Array.isArray(batch.messages) || batch.messages.length === 0
+      || batch.messages.length > 20 || !batch.messages.every(validMessage)
+      || batch.fromSeq !== batch.messages[0].seq || batch.toSeq !== batch.messages.at(-1).seq) return false;
+
+    const first = BigInt(batch.fromSeq);
+    return new Set(batch.messages.map(message => message.id)).size === batch.messages.length
+      && batch.messages.every((message, index) => BigInt(message.seq) === first + BigInt(index));
+  }
+
+  function validHistory(data) {
+    if (!data || data.generation !== generation || !Array.isArray(data.messages) || data.messages.length > 20
+      || typeof data.watermark !== 'string' || !(data.watermark === '0' || positiveInteger.test(data.watermark))
+      || !data.messages.every(validMessage)) return false;
+
+    const watermark = BigInt(data.watermark);
+    return new Set(data.messages.map(message => message.id)).size === data.messages.length
+      && new Set(data.messages.map(message => message.seq)).size === data.messages.length
+      && data.messages.every(message => BigInt(message.seq) <= watermark);
   }
 
   function mergeBatch(batch) {
@@ -110,6 +132,8 @@
     const fresh = [];
     for (const message of batch.messages) {
       const seq = BigInt(message.seq);
+      const existing = messages.get(message.id);
+      if (existing && existing.seq !== message.seq) return false;
       if (seq <= cursor) continue;
       if (seq !== last + 1n) return false;
       fresh.push(message);
@@ -128,7 +152,8 @@
     socket.timeout(25000).emit('chat:join', {}, (error, reply) => {
       if (connection !== current || !socket.connected) return;
       if (error || !reply?.success || typeof reply.data?.generation !== 'string') {
-        stop(reply?.error?.message || '入室を確認できません。再入室してください');
+        const next = reply?.error?.code === 'ROOM_FULL' ? 'full' : 'manual';
+        stop(reply?.error?.message || '入室を確認できません。再入室してください', next);
         return;
       }
 
@@ -137,9 +162,7 @@
       socket.timeout(10000).emit('chat:history', { generation }, (historyError, result) => {
         if (connection !== current || phase !== 'loading' || !socket.connected) return;
         const data = result?.data;
-        if (historyError || !result?.success || data?.generation !== generation || !Array.isArray(data.messages)
-          || data.messages.length > 20 || !data.messages.every(validMessage)
-          || typeof data.watermark !== 'string' || !(data.watermark === '0' || positiveInteger.test(data.watermark))) {
+        if (historyError || !result?.success || !validHistory(data)) {
           stop(result?.error?.message || '履歴を読み込めません。再入室してください');
           return;
         }
@@ -180,6 +203,10 @@
   });
 
   socket.on('disconnect', () => {
+    if (phase === 'leaving' && !notifiedDisconnect) {
+      stop('退室しました');
+      return;
+    }
     reset();
     if (notifiedDisconnect) return;
     if (socket.active) setPhase('connecting', '切断されました。再接続しています');
@@ -198,8 +225,12 @@
     if (!socket.connected || phase !== 'ready' || sending || !generation) return;
     const userName = nameInput.value.trim();
     const comment = commentInput.value.trim();
-    if (!userName || !comment || [...userName].length > 30 || [...comment].length > 1000) {
-      sendStatus.textContent = '名前を1〜30文字、コメントを1〜1,000文字で入力してください';
+    if (!userName || [...userName].length > 30) {
+      sendStatus.textContent = '名前を1〜30文字で入力してください';
+      return;
+    }
+    if (!comment || [...comment].length > 1000) {
+      sendStatus.textContent = 'コメントを1〜1,000文字で入力してください';
       return;
     }
 
@@ -224,13 +255,9 @@
 
   leave.addEventListener('click', () => {
     if (!socket.connected || !generation) return;
-    const current = connection;
     const leavingGeneration = generation;
-    if (sending) sendStatus.textContent = unknownResult;
-    sending = false;
-    generation = null;
-    messages.clear();
-    list.replaceChildren();
+    reset();
+    const current = connection;
     setPhase('leaving', '退室しています');
     socket.timeout(10000).emit('chat:leave', { generation: leavingGeneration }, () => {
       if (current === connection) stop('退室しました');
@@ -241,9 +268,12 @@
     setPhase('connecting', '接続しています');
     socket.connect();
   });
-  window.addEventListener('pagehide', () => socket.disconnect());
+  window.addEventListener('pagehide', () => {
+    resumeOnShow = phase !== 'leaving' && phase !== 'manual' && phase !== 'full';
+    socket.disconnect();
+  });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) socket.connect();
+    if (event.persisted && resumeOnShow) socket.connect();
   });
   socket.connect();
 })();

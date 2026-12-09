@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import type { PoolClient, QueryResult, QueryResultRow } from 'pg';
+import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { CHAT_ROOM_ID } from './chatTypes';
 
 const CONNECTION_MS = 2000;
@@ -19,7 +19,26 @@ export class ChatModelError extends Error {
 
 class DeadlineExceeded extends Error {}
 
-const getPool = () => (require('../../../db') as typeof import('../../../db')).pool;
+let sharedPool: Pool | undefined;
+
+function getPool(): Pool {
+  if (!sharedPool) {
+    const { pool } = require('../../../db') as typeof import('../../../db');
+    // pg removes a broken idle client before emitting this event.
+    pool.on('error', () => {
+      lastSuccessfulAccess = -Infinity;
+      console.error('chat DB idle connection lost', { code: 'ROOM_UNAVAILABLE' });
+    });
+    sharedPool = pool;
+  }
+  return sharedPool;
+}
+
+export function isChatDbUnavailable(error: unknown): boolean {
+  if (error instanceof DeadlineExceeded) return true;
+  if (!(error instanceof Error) || !('code' in error) || typeof error.code !== 'string') return false;
+  return /^(08\w{3}|57P0[123]|53\w{3}|ECONN\w+|ETIMEDOUT|EPIPE|ENETUNREACH|EHOSTUNREACH|ENOTFOUND|EAI_AGAIN)$/.test(error.code);
+}
 
 async function within<T>(operation: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +103,7 @@ export async function warmChatDb(): Promise<void> {
 export async function withRoomTx<T>(operation: (query: ChatQuery, watermark: string) => Promise<T>): Promise<T> {
   const client = await connect(CONNECTION_MS).catch((error: unknown) => {
     lastSuccessfulAccess = -Infinity;
-    throw error;
+    throw new ChatModelError('ROOM_UNAVAILABLE', error);
   });
   const deadline = performance.now() + TRANSACTION_MS;
   let discard = false;
@@ -131,6 +150,7 @@ export async function withRoomTx<T>(operation: (query: ChatQuery, watermark: str
       try { await query('ROLLBACK'); } catch { discard = true; }
     }
     if (committing) throw new ChatModelError('COMMIT_UNKNOWN', error);
+    if (discard && !(error instanceof ChatModelError)) throw new ChatModelError('ROOM_UNAVAILABLE', error);
     throw error;
   } finally {
     client.release(discard);
