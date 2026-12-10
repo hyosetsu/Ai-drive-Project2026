@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{fork}=require('node:child_process'),path=require('node:path');
 const {mkdtemp,rm,writeFile}=require('node:fs/promises'),{tmpdir}=require('node:os');
 const cases=[
-  ['Production no DB', {NODE_ENV:'production',VERCEL_ENV:'production',AI_V2_DEMO_ENABLED:'true',AI_V2_PREVIEW_ENABLED:'true'}],
+  ['Production no DB', {NODE_ENV:'production',VERCEL_ENV:'production',VERCEL:'1',AI_V2_DEMO_ENABLED:'true',AI_V2_PREVIEW_ENABLED:'true'}],
   ['Preview opt-ins no DB',{NODE_ENV:'development',VERCEL_ENV:'preview',VERCEL:'1',VERCEL_GIT_COMMIT_REF:'feature/ai-app-v2',AI_V2_DEMO_ENABLED:'true',AI_V2_PREVIEW_ENABLED:'true'}],
   ['flag unset',{NODE_ENV:'development'}],['flag empty',{NODE_ENV:'development',AI_V2_DEMO_ENABLED:''}],
   ['flag false',{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'false'}],['flag TRUE',{NODE_ENV:'development',AI_V2_DEMO_ENABLED:'TRUE'}],
