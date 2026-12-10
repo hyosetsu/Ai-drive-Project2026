@@ -493,7 +493,7 @@ const messages = result.rows.reverse().map(toMessage);
 
 ### B-4. Modelテスト・期待結果
 
-実行場所：ルート、検証DB指定済みPowerShell。Aの起動サーバーを停止。将来作成する `tests/chat/model.check.ts` に、fixture作成・試験・後始末を含む検証コードを用意してから実行する。
+実行場所：ルート、検証DB指定済みPowerShell。Aの起動サーバーを停止する。`tests/chat/model.check.ts` はfixtureの作成・試験・後始末を行う。Neonで検証ブランチと対象DBを照合し、そのセッションの `DATABASE_URL` に検証用接続文字列、`CHAT_TEST_HOST` に照合済みのホスト名、`CHAT_TEST_DATABASE` にDB名を設定する。試験は `chat_development` または `chat_test`（接尾辞付きも可）で、チャットの投稿・席が空かつ `general` のカウンターが0の場合に実行できる。
 
 ```powershell
 npm run build
@@ -666,6 +666,8 @@ form.addEventListener('submit', event => {
 
 実行場所：ルート（検証DB、CHAT_ENABLED=true）、`npm run build`、`node --check public/chat/chat.js`、`npm run dev`。ブラウザで /chat をA・Bの2タブで開く。
 
+自動検証はB-4と同じ専用DB・環境変数の設定で、ビルド後に `npx tsx tests/chat/local.check.ts` を実行する。Chromeのパスが既定と異なる場合は `CHAT_TEST_CHROME` に実行ファイルのパスを設定する。試験はローカルポート33212を使用し、試験前に投稿・席が空であることを確認する。
+
 | 操作 | 期待結果 |
 |---|---|
 | A/B接続・入室 | 2席、history取得後READY。接続だけのタブには履歴なし。 |
@@ -823,7 +825,7 @@ HTTPの例外はchatRouter専用エラーハンドラー、既存共通エラー
 
 ### D-4. 確認操作・期待結果
 
-実行場所：ルート、PowerShell。`npm run build`、`node --check public/chat/chat.js`、`npm run dev`。ブラウザの6つの独立タブを利用。必要なら新設テストスクリプトを作成後、`npx tsx tests/chat/seats.check.ts` と `npx tsx tests/chat/reconnect.check.ts` で並列競合を再現する。
+実行場所はリポジトリのルート。`npm run build` と `node --check public/chat/chat.js` の後、C-4と同じ専用DB・Chromeの設定で `npx tsx tests/chat/recovery.check.ts` を実行する。6つのタブで残席の競合と実際のWebSocket再接続を確認する。DB障害と応答喪失は試験プロセス内で再現する。試験中のアプリと接続先はC-4と同じため、CとDは順番に実行する。
 
 | 操作 | 期待結果 |
 |---|---|
@@ -951,6 +953,8 @@ curl.exe -i http://localhost:3001/api/chat/status
 ```
 
 両サーバーのログに異なるinstance_id、別のPID・ポートを記録。チャット用DBが同じことを秘密値を出さずに確認。ブラウザAを http://localhost:3000/chat、Bを http://localhost:3001/chat へ接続する。複数ターミナルで.envを競合編集しない。
+
+自動試験はB-4とC-4の検証用DB・Chrome設定を共用する。ビルド後に `npx tsx tests/chat/multi.check.ts` を実行すると、ポート33212・33213で別PIDのサーバーを起動する。`node tests/chat/regression.check.cjs` はポート33214で既存機能と停止状態を再確認する。検証DBのチャットデータを空にし、他の試験と順番に実行する。
 
 ### E-3. 2台での確認・期待結果
 
