@@ -23,7 +23,7 @@ export function createChatV2Router(config: ChatV2Config): Router {
     if (req.method === 'GET' && pathname === '/chat/v2/chatv2socket.js') {
       // Vercel serves public/ from its CDN before Express. Keep gated V2 assets
       // outside public/ so disabled or unlisted deployments cannot bypass us.
-      res.sendFile(path.join(process.cwd(), 'assets/chat/v2/chatV2Socket.js'));
+      res.sendFile(path.join(process.cwd(), 'assets/chat/v2/chatV2Socket.mjs'));
       return;
     }
     if (req.method === 'GET' && /^\/api\/chat\/v2\/status\/?$/.test(pathname)) {
