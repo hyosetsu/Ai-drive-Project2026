@@ -82,7 +82,7 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 
 | ファイル | 操作 |
 |---|---|
-| views/chat/v2/index.ejs, public/chat/v2/chatV2.css | 一覧・作成・入室・会話・失敗案内 |
+| views/chat/v2/index.ejs, assets/chat/v2/chatV2.css | 一覧・作成・入室・会話・失敗案内 |
 | chatV2View.js | DOM操作、textContentで描画、UIイベント |
 | chatV2Http.js | status/一覧/作成、タイムアウト・失敗応答 |
 | chatV2Socket.js | 接続・ACK・再接続・中断、送信バッファ抑制 |
@@ -90,6 +90,7 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 | chatV2.js | 各モジュール統合、遷移・再認可、UI更新 |
 
 - TASK-01で確認した同一オリジンESMクライアントをchatV2Socket.jsで読み込み、EJSには外部module entryを配置する。CSPのscript-src/connect-srcおよびWS接続先を実ブラウザで確認する。
+- V2のブラウザ資産はすべて `assets/chat/v2/` に置き、URL `/chat/v2/` からRouterのゲート内で配信する。`public/` に置くとVercel CDNがExpressより先に配信し停止ゲートを迂回するため、V2資産を `public/` に追加しない。
 - 一覧2秒更新、残り時間、作成後明示入室、切断中送信停止、再入室後最新20件、終了案内・会話消去。
 - パスワードを永続保存しない。退出未確定なら資格保持して状態確認。onbeforeunload等で退出を実行しない。
 - 完了条件：主要4処理の呼び出し経路が設計と一致、Viewと通信が分離、旧世代タブや遅延イベントによる混入なし、 XSS試験合格。

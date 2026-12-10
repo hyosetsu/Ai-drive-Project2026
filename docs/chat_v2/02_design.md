@@ -54,12 +54,12 @@ flowchart TD
 | src/apps/chat/v2/chatV2Config.ts | 環境ゲート・設定値、遅延DB初期化 |
 | src/apps/chat/v2/chatV2Types.ts | DTO・エラーコード・状態型 |
 | views/chat/v2/index.ejs | 一覧・作成・入室・会話を1画面内で切替 |
-| public/chat/v2/chatV2.js | 組み立て役。操作イベントを受け、通信結果に応じ状態更新・描画を指示 |
-| public/chat/v2/chatV2View.js | DOM操作、フォーム入力取得、画面・メッセージ描画、操作イベント通知 |
-| public/chat/v2/chatV2Http.js | status・一覧・作成のfetch、HTTP応答の正規化、タイムアウト |
-| public/chat/v2/chatV2Socket.js | Socket接続、イベント送受信、ACK、再接続と中断制御 |
-| public/chat/v2/chatV2State.js | 画面状態・ルーム/世代/カーソル・資格保存、重複排除・順序判定 |
-| public/chat/v2/chatV2.css | V2専用スタイル |
+| assets/chat/v2/chatV2.js | 組み立て役。操作イベントを受け、通信結果に応じ状態更新・描画を指示 |
+| assets/chat/v2/chatV2View.js | DOM操作、フォーム入力取得、画面・メッセージ描画、操作イベント通知 |
+| assets/chat/v2/chatV2Http.js | status・一覧・作成のfetch、HTTP応答の正規化、タイムアウト |
+| assets/chat/v2/chatV2Socket.js | Socket接続、イベント送受信、ACK、再接続と中断制御 |
+| assets/chat/v2/chatV2State.js | 画面状態・ルーム/世代/カーソル・資格保存、重複排除・順序判定 |
+| assets/chat/v2/chatV2.css | V2専用スタイル |
 | sql/chat/v2/060_create_chat_v2_tables.sql | V2スキーマ・制約・初期ガード |
 | scripts/chat-v2-admin.ts | 検証管理者の終了・削除操作 |
 | tests/chat/v2/ | 単体・DB統合・Socket・複数プロセス・回帰試験 |
@@ -170,6 +170,8 @@ V2 Engine.IO path /socket.io/chat-v2/、namespace /chat/v2、websocket transport
 TASK-01実装確認（2026年12月11日）：`src/apps/chat/chatService.ts` は実在し、`attachChat()` がV1 Server設定の所在。Engine.IO 6系はpathを前方一致するため、`destroyUpgrade:false` だけではV1がV2のUpgradeも処理する。`attachChatV2()` で登録済みリスナーを取得し、共有HTTPサーバー上でV1/V2のHTTP・Upgradeを一度だけ振り分ける。V2のEngine入口は生のpath完全一致、V2画面・資産はデコード・正規化してV2 Routerに送る。未知Upgradeは404、V2停止時は503で拒否する。
 
 V2無効時はServerを生成しない。有効時も `serveClient:false` とし、同梱ESMバンドルを同じ `/socket.io/chat-v2/socket.io.esm.min.js` からV2 Routerの環境・Hostゲート内で配信する（外部CDN・V1クライアント配信への依存なし）。ブラウザの `chatV2Socket.js` がこれをimportする。Server組込みの資産配信はExpressゲートを迂回するため採用しない。終了時はV2の接続とEngineを閉じ、共有HTTPサーバーのcloseは既存V1の `io.close()` 一回に集約する。ChromeでESM import・CSP・接続をローカル確認済み。実DB回帰と保護Previewの確認は試験記録に未確認として残す。
+
+保護Preview検証での補正：Vercelは `public/` をExpressより前にCDN配信するため、V2ブラウザ資産は `assets/chat/v2/` へ移す。公開URLは `/chat/v2/` のまま、すべてRouterから配信する。許可ホストは `VERCEL_URL` または `VERCEL_BRANCH_URL` のどちらかに一致し、かつ明示allowlistとHTTPS Originが一致するものに限定する。ブランチURLを明示許可しただけでは一意デプロイURLや他のPreviewを許可しない。保護の確認・実DB試験・最終結果は `04_test_results.md` に記録する。
 
 | イベント（client→server） | payload | ACK data |
 |---|---|---|

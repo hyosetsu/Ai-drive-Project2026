@@ -263,6 +263,7 @@ async function run() {
       if (v2 && !v1) await browserImport(origin);
       for (const route of ['/', '/ai', '/ai/v2/', '/db-sample/new', '/chat']) assert.equal((await send(route)).status, 200, route);
       assert.equal((await send('/__unknown__')).status, 404);
+      assert.equal((await send('/assets/chat/v2/chatV2Socket.js')).status, 404, 'Asset storage path must not be public');
       assert.equal((await send('/api/chat/history')).status, 404);
       assert.equal((await send('/api/chat/status')).status, v1 ? 200 : 503);
       console.log(`V1=${v1} V2=${v2}: HTTP/assets/101/Origin/shutdown; zero DB/SDK imports`);
