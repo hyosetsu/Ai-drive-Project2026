@@ -6,7 +6,7 @@
 | 作成日 | 2026年12月11日 |
 | 保存先 | docs/chat_v2/03_implementation_plan.md |
 | 入力 | 要件定義書 Ver.1.2（文書整備版）、設計書 Ver.1.1 |
-| 状態 | 実装前。全試験未実施 |
+| 状態 | TASK-01の入口実装・ローカル通信試験済み。実DB回帰・Preview未確認（04_test_results.md参照）。TASK-02以降は未着手 |
 
 ## 1. 方針
 
@@ -41,6 +41,8 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 - V1のEJSは /socket.io/socket.io.js をdeferで読み込むことを確認済み。V2は独立Serverの同一オリジンESMバンドル /socket.io/chat-v2/socket.io.esm.min.js（候補）をchatV2Socket.jsからimportする方式を第一候補とする。実際に取得200・JavaScript MIME・import成功・CSP適合を検証し、V1のクライアント配信に依存しない。V2停止時はバンドルの直接取得も拒否すること。成立しなければバージョン固定の同一オリジン静的配信（V2ゲート内）を検討し、外部CDNやunsafe-inlineを安易に許可しない。
 - V1/V2の有効/無効4組合せ、Origin拒否、未知パス、停止時DB未接続、停止時のHTTPサーバー終了を試験。V1 pathとV2 pathのUpgrade処理が競合しないことを確認。
 - 完了条件：既存機能を変えず独立入口が利用でき、停止時は画面/API/資産/通信を拒否。失敗なら入口設計を再検討し後工程に進まない。
+
+実装記録（2026年12月11日）：`chatService.ts` の実在・Server設定を確認済み。V2無効時はServer未生成、有効時もバンドルはV2 Routerでゲートして配信する。Engine.IOの前方一致に対してHTTP/Upgradeの明示振り分けを追加した。作業ブランチは `feature/chat-v2`、着手mainは `3116dab984dc5c65915066a6bdd39e43166222f6`（文書追加コミット、基準 `5c379eb` の直後）。TASK-01の実装範囲は準備中画面・status・クライアントモジュール・独立通信入口まで。業務APIと会話画面は後続TASK。実DBを使う既存回帰が未確認のため、完了ゲートは保留しTASK-02へ進めない。
 
 ### TASK-02 隔離DB・Model
 

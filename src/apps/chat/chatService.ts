@@ -26,6 +26,7 @@ export function attachChat(
     isEnabled() && origin !== undefined && allowedOrigins.has(origin);
 
   const io = new Server(httpServer, {
+    destroyUpgrade: false,
     transports: ['websocket'],
     maxHttpBufferSize: CHAT_MAX_PAYLOAD_BYTES,
     allowRequest: (req, done) => done(null, canConnect(req.headers.origin)),

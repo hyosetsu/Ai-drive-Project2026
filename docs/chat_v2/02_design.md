@@ -167,6 +167,10 @@ JSON共通：成功 {success:true,data:...}、失敗 {success:false,error:{code,
 
 V2 Engine.IO path /socket.io/chat-v2/、namespace /chat/v2、websocket transportのみ。V1 /socket.io/ と /chat は維持。独立Serverを同じHTTPサーバーに登録し、双方で他方のUpgradeを破棄しない設定（destroyUpgrade:false）とする。独立pathのHTTP/Upgrade処理と停止時の二重close回避は初期結合・Preview試験の必須ゲート。成立しなければ同一Engineの入口設計から再検討しV1を壊さない。Socket.IO既定の接続状態復元・自動イベント再送を使用しない。
 
+TASK-01実装確認（2026年12月11日）：`src/apps/chat/chatService.ts` は実在し、`attachChat()` がV1 Server設定の所在。Engine.IO 6系はpathを前方一致するため、`destroyUpgrade:false` だけではV1がV2のUpgradeも処理する。`attachChatV2()` で登録済みリスナーを取得し、共有HTTPサーバー上でV1/V2のHTTP・Upgradeを一度だけ振り分ける。V2のEngine入口は生のpath完全一致、V2画面・資産はデコード・正規化してV2 Routerに送る。未知Upgradeは404、V2停止時は503で拒否する。
+
+V2無効時はServerを生成しない。有効時も `serveClient:false` とし、同梱ESMバンドルを同じ `/socket.io/chat-v2/socket.io.esm.min.js` からV2 Routerの環境・Hostゲート内で配信する（外部CDN・V1クライアント配信への依存なし）。ブラウザの `chatV2Socket.js` がこれをimportする。Server組込みの資産配信はExpressゲートを迂回するため採用しない。終了時はV2の接続とEngineを閉じ、共有HTTPサーバーのcloseは既存V1の `io.close()` 一回に集約する。ChromeでESM import・CSP・接続をローカル確認済み。実DB回帰と保護Previewの確認は試験記録に未確認として残す。
+
 | イベント（client→server） | payload | ACK data |
 |---|---|---|
 | chat:v2:join | {roomId,password,token} | {roomId,seatId,generation,endsAt,serverNow,messages,cursor} |

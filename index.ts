@@ -5,6 +5,9 @@ import path from 'path';
 import { aiV2Router } from './src/apps/ai/v2/aiV2Router';
 import { createChatRouter } from './src/apps/chat/chatRouter';
 import { attachChat } from './src/apps/chat/chatService';
+import { createChatV2Config } from './src/apps/chat/v2/chatV2Config';
+import { createChatV2Router } from './src/apps/chat/v2/chatV2Router';
+import { attachChatV2 } from './src/apps/chat/v2/chatV2Socket';
 
 // A stopped V2 deployment needs neither DB configuration nor legacy app modules.
 // Data routes still use the same shared pool and routers when requested.
@@ -18,6 +21,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 let chatEnabled = process.env.CHAT_ENABLED === 'true';
 const isChatEnabled = () => chatEnabled;
+const chatV2Config = createChatV2Config();
 
 // AI APIは既存の本文解析・静的配信より前に登録する。
 app.use('/api/ai/v2', aiV2Router);
@@ -44,6 +48,7 @@ app.get(['/ai', '/ai/'], (_req: Request, res: Response): void => {
 // ------------------------------
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
+app.use(createChatV2Router(chatV2Config));
 app.use(createChatRouter(isChatEnabled));
 app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
 app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
@@ -149,12 +154,14 @@ const allowedOrigins = new Set(
 );
 const httpServer = createServer(app);
 const io = attachChat(httpServer, isChatEnabled, allowedOrigins);
+const stopChatV2 = attachChatV2(httpServer, app, chatV2Config);
 
 let shuttingDown = false;
 function shutdown(): void {
   if (shuttingDown) return;
   shuttingDown = true;
   chatEnabled = false;
+  stopChatV2();
 
   // Socket.IO closes both active WebSockets and its attached HTTP server.
   void io.close().catch(() => {
