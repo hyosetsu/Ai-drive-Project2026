@@ -21,13 +21,11 @@ export function attachChat(
   httpServer: HttpServer,
   isEnabled: () => boolean,
   allowedOrigins: ReadonlySet<string>,
-  socketPath: string,
 ): Server {
   const canConnect = (origin: string | undefined) =>
     isEnabled() && origin !== undefined && allowedOrigins.has(origin);
 
   const io = new Server(httpServer, {
-    path: socketPath,
     transports: ['websocket'],
     maxHttpBufferSize: CHAT_MAX_PAYLOAD_BYTES,
     allowRequest: (req, done) => done(null, canConnect(req.headers.origin)),
