@@ -163,8 +163,13 @@ function shutdown(): void {
   });
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
-httpServer.listen(port, '127.0.0.1', (): void => {
-  console.log(`Server started: http://localhost:${port}`);
-});
+// Vercel owns the listener and forwards upgrades to this HTTP server.
+if (!process.env.VERCEL) {
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  httpServer.listen(port, '127.0.0.1', (): void => {
+    console.log(`Server started: http://localhost:${port}`);
+  });
+}
+
+export default httpServer;

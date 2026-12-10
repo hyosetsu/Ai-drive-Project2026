@@ -57,3 +57,18 @@ E-05 は合格。専用DBでTOP、TODOのCRUD・入力エラー、商品の登�
 | E-03 | 合格 | 共有定員5席、残り1席への同時入室は1件のみ成功。A強制終了から26,863 ms後に失効を観測し、Bで5席に復帰した。 |
 | E-04 | 合格 | 片側ずつDB障害を注入し、対象側のみ停止した。同期TX 73件、Pool取得最大714 ms、ロック照会最大1,240 ms、同期最大2,357 ms、リース更新遅延最大652 ms、独立更新0件。失効ログと最終退室後の同期停止を再確認した。 |
 | E-05 | 合格 | TOP、TODOのCRUDと異常入力、商品の登録・削除、AI V1/V2の停止応答、一般・専用404が再試験を通過。チャット無効・未設定時の状態503、WebSocket拒否、DB・AI SDKの読込0件も再確認した。 |
+
+## V1のVercel起動構成修正後の確認
+
+2026-12-10（JST）、`feature/chat-app` のコミット `d660083` をデプロイし、Vercel認証済みのChromeで保護付きPreviewの `/chat` を開いた。[検証対象のPreviewデプロイ](https://vercel.com/hyosetsus-projects/ai-drive-project2026/7t5uMG69sS9GR8WXccorRprZqray)
+
+| 確認項目 | 判定 | 実測結果 |
+|---|---|---|
+| PreviewのWebSocket接続 | 合格 | Chrome DevToolsのNetworkで `/socket.io/?EIO=4&transport=websocket` の `101 Switching Protocols` を確認した。 |
+| Previewの入室 | 合格 | 接続後、チャット画面に「入室済み」と表示された。 |
+| Previewの退室 | 合格 | 「退室」ボタンを押し、「退室しました」と表示されたことを確認して試験タブを閉じた。 |
+| 本番のチャット停止 | 合格 | 本番の `GET /api/chat/status` は HTTP `503` とエラーコード `CHAT_DISABLED` を返した。 |
+
+Vercel向けに、Socket.IOを設定したHTTPサーバーをエクスポートし、ローカル起動時に `listen()` を呼ぶ構成に変更した。接続失敗時は、Preview専用の `CHAT_ALLOWED_ORIGINS` の末尾が `.vercel.ap` になっていたため、Socket.IOが接続を拒否していた。`feature/chat-app` に限定されたPreview設定の末尾を `.vercel.app` に修正してから再試験した。
+
+上記のPreview試験は1ブラウザで実施した。本番でのチャット入室やPreviewでの複数クライアント同期・長時間運用は未実施。
