@@ -12,14 +12,14 @@
       #messages time { margin-inline-start: 0.5rem; }
       .message-body { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
     </style>
-    <script defer src="/socket.io/socket.io.js"></script>
+    <script defer src="<%= socketPath %>socket.io.js"></script>
     <script defer src="/chat/chat.js"></script>
   <% } %>
 </head>
 <body>
   <main>
     <h1>チャット</h1>
-    <p id="chat-status" role="status"><%= enabled ? '接続待ち' : '現在利用できません' %></p>
+    <p id="chat-status" role="status" data-socket-path="<%= socketPath %>"><%= enabled ? '接続待ち' : '現在利用できません' %></p>
     <% if (enabled) { %>
       <form id="chat-form">
         <label for="user-name">ユーザー名</label>

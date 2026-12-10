@@ -18,6 +18,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 let chatEnabled = process.env.CHAT_ENABLED === 'true';
 const isChatEnabled = () => chatEnabled;
+const chatSocketPath = process.env.VERCEL ? '/api/socket.io/' : '/socket.io/';
 
 // AI APIは既存の本文解析・静的配信より前に登録する。
 app.use('/api/ai/v2', aiV2Router);
@@ -44,7 +45,7 @@ app.get(['/ai', '/ai/'], (_req: Request, res: Response): void => {
 // ------------------------------
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
-app.use(createChatRouter(isChatEnabled));
+app.use(createChatRouter(isChatEnabled, chatSocketPath));
 app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
 app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
 
@@ -148,7 +149,7 @@ const allowedOrigins = new Set(
     .split(',').map(origin => origin.trim()).filter(Boolean),
 );
 const httpServer = createServer(app);
-const io = attachChat(httpServer, isChatEnabled, allowedOrigins);
+const io = attachChat(httpServer, isChatEnabled, allowedOrigins, chatSocketPath);
 
 let shuttingDown = false;
 function shutdown(): void {

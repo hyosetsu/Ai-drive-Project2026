@@ -7,5 +7,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts", "src/apps/chat/**/*.ts"]
+  "include": ["index.ts", "api/socket.io.ts", "src/apps/chat/**/*.ts"]
 }

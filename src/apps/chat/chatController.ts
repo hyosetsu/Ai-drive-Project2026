@@ -5,9 +5,9 @@ export function sendChatError(res: Response, status: number, code: string, messa
   res.status(status).json({ success: false, error: { code, message } });
 }
 
-export function showChat(res: Response, enabled: boolean): void {
+export function showChat(res: Response, enabled: boolean, socketPath: string): void {
   res.set('Cache-Control', 'no-store');
-  res.render('chat/index', { enabled });
+  res.render('chat/index', { enabled, socketPath });
 }
 
 export function showChatStatus(req: Request, res: Response, enabled: boolean): void {

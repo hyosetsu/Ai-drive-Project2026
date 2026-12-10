@@ -15,7 +15,7 @@
   }
 
   const socket = io('/chat', {
-    path: '/socket.io/',
+    path: status.dataset.socketPath,
     transports: ['websocket'],
     autoConnect: false,
     timeout: 10000,

@@ -1,9 +1,9 @@
 import { Router, type ErrorRequestHandler } from 'express';
 import { sendChatError, showChat, showChatStatus } from './chatController';
 
-export function createChatRouter(isEnabled: () => boolean): Router {
+export function createChatRouter(isEnabled: () => boolean, socketPath: string): Router {
   const router = Router();
-  router.get('/chat', (_req, res) => showChat(res, isEnabled()));
+  router.get('/chat', (_req, res) => showChat(res, isEnabled(), socketPath));
   router.use('/api/chat', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
