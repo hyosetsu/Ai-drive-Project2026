@@ -1,10 +1,18 @@
-import { Router } from 'express';
+import { json, Router, type Response } from 'express';
 import path from 'node:path';
 import { chatV2Path, isChatV2Path, type ChatV2Config } from './chatV2Config';
+import { chatV2RoomErrors, runChatV2RoomRequest, type ChatV2RoomErrorCode } from './chatV2Service';
+
+const parseRoomBody = json({ limit: '32kb', inflate: false });
+
+function roomError(res: Response, code: ChatV2RoomErrorCode) {
+  const [status, message] = chatV2RoomErrors[code];
+  res.status(status).json({ success: false, error: { code, message } });
+}
 
 export function createChatV2Router(config: ChatV2Config): Router {
   const router = Router();
-  router.use((req, res, next) => {
+  router.use(async (req, res, next) => {
     if (!isChatV2Path(req.url)) return next();
     res.set({
       'Cache-Control': 'no-store',
@@ -30,12 +38,30 @@ export function createChatV2Router(config: ChatV2Config): Router {
       res.json({ success: true, data: { enabled: true } });
       return;
     }
+    if (/^\/api\/chat\/v2\/rooms\/?$/.test(pathname) && (req.method === 'GET' || req.method === 'POST')) {
+      const method = req.method;
+      if (method === 'POST') {
+        if (!config.allowsOrigin(req)) return roomError(res, 'ORIGIN_DENIED');
+        if (!req.is('application/json')) return roomError(res, 'INVALID_INPUT');
+        const parseError = await new Promise<{ type?: string } | undefined>(resolve => {
+          parseRoomBody(req, res, resolve);
+        });
+        if (parseError) return roomError(res, parseError.type === 'entity.too.large' ? 'PAYLOAD_TOO_LARGE' : 'INVALID_INPUT');
+      }
+      try {
+        const result = await runChatV2RoomRequest(config, method, req.body);
+        if (result.code) return roomError(res, result.code);
+        res.status(method === 'POST' ? 201 : 200).json({ success: true, data: result.data });
+      } catch {
+        roomError(res, 'INTERNAL_ERROR');
+      }
+      return;
+    }
     if (req.method === 'GET' && pathname === '/socket.io/chat-v2/socket.io.esm.min.js') {
       // serveClient is off: this gate also protects direct client bundle requests.
       res.sendFile(path.join(path.dirname(require.resolve('socket.io/package.json')), 'client-dist/socket.io.esm.min.js'));
       return;
     }
-    // TASK-01 is the transport foundation. UI and business APIs follow in later tasks.
     res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: '指定されたURLは存在しません' } });
   });
   return router;

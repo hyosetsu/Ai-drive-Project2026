@@ -96,3 +96,47 @@ export async function readChatV2RoomTiming(query: ChatV2Query, roomId: ChatV2Id)
   );
   return rows[0] ?? null;
 }
+
+type RoomRow = { id: ChatV2Id; name: string; endsAt: Date; usedSeats: number };
+type ListedRoom = Omit<RoomRow, 'endsAt'> & { endsAt: string };
+
+export function listChatV2Rooms(config: ChatV2Config) {
+  return withChatV2Transaction(config, async query => {
+    const { rows: [result] } = await query<{ serverNow: Date; rooms: ListedRoom[] }>(`
+      WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now),
+      open_rooms AS (
+        SELECT r.id, r.name, r.ends_at AS "endsAt", count(s.id)::int AS "usedSeats"
+        FROM public.chat_v2_rooms r CROSS JOIN clock
+        LEFT JOIN public.chat_v2_seats s ON s.room_id = r.id AND s.released_at IS NULL
+        WHERE r.ended_at IS NULL AND r.ends_at > clock.now
+        GROUP BY r.id
+      )
+      SELECT clock.now AS "serverNow",
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('id', id::text, 'name', name,
+          'endsAt', "endsAt", 'usedSeats', "usedSeats") ORDER BY id) FROM open_rooms), '[]'::jsonb) AS rooms
+      FROM clock`);
+    return {
+      serverNow: result.serverNow,
+      rooms: result.rooms.map(room => ({ ...room, endsAt: new Date(room.endsAt).toISOString() })),
+    };
+  });
+}
+
+export function insertChatV2Room(config: ChatV2Config, name: string, hash: string, duration: number) {
+  return withChatV2Transaction(config, async query => {
+    const guard = await query('SELECT id FROM public.chat_v2_guard WHERE id = 1 FOR UPDATE');
+    if (guard.rowCount !== 1) throw new ChatV2DbError('DB_UNAVAILABLE');
+    const { rows: [state] } = await query<{ count: number; exists: boolean; now: string }>(`
+      WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
+      SELECT (SELECT count(*)::int FROM public.chat_v2_rooms WHERE ended_at IS NULL AND ends_at > clock.now),
+        EXISTS (SELECT 1 FROM public.chat_v2_rooms WHERE ended_at IS NULL AND ends_at > clock.now AND name = $1),
+        clock.now::text AS now FROM clock`, [name]);
+    if (state.exists) return { code: 'ROOM_NAME_EXISTS' } as const;
+    if (state.count >= 5) return { code: 'ROOM_LIMIT' } as const;
+    const { rows: [room] } = await query<RoomRow>(`
+      INSERT INTO public.chat_v2_rooms (name, password_hash, created_at, ends_at)
+      VALUES ($1, $2, $3::timestamptz, $3::timestamptz + make_interval(mins => $4))
+      RETURNING id::text, name, ends_at AS "endsAt", 0 AS "usedSeats"`, [name, hash, state.now, duration]);
+    return { data: { room, serverNow: new Date(state.now) } };
+  });
+}

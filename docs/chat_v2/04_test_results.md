@@ -87,3 +87,16 @@ Previewで `public/` のCDN配信がExpressを通らないことを確認し、V
 | V1・既存機能 | V1の `chat_development` を読み取り確認し、V2表0、V1ルーム1・席0・投稿0。通信・Chrome・停止時の回帰に合格し、V1/V2の有効・無効4構成でDB/SDK import 0。既存AI試験は365成功、7スキップ、失敗0 | 合格（今回の適用範囲） |
 
 [DB試験スクリプト](../../tests/chat/v2/model.check.cjs) を実行する場合は、Neonで `chat-validation/chat_v2_development` の直接接続ホストを照合し、そのホストを `CHAT_V2_TEST_HOST` に設定する。`npm run build` の後、Git除外済みの `.env` を使用して `node --use-system-ca --env-file=.env tests/chat/v2/model.check.cjs` を実行する。`--apply` は空の隔離DBに初回適用するときに使用する。部屋の同時作成・定員の業務処理、HTTP、実Previewでの利用は後続工程で検証する。
+
+## TASK-03 一覧・作成API
+
+TASK-02のコミット `28f3278` をGitHubの `feature/chat-v2` に反映してから着手した。隔離DBに接続する2つのHTTPサーバーで、起動時に空の一覧を確認し、作業終了時に試験用ルームを削除した。
+
+| 対応REQ | 結果 |
+|---|---|
+| 001、002、004 | 作成は201、1分・60分ともDB時刻を基準に期限が一致。別のHTTPサーバーから参加者ゼロのルームをID順で取得できた |
+| 003、039 | 型・長さ・空白・NUL・単独サロゲート・未知キー・不正JSONを拒否。非JSON、未許可Origin、32KiB超過も拒否。応答はno-storeで、パスワード・ハッシュを含まない。DBでscrypt形式を確認 |
+| 005、006、009、040 | 4部屋から同時2件は201と409で合計5部屋。前後空白を除いた同名の競合も201と409。期限切れの行は一覧と上限計算から外れ、同名で枠を再利用できた |
+| 044 | 同時作成リクエストの開始から別サーバーで反映を確認するまで1,714 msと2,376 ms。画面の更新間隔とPreviewでの実測は後続工程で確認する |
+
+DB接続設定を欠く一覧は503 `DB_UNAVAILABLE`。再実行はTASK-02と同じホストを照合し、ビルド後に空の隔離DBへ `node --use-system-ca --env-file=.env tests/chat/v2/rooms.check.cjs` を使用する。

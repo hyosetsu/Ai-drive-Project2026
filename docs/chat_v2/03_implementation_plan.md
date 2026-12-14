@@ -6,7 +6,7 @@
 | 作成日 | 2026年12月11日 |
 | 保存先 | docs/chat_v2/03_implementation_plan.md |
 | 入力 | 要件定義書 Ver.1.2（文書整備版）、設計書 Ver.1.1 |
-| 状態 | TASK-01・02完了。試験結果は04_test_results.md参照。TASK-03以降は未着手 |
+| 状態 | TASK-01〜03完了。試験結果は04_test_results.md参照。TASK-04以降は未着手 |
 
 ## 1. 方針
 
@@ -59,6 +59,8 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 - Router、Service、Model、Validation、Securityを追加・更新。status、GET rooms、POST rooms。入力型・Unicode境界、32KiB、Origin、ハッシュ保存。
 - guardで4→5部屋同時作成、同名競合、終了済み同名再作成を判定。参加者ゼロでも開催中一覧に表示。作成で席を確保しない。
 - 完了条件：REQ 001–006,009,040の期待結果に合致。DB障害を空一覧として扱わず、パスワード等が応答・ログに出ない。
+
+実装記録。HTTPの一覧・作成を追加した。作成は共通guardをロックしてからDB時刻で同名と上限を判定する。時間満了による論理除外と枠の再利用を隔離DBで確認した。物理整理はTASK-06、画面の一覧更新はTASK-07で実施する。
 
 ### TASK-04 入室・退室・復帰
 
