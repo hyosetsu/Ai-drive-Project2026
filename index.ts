@@ -161,10 +161,8 @@ function shutdown(): void {
   if (shuttingDown) return;
   shuttingDown = true;
   chatEnabled = false;
-  stopChatV2();
-
   // Socket.IO closes both active WebSockets and its attached HTTP server.
-  void io.close().catch(() => {
+  void Promise.all([stopChatV2(), io.close()]).catch(() => {
     console.error('Server shutdown failed');
     process.exitCode = 1;
   });

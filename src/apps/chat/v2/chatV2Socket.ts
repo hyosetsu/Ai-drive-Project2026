@@ -2,7 +2,7 @@ import type { RequestListener, Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
 import { CHAT_V2_NAMESPACE, CHAT_V2_PATH, isChatV2Path, type ChatV2Config } from './chatV2Config';
 
-export function attachChatV2(httpServer: HttpServer, app: RequestListener, config: ChatV2Config): (() => void) {
+export function attachChatV2(httpServer: HttpServer, app: RequestListener, config: ChatV2Config): (() => Promise<void>) {
   // Engine.IO matches prefixes: V1 /socket.io/ also matches V2. Dispatch once,
   // rather than letting two upgrade handlers act on the same TCP socket.
   const v1Requests = httpServer.listeners('request') as RequestListener[];
@@ -48,9 +48,10 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
     } else socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   });
   return () => {
-    config.stop();
+    const stop = config.stop();
     // V1 io.close() owns the single shared HTTP close. Stop only V2 transports.
     io?.disconnectSockets(true);
     io?.engine.close();
+    return stop;
   };
 }

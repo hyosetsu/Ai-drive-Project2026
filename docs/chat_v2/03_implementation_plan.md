@@ -2,11 +2,11 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | Ver.1.1 |
+| 版 | Ver.1.2 |
 | 作成日 | 2026年12月11日 |
 | 保存先 | docs/chat_v2/03_implementation_plan.md |
 | 入力 | 要件定義書 Ver.1.2（文書整備版）、設計書 Ver.1.1 |
-| 状態 | TASK-01完了。実DB回帰・保護Previewの結果は04_test_results.md参照。TASK-02以降は未着手 |
+| 状態 | TASK-01・02完了。試験結果は04_test_results.md参照。TASK-03以降は未着手 |
 
 ## 1. 方針
 
@@ -46,11 +46,13 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 
 ### TASK-02 隔離DB・Model
 
-- Neon検証ブランチを確認し、新規の chat_v2_development 候補を実作業時に作成。接続先DB名・権限・TLS確認後のみSQLを適用。本番やV1には適用しない。
+- Neonの非本番ブランチ `chat-validation` に、V1の `chat_development` と別の `chat_v2_development` を作成する。直接接続のDB名・DDL権限・TLS証明書を照合してからSQLを適用する。
 - ローカル用のCHAT_V2_DATABASE_URLはNeonの隔離DBを選んだ接続文字列を環境変数またはGit除外済みローカル.envに設定する。CHAT_V2_SOURCE_KEYは `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` で一度生成した64桁hexを設定する（Config側で32バイトへ復号・検証）。値は文書・ログ・コミットに載せない。
 - sql/chat/v2/060_create_chat_v2_tables.sql、chatV2Model.ts、chatV2Types.ts、Configの遅延Poolを実装。5テーブル、PK/FK/CHECK/索引、guard初期行、トランザクションとタイムアウトを整える。
 - DB時刻、期限論理判定、部分UNIQUE、直接SQLの不正値・ロールバック、接続返却を検証。
 - 完了条件：全制約、隔離、DB障害時の安全試験合格。既存テーブル不変。
+
+実装記録（2026年12月15日 JST）。`chat-validation/chat_v2_development` にSQL060を適用し、5テーブル・制約・索引と不正操作29件の拒否を確認した。ローカルのGit除外済み `.env` に隔離DB接続先と生成済みの共通鍵を設定した。Model基盤でDB時刻による開催判定、ロールバック、期限超過後の接続破棄と復旧を確認した。HTTPの部屋一覧・作成はTASK-03で接続する。[試験・再実行手順](04_test_results.md#task-02-隔離dbスキーマmodel基盤)
 
 ### TASK-03 一覧・作成API
 
@@ -138,3 +140,4 @@ TASK-01から順に開始する。設計書Ver.1.1のレビューで確定した
 |---|---|---|
 | 1.0 | 2026年12月11日 | 初版 |
 | 1.1 | 2026年12月11日 | V1最小変更・即時回帰、クライアント配信、ローカル秘密設定、試験配置・ツールを追記 |
+| 1.2 | 2026年12月15日 | TASK-02の隔離DB・SQL適用・制約とModel基盤の試験結果を反映 |

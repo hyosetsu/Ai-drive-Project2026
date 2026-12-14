@@ -1,6 +1,6 @@
 # リアルタイムチャットV2 試験記録
 
-実施日：2026年12月11日（JST）。対象：TASK-01。TASK-01の完了条件に合格。
+実施日（JST）はTASK-01が2026年12月11日、TASK-02が2026年12月15日。両工程の完了条件に合格。
 
 ## 基準動作・ブランチ
 
@@ -51,7 +51,7 @@
 | 038 | 01/07 | 設計§2の責務・参照図・4処理経路を確認。入口3ファイルとSocketモジュールを実装 | Service/Model・残るブラウザモジュールは後続TASK |
 | 045 | 01/09 | ローカル・保護Previewの許可と停止を確認 | 利用量の実測はTASK-09 |
 
-TASK-02以降のDB作成・SQL適用・デプロイは実施していない。既存本番設定・接続先・有料契約に変更なし。TASK-01の入口・既存回帰・停止時拒否は合格。
+TASK-01の入口・既存回帰・停止時拒否は合格。V2専用DBの作成とSQL適用は後述のTASK-02で実施した。
 
 ## 実DB回帰
 
@@ -70,3 +70,20 @@ Neon の `chat-validation/chat_development` で既存の `model.check.ts`、`loc
 | 現行Production | V2画面とstatusは404、V2バンドルとUpgradeは400。V1 statusは503 CHAT_DISABLED。Production環境を指定した新コードの停止はローカル試験で確認 |
 
 Previewで `public/` のCDN配信がExpressを通らないことを確認し、V2資産を `assets/chat/v2/` に移した。Vercelの変換でブラウザ向けJavaScriptがCommonJS化されたため、格納時の拡張子を `.mjs` に変更し、配信URLを維持した。最終PreviewでESMの実行と101を再確認した。CSPはVercelの任意フィードバックスクリプトを拒否し、アプリの同一オリジンのモジュール実行は成功した。
+
+## TASK-02 隔離DB・スキーマ・Model基盤
+
+2026年12月15日（JST）に合格。対象は `feature/chat-v2` の `8e3c51b` 上のTASK-02差分。[SQL060](../../sql/chat/v2/060_create_chat_v2_tables.sql) の適用時SHA-256は `12863d8ee647fe575062246651e041769f7aa744fceac1750d18d98b30a8e08b`。
+
+- Neonプロジェクト `webapp-class` の非本番ブランチ `chat-validation` に空の `chat_v2_development` を作成。直接接続でDB名、PostgreSQL 18.7、UTF-8、`public` スキーマのDDL権限を照合した。Node側のTLSソケットで TLS 1.3 とサーバー証明書の検証成功を確認してから適用した。
+- ローカルのGit除外済み `.env` に `CHAT_V2_DATABASE_URL` と生成した `CHAT_V2_SOURCE_KEY` を設定した。Configで64桁の16進数を検証し、32バイトへ復号できることを確認した。共有鍵を使う送信元照合処理はTASK-04の対象。TASK-02でのクラウド操作は隔離DBへのDDL適用と検証。
+
+| 試験 | 実測・確認結果 | 判定 |
+|---|---|---|
+| テーブル・索引 | V2専用5テーブル、4つの `bigint GENERATED ALWAYS AS IDENTITY`、PK 5・FK 4（全て削除RESTRICT）・CHECK 13・UNIQUE制約3。開催候補2索引、空席検索索引、使用中席の部分UNIQUE、履歴降順索引、試行検索索引、投稿連番の一意索引を確認 | 合格 |
+| 不正登録・更新・削除 | 29件をSAVEPOINTで試験。必須・名前長・0/61/1.5分・終了情報・座席1～5・世代・ハッシュ長・一意性・外部キー・同室参照・投稿長・参照中の削除を検証。拒否のSQLSTATEは `23502`、`23503`、`23505`、`23514`、`23001` | 合格 |
+| 正常境界・論理期限 | 1分と60分、同名、50コードポイントの名前、2000コードポイントの投稿を受理。解放したスロットを再利用でき、DB時刻で期限経過した部屋と管理終了した部屋は開催中から除外 | 合格 |
+| 接続・トランザクション | 遅延Poolは最大1、接続待ち上限3秒、アイドル10秒。READ COMMITTED、ロック2秒（`55P03`）、SQL3秒（`57014`）、全体期限の実測8,010 ms。期限超過した接続を破棄して新しい接続でクエリ成功。ROLLBACK後はguard 1件、試験用の他4表は0件 | 合格 |
+| V1・既存機能 | V1の `chat_development` を読み取り確認し、V2表0、V1ルーム1・席0・投稿0。通信・Chrome・停止時の回帰に合格し、V1/V2の有効・無効4構成でDB/SDK import 0。既存AI試験は365成功、7スキップ、失敗0 | 合格（今回の適用範囲） |
+
+[DB試験スクリプト](../../tests/chat/v2/model.check.cjs) を実行する場合は、Neonで `chat-validation/chat_v2_development` の直接接続ホストを照合し、そのホストを `CHAT_V2_TEST_HOST` に設定する。`npm run build` の後、Git除外済みの `.env` を使用して `node --use-system-ca --env-file=.env tests/chat/v2/model.check.cjs` を実行する。`--apply` は空の隔離DBに初回適用するときに使用する。部屋の同時作成・定員の業務処理、HTTP、実Previewでの利用は後続工程で検証する。
