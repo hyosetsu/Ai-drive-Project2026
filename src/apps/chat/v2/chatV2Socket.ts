@@ -1,18 +1,34 @@
 import type { RequestListener, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { CHAT_V2_NAMESPACE, CHAT_V2_PATH, isChatV2Path, type ChatV2Config } from './chatV2Config';
-import { authorizeChatV2Seat, releaseChatV2Seat } from './chatV2Model';
-import { admitChatV2Seat, chatV2SeatFailure, chatV2SeatMessages, type ChatV2SeatCode } from './chatV2Service';
-import type { ChatV2Seat } from './chatV2Types';
+import { authorizeChatV2Seat, readChatV2Snapshot, releaseChatV2Seat, type ChatV2SyncSeat } from './chatV2Model';
+import { admitChatV2Seat, chatV2SeatFailure, chatV2SeatMessages, postChatV2Message, type ChatV2SeatCode } from './chatV2Service';
+import { createChatV2Sync } from './chatV2Sync';
 import { hasChatV2Fields } from './chatV2Validation';
 
-function attachSeatEvents(socket: Socket, config: ChatV2Config) {
-  let current: ChatV2Seat | undefined;
+function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType<typeof createChatV2Sync>) {
+  let current: ChatV2SyncSeat | undefined;
   let pending: symbol | undefined;
 
   function clearSeat() {
     if (current) void socket.leave(`v2:room:${current.roomId}`);
     current = undefined;
+    sync.remove(socket.id);
+  }
+
+  function subscribe() {
+    sync.add(socket.id, {
+      seat: () => !pending && socket.connected && config.isEnabled() ? current : undefined,
+      emit: (seat, messages, cursor, serverNow) => {
+        socket.emit('chat:v2:messages', { roomId: seat.roomId, generation: seat.generation, messages, cursor, serverNow });
+        seat.cursor = cursor;
+      },
+      stop: code => {
+        clearSeat();
+        socket.emit('chat:v2:error', { code, message: chatV2SeatMessages[code] });
+        socket.disconnect(true);
+      },
+    });
   }
 
   for (const action of ['join', 'resume', 'leave', 'history', 'send'] as const) {
@@ -31,6 +47,7 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config) {
       if (pending) return deny('BUSY');
       pending = operation;
       let admitted = false;
+      let saved = false;
       try {
         if (action === 'join' || action === 'resume') {
           if (current) return deny('ALREADY_JOINED');
@@ -38,11 +55,12 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config) {
           if (result.code) return deny(result.code);
           admitted = true;
           if (!socket.connected) return;
-          await authorizeChatV2Seat(config, result.seat, data => {
+          await readChatV2Snapshot(config, result.seat, (data, snapshot) => {
             if (!socket.connected || !config.isEnabled()) return;
-            current = result.seat;
+            current = { ...result.seat, cursor: snapshot.cursor };
             void socket.join(`v2:room:${data.roomId}`);
-            respond({ success: true, data });
+            respond({ success: true, data: { ...data, ...snapshot } });
+            subscribe();
           });
         } else {
           if (!current) return deny('NOT_JOINED');
@@ -51,14 +69,27 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config) {
             await releaseChatV2Seat(config, current);
             clearSeat();
             respond({ success: true, data: { released: true } });
+          } else if (action === 'history') {
+            if (!hasChatV2Fields(payload, [])) return deny('INVALID_INPUT');
+            const seat = current;
+            await readChatV2Snapshot(config, seat, (_state, snapshot) => {
+              if (current !== seat || !socket.connected || !config.isEnabled()) return;
+              seat.cursor = snapshot.cursor;
+              respond({ success: true, data: snapshot });
+            });
           } else {
-            // TASK-05 attaches the history and posting operations.
-            await authorizeChatV2Seat(config, current, () => deny('NOT_FOUND'));
+            const seat = current;
+            const result = await postChatV2Message(config, seat, payload);
+            if (result.code) return deny(result.code);
+            saved = true;
+            await authorizeChatV2Seat(config, seat, () => {
+              if (current === seat && config.isEnabled()) respond({ success: true, data: { message: result.message } });
+            });
           }
         }
       } catch (error) {
         const failure = chatV2SeatFailure(error);
-        const code = admitted && failure === 'DB_UNAVAILABLE' ? 'RESULT_UNKNOWN' : failure;
+        const code = saved || (admitted && failure === 'DB_UNAVAILABLE') ? 'RESULT_UNKNOWN' : failure;
         if (code === 'STALE_CONNECTION' || code === 'SEAT_INVALID' || code === 'ROOM_ENDED' || code === 'ROOM_NOT_FOUND') clearSeat();
         deny(code);
         if (code === 'DB_UNAVAILABLE' || code === 'RESULT_UNKNOWN' || code === 'STALE_CONNECTION') socket.disconnect(true);
@@ -67,7 +98,7 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config) {
       }
     });
   }
-  socket.on('disconnect', () => { current = undefined; });
+  socket.on('disconnect', clearSeat);
 }
 
 export function attachChatV2(httpServer: HttpServer, app: RequestListener, config: ChatV2Config): (() => Promise<void>) {
@@ -78,6 +109,7 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
   httpServer.removeAllListeners('request');
   httpServer.removeAllListeners('upgrade');
   let io: Server | undefined;
+  const sync = createChatV2Sync(config);
   if (config.isEnabled()) {
     io = new Server(httpServer, {
       path: CHAT_V2_PATH, serveClient: false, transports: ['websocket'],
@@ -89,7 +121,7 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
       next(config.allowsRequest(socket.request) && config.allowsOrigin(socket.request)
         ? undefined : new Error('CHAT_V2_DISABLED_OR_FORBIDDEN'));
     });
-    io.of(CHAT_V2_NAMESPACE).on('connection', socket => attachSeatEvents(socket, config));
+    io.of(CHAT_V2_NAMESPACE).on('connection', socket => attachSeatEvents(socket, config, sync));
   }
   const v2Requests = httpServer.listeners('request') as RequestListener[];
   const v2Upgrades = httpServer.listeners('upgrade');
@@ -117,6 +149,7 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
     } else socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   });
   return () => {
+    sync.stop();
     const stop = config.stop();
     // V1 io.close() owns the single shared HTTP close. Stop only V2 transports.
     io?.disconnectSockets(true);

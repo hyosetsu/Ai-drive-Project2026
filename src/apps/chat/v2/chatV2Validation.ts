@@ -11,6 +11,12 @@ export function hasChatV2Fields(value: unknown, fields: readonly string[]): valu
     && Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
 }
 
+export function parseChatV2Message(value: unknown): string | null {
+  if (!hasChatV2Fields(value, ['body']) || !validText(value.body)) return null;
+  const body = value.body.trim();
+  return body && [...body].length <= 2000 ? body : null;
+}
+
 export function parseChatV2Admission(value: unknown, action: 'join' | 'resume') {
   if (!hasChatV2Fields(value, action === 'join' ? ['roomId', 'token', 'password'] : ['roomId', 'token'])) return null;
   const { roomId, token, password } = value;

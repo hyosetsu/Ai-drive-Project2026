@@ -1,7 +1,8 @@
 import type { ChatV2Config } from './chatV2Config';
-import { ChatV2DbError, ChatV2SeatError, insertChatV2Room, joinChatV2Seat, listChatV2Rooms, readChatV2JoinHash, resumeChatV2Seat } from './chatV2Model';
+import { ChatV2DbError, ChatV2SeatError, insertChatV2Room, joinChatV2Seat, listChatV2Rooms, readChatV2JoinHash, resumeChatV2Seat, saveChatV2Message } from './chatV2Model';
 import { hashChatV2Password, hashChatV2Source, hashChatV2Token, verifyChatV2Password } from './chatV2Security';
-import { parseChatV2Admission, parseChatV2Room } from './chatV2Validation';
+import { parseChatV2Admission, parseChatV2Message, parseChatV2Room } from './chatV2Validation';
+import type { ChatV2Seat } from './chatV2Types';
 
 export const chatV2RoomErrors = {
   INVALID_INPUT: [400, 'ルーム名・パスワード・維持時間を確認してください'],
@@ -36,7 +37,7 @@ export async function runChatV2RoomRequest(config: ChatV2Config, method: 'GET' |
 }
 
 export const chatV2SeatMessages = {
-  INVALID_INPUT: '入室情報を確認してください',
+  INVALID_INPUT: '入力内容を確認してください',
   ROOM_NOT_FOUND: 'ルームが見つかりません',
   ROOM_ENDED: 'ルームは終了しました',
   ROOM_FULL: 'ルームは満席です',
@@ -46,7 +47,6 @@ export const chatV2SeatMessages = {
   SEAT_INVALID: '入室資格が無効です',
   STALE_CONNECTION: '新しい接続で入室資格が使用されています',
   NOT_JOINED: '入室してください',
-  NOT_FOUND: 'この操作は現在利用できません',
   CHAT_V2_DISABLED: 'チャットV2は現在利用できません',
   BUSY: '混み合っています。時間をおいてお試しください',
   DB_UNAVAILABLE: '現在入室情報を確認できません',
@@ -72,4 +72,10 @@ export async function admitChatV2Seat(config: ChatV2Config, action: 'join' | 're
   if (matches === null) return { code: 'BUSY' } as const;
   const seat = await joinChatV2Seat(config, input.roomId, token, source, hash, matches);
   return seat ? { seat } : { code: 'PASSWORD_MISMATCH' } as const;
+}
+
+export async function postChatV2Message(config: ChatV2Config, seat: ChatV2Seat, payload: unknown) {
+  const body = parseChatV2Message(payload);
+  if (!body) return { code: 'INVALID_INPUT' } as const;
+  return { message: await saveChatV2Message(config, seat, body) };
 }

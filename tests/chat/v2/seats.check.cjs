@@ -58,8 +58,14 @@ async function connect(origin, sockets) {
     });
   });
   let id = 0;
+  const events = [];
+  ws.on('message', raw => {
+    const frame = String(raw);
+    if (frame.startsWith('42/chat/v2,[')) events.push({ event: JSON.parse(frame.slice('42/chat/v2,'.length)), bytes: Buffer.byteLength(frame) });
+  });
   return {
-    ws,
+    ws, events,
+    emit: (action, payload) => ws.send('42/chat/v2,' + (++id) + JSON.stringify(['chat:v2:' + action, payload])),
     send: (action, payload) => new Promise((resolve, reject) => {
       const sequence = ++id;
       const prefix = '43/chat/v2,' + sequence;
@@ -117,7 +123,9 @@ async function run() {
     assert.equal(seat.roomId, roomId);
     assert.match(seat.seatId, /^\d+$/);
     assert.equal(seat.generation, '1');
-    assert.deepEqual(Object.keys(seat).sort(), ['endsAt', 'generation', 'roomId', 'seatId', 'serverNow']);
+    assert.deepEqual(Object.keys(seat).sort(), ['cursor', 'endsAt', 'generation', 'messages', 'roomId', 'seatId', 'serverNow']);
+    assert.equal(seat.cursor, '0');
+    assert.deepEqual(seat.messages, []);
     const hash = (await pool.query('SELECT token_hash FROM public.chat_v2_seats WHERE id = $1', [seat.seatId])).rows[0].token_hash;
     assert.ok(hash.equals(createHash('sha256').update(Buffer.from(credential, 'base64url')).digest()));
     await expect(first.send('join', payload(token(), other)), 'ALREADY_JOINED');
@@ -195,7 +203,8 @@ async function run() {
   }
 }
 
-(process.argv.includes('--serve') ? serve() : run()).catch(error => {
+module.exports = { configFor, start, connect, token };
+if (require.main === module) (process.argv.includes('--serve') ? serve() : run()).catch(error => {
   console.error(error instanceof assert.AssertionError ? error.message : error.code ?? error.message);
   process.exitCode = 1;
 });

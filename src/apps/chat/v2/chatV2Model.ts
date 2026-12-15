@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import type { PoolClient, QueryResultRow } from 'pg';
 import type { ChatV2Config } from './chatV2Config';
-import type { ChatV2Admission, ChatV2Id, ChatV2Query, ChatV2Seat } from './chatV2Types';
+import type { ChatV2Admission, ChatV2Id, ChatV2Message, ChatV2Query, ChatV2Seat, ChatV2Snapshot } from './chatV2Types';
 
 export class ChatV2SeatError extends Error {
   constructor(readonly code: 'ROOM_NOT_FOUND' | 'ROOM_ENDED' | 'ROOM_FULL' | 'RATE_LIMITED'
@@ -257,5 +257,69 @@ export function authorizeChatV2Seat(config: ChatV2Config, seat: ChatV2Seat, send
     await lockRoom(query, seat.roomId);
     // Enqueue synchronously while the room lock still fences resume and leave.
     send(await readChatV2SeatAuthorization(query, seat));
+  });
+}
+
+const messageColumns = 'm.id, m.seq, m.body, s.slot AS "senderSlot", m.created_at AS "createdAt"';
+const messageSeat = 'JOIN public.chat_v2_seats s ON s.room_id = m.room_id AND s.id = m.seat_id';
+
+export function readChatV2Snapshot(config: ChatV2Config, seat: ChatV2Seat,
+  send: (state: ChatV2Admission, snapshot: ChatV2Snapshot) => void) {
+  return withChatV2Transaction(config, async query => {
+    await lockRoom(query, seat.roomId);
+    await readChatV2SeatAuthorization(query, seat);
+    const { rows } = await query<ChatV2Message>(`
+      SELECT ${messageColumns} FROM public.chat_v2_messages m ${messageSeat}
+      WHERE m.room_id = $1 ORDER BY m.created_at DESC, m.id DESC LIMIT 20`, [seat.roomId]);
+    const { rows: [{ cursor }] } = await query<{ cursor: string }>(
+      'SELECT next_message_seq AS cursor FROM public.chat_v2_rooms WHERE id = $1', [seat.roomId]);
+    const state = await readChatV2SeatAuthorization(query, seat);
+    send(state, { messages: rows.reverse(), cursor, serverNow: state.serverNow });
+  });
+}
+
+export function saveChatV2Message(config: ChatV2Config, seat: ChatV2Seat, body: string) {
+  return withChatV2Transaction(config, async query => {
+    await lockRoom(query, seat.roomId);
+    await readChatV2SeatAuthorization(query, seat);
+    const { rows: [message] } = await query<ChatV2Message>(`
+      WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now),
+      allocated AS (
+        UPDATE public.chat_v2_rooms r SET next_message_seq = next_message_seq + 1 FROM clock
+        WHERE r.id = $1 AND r.ended_at IS NULL AND r.ends_at > clock.now RETURNING r.next_message_seq
+      ), inserted AS (
+        INSERT INTO public.chat_v2_messages (room_id, seat_id, seq, body, created_at)
+        SELECT $1, $2, allocated.next_message_seq, $3,
+          GREATEST(clock.now, (SELECT created_at FROM public.chat_v2_messages
+            WHERE room_id = $1 ORDER BY seq DESC LIMIT 1))
+        FROM allocated CROSS JOIN clock RETURNING *
+      )
+      SELECT ${messageColumns} FROM inserted m ${messageSeat}`, [seat.roomId, seat.seatId, body]);
+    if (!message) throw new ChatV2SeatError('ROOM_ENDED');
+    return message;
+  });
+}
+
+export type ChatV2SyncSeat = ChatV2Seat & { cursor: string };
+type SyncAuthorization = { seatId: string; generation: string; serverNow: Date; open: boolean; released: boolean };
+export const CHAT_V2_PAGE_SIZE = 100;
+
+export function readChatV2Diff(config: ChatV2Config, roomId: string, seats: ChatV2SyncSeat[],
+  deliver: (messages: ChatV2Message[], states: SyncAuthorization[]) => void) {
+  return withChatV2Transaction(config, async query => {
+    await lockRoom(query, roomId);
+    const minimum = seats.reduce((min, seat) => BigInt(seat.cursor) < BigInt(min) ? seat.cursor : min, seats[0].cursor);
+    const { rows: messages } = await query<ChatV2Message>(`
+      SELECT ${messageColumns} FROM public.chat_v2_messages m ${messageSeat}
+      WHERE m.room_id = $1 AND m.seq > $2 ORDER BY m.seq LIMIT $3`, [roomId, minimum, CHAT_V2_PAGE_SIZE]);
+    const { rows: states } = await query<SyncAuthorization>(`
+      WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
+      SELECT s.id AS "seatId", s.generation, clock.now AS "serverNow",
+        r.ended_at IS NULL AND r.ends_at > clock.now AS open, s.released_at IS NOT NULL AS released
+      FROM public.chat_v2_rooms r CROSS JOIN clock
+      JOIN public.chat_v2_seats s ON s.room_id = r.id
+      WHERE r.id = $1 AND s.id = ANY($2::bigint[])`, [roomId, seats.map(seat => seat.seatId)]);
+    deliver(messages, states);
+    return messages.length === CHAT_V2_PAGE_SIZE;
   });
 }
