@@ -1,7 +1,7 @@
 import type { RequestListener, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { CHAT_V2_NAMESPACE, CHAT_V2_PATH, isChatV2Path, type ChatV2Config } from './chatV2Config';
-import { authorizeChatV2Seat, readChatV2Snapshot, releaseChatV2Seat, type ChatV2SyncSeat } from './chatV2Model';
+import { authorizeChatV2Seat, ChatV2SeatError, readChatV2Snapshot, releaseChatV2Seat, type ChatV2SyncSeat } from './chatV2Model';
 import { admitChatV2Seat, chatV2SeatFailure, chatV2SeatMessages, postChatV2Message, type ChatV2SeatCode } from './chatV2Service';
 import { createChatV2Sync } from './chatV2Sync';
 import { hasChatV2Fields } from './chatV2Validation';
@@ -23,9 +23,10 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType
         socket.emit('chat:v2:messages', { roomId: seat.roomId, generation: seat.generation, messages, cursor, serverNow });
         seat.cursor = cursor;
       },
-      stop: code => {
+      stop: (code, reason) => {
+        if (reason && current) socket.emit('chat:v2:ended', { roomId: current.roomId, generation: current.generation, reason });
+        else socket.emit('chat:v2:error', { code, message: chatV2SeatMessages[code] });
         clearSeat();
-        socket.emit('chat:v2:error', { code, message: chatV2SeatMessages[code] });
         socket.disconnect(true);
       },
     });
@@ -90,9 +91,14 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType
       } catch (error) {
         const failure = chatV2SeatFailure(error);
         const code = saved || (admitted && failure === 'DB_UNAVAILABLE') ? 'RESULT_UNKNOWN' : failure;
+        const endedConnection = !!current && failure === 'ROOM_ENDED';
+        if (current && endedConnection) {
+          const reason = error instanceof ChatV2SeatError ? error.endReason ?? 'expired' : 'expired';
+          socket.emit('chat:v2:ended', { roomId: current.roomId, generation: current.generation, reason });
+        }
         if (code === 'STALE_CONNECTION' || code === 'SEAT_INVALID' || code === 'ROOM_ENDED' || code === 'ROOM_NOT_FOUND') clearSeat();
         deny(code);
-        if (code === 'DB_UNAVAILABLE' || code === 'RESULT_UNKNOWN' || code === 'STALE_CONNECTION') socket.disconnect(true);
+        if (code === 'DB_UNAVAILABLE' || code === 'RESULT_UNKNOWN' || code === 'STALE_CONNECTION' || endedConnection) socket.disconnect(true);
       } finally {
         if (pending === operation) pending = undefined;
       }

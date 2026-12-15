@@ -3,6 +3,7 @@ import { ChatV2DbError, ChatV2SeatError, insertChatV2Room, joinChatV2Seat, listC
 import { hashChatV2Password, hashChatV2Source, hashChatV2Token, verifyChatV2Password } from './chatV2Security';
 import { parseChatV2Admission, parseChatV2Message, parseChatV2Room } from './chatV2Validation';
 import type { ChatV2Seat } from './chatV2Types';
+export { inspectChatV2Room, manageChatV2Room } from './chatV2Model';
 
 export const chatV2RoomErrors = {
   INVALID_INPUT: [400, 'ルーム名・パスワード・維持時間を確認してください'],

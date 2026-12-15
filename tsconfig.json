@@ -7,5 +7,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts", "src/apps/chat/**/*.ts"]
+  "include": ["index.ts", "src/apps/chat/**/*.ts", "scripts/chat-v2-admin.ts"]
 }

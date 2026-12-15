@@ -6,7 +6,7 @@
 | 作成日 | 2026年12月11日 |
 | 保存先 | docs/chat_v2/03_implementation_plan.md |
 | 入力 | 要件定義書 Ver.1.2（文書整備版）、設計書 Ver.1.1 |
-| 状態 | TASK-01〜05完了。試験結果は04_test_results.md参照。TASK-06以降は未着手 |
+| 状態 | TASK-01〜06完了。試験結果は04_test_results.md参照。TASK-07以降は未着手 |
 
 ## 1. 方針
 
@@ -85,6 +85,8 @@ REQ番号は REQ-CHAT-V2-、DES番号は DES-V2- の末尾。試験は各REQの�
 - Service、Model、Sync、Socket、scripts/chat-v2-admin.tsでDB時刻による終了・残席論理解放・物理整理、管理CLI終了/削除（対象を明示）を実装。
 - 期限前後のjoin/send/resume/history、期限満了、管理終了、別プロセス終了反映、枠再利用。開催中削除やHTTPからの管理操作拒否。
 - 完了条件：終了後は認可・投稿・履歴不可。終了したroomのみ管理者が削除でき、V1・開催中データ不変。
+
+管理CLIはローカル専用。管理用ロールの接続文字列を `CHAT_V2_ADMIN_DATABASE_URL`、Neonで照合した直接接続ホストを `CHAT_V2_ADMIN_DB_HOST` に設定する。ビルド後に `node --use-system-ca dist/scripts/chat-v2-admin.js end <roomId>` で終了する。削除は同じコマンドの `delete <roomId>` を使用し、表示されたDB名・ルームID・名前を見て `delete chat_v2_development/<roomId>` と入力する。管理用設定はローカルで扱う。
 
 ### TASK-07 画面・5モジュール
 

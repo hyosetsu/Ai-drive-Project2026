@@ -4,7 +4,7 @@ import type { Pool, PoolConfig } from 'pg';
 
 export const CHAT_V2_PATH = '/socket.io/chat-v2/';
 export const CHAT_V2_NAMESPACE = '/chat/v2';
-const CHAT_V2_DATABASE = 'chat_v2_development';
+export const CHAT_V2_DATABASE = 'chat_v2_development';
 
 function databaseOptions(value: string | undefined): PoolConfig {
   try {

@@ -5,6 +5,7 @@ const { fork } = require('node:child_process');
 const { createHash, randomBytes, randomUUID } = require('node:crypto');
 const { once } = require('node:events');
 const { createServer } = require('node:http');
+const { setTimeout: delay } = require('node:timers/promises');
 const express = require('express');
 const WebSocket = require('ws');
 const { createChatV2Config } = require('../../../dist/src/apps/chat/v2/chatV2Config.js');
@@ -147,7 +148,17 @@ async function run() {
     const resumed = await expect(resumedTab.send('resume', { roomId, token: credential }));
     assert.equal(resumed.seatId, seat.seatId);
     assert.equal(resumed.generation, '2');
-    await expect(first.send('leave', {}), 'STALE_CONNECTION');
+    // Polling may already have fenced and disconnected this socket before
+    // the old tab attempts to leave. Either route must report the old generation.
+    const stale = async () => {
+      for (let i = 0; i < 60; i++) {
+        if (first.events.some(({ event }) => event[0] === 'chat:v2:error' && event[1].code === 'STALE_CONNECTION')) return;
+        await delay(100);
+      }
+      assert.fail('Missing stale connection notification');
+    };
+    if (first.ws.readyState === WebSocket.OPEN) await Promise.race([expect(first.send('leave', {}), 'STALE_CONNECTION'), stale()]);
+    else await stale();
     assert.equal((await pool.query('SELECT released_at FROM public.chat_v2_seats WHERE id = $1', [seat.seatId])).rows[0].released_at, null);
 
     for (let i = 0; i < 5; i++) {

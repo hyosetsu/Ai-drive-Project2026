@@ -1,7 +1,7 @@
 import type { ChatV2Config } from './chatV2Config';
-import { readChatV2Diff, type ChatV2SyncSeat } from './chatV2Model';
+import { expireChatV2Room, readChatV2Diff, type ChatV2SyncSeat } from './chatV2Model';
 import { chatV2SeatFailure, type ChatV2SeatCode } from './chatV2Service';
-import type { ChatV2Message } from './chatV2Types';
+import type { ChatV2EndReason, ChatV2Message } from './chatV2Types';
 
 const POLL_MS = 2000;
 const FRAME_BYTES = 32 * 1024;
@@ -11,7 +11,7 @@ const ENVELOPE_BYTES = 512;
 type Subscription = {
   seat: () => ChatV2SyncSeat | undefined;
   emit: (seat: ChatV2SyncSeat, messages: ChatV2Message[], cursor: string, serverNow: Date) => void;
-  stop: (code: ChatV2SeatCode) => void;
+  stop: (code: ChatV2SeatCode, reason?: ChatV2EndReason) => void;
 };
 
 export function createChatV2Sync(config: ChatV2Config) {
@@ -43,14 +43,16 @@ export function createChatV2Sync(config: ChatV2Config) {
       for (const [room, group] of rooms) {
         if (stopped) break;
         try {
+          let expire = false;
           const full = await readChatV2Diff(config, room, group.map(entry => entry.seat), (messages, states) => {
             if (stopped) return;
+            expire = states.some(state => !state.open && state.reason === null);
             const bySeat = new Map(states.map(state => [state.seatId, state]));
             for (const { subscription, seat } of group) {
               if (subscription.seat() !== seat) continue;
               const state = bySeat.get(seat.seatId);
+              if (state && !state.open) { subscription.stop('ROOM_ENDED', state.reason ?? 'expired'); continue; }
               if (!state || state.released) { subscription.stop('SEAT_INVALID'); continue; }
-              if (!state.open) { subscription.stop('ROOM_ENDED'); continue; }
               if (state.generation !== seat.generation) { subscription.stop('STALE_CONNECTION'); continue; }
               let frame: ChatV2Message[] = [];
               let bytes = ENVELOPE_BYTES;
@@ -78,6 +80,7 @@ export function createChatV2Sync(config: ChatV2Config) {
               flush();
             }
           });
+          if (expire && !stopped) await expireChatV2Room(config, room);
           more ||= full;
         } catch (error) {
           for (const { subscription, seat } of group) {

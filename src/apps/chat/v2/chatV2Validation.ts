@@ -17,10 +17,14 @@ export function parseChatV2Message(value: unknown): string | null {
   return body && [...body].length <= 2000 ? body : null;
 }
 
+export function isChatV2RoomId(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
+}
+
 export function parseChatV2Admission(value: unknown, action: 'join' | 'resume') {
   if (!hasChatV2Fields(value, action === 'join' ? ['roomId', 'token', 'password'] : ['roomId', 'token'])) return null;
   const { roomId, token, password } = value;
-  if (typeof roomId !== 'string' || !/^[1-9][0-9]{0,18}$/.test(roomId) || BigInt(roomId) > 9223372036854775807n
+  if (!isChatV2RoomId(roomId)
     || typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const bytes = Buffer.from(token, 'base64url');
   if (bytes.length !== 32 || bytes.toString('base64url') !== token) return null;

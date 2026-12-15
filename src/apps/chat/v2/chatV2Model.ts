@@ -1,11 +1,11 @@
 import { performance } from 'node:perf_hooks';
 import type { PoolClient, QueryResultRow } from 'pg';
 import type { ChatV2Config } from './chatV2Config';
-import type { ChatV2Admission, ChatV2Id, ChatV2Message, ChatV2Query, ChatV2Seat, ChatV2Snapshot } from './chatV2Types';
+import type { ChatV2Admission, ChatV2EndReason, ChatV2Id, ChatV2Message, ChatV2Query, ChatV2Seat, ChatV2Snapshot } from './chatV2Types';
 
 export class ChatV2SeatError extends Error {
   constructor(readonly code: 'ROOM_NOT_FOUND' | 'ROOM_ENDED' | 'ROOM_FULL' | 'RATE_LIMITED'
-    | 'ALREADY_JOINED' | 'SEAT_INVALID' | 'STALE_CONNECTION') { super(code); }
+    | 'ALREADY_JOINED' | 'SEAT_INVALID' | 'STALE_CONNECTION', readonly endReason?: ChatV2EndReason) { super(code); }
 }
 
 const TRANSACTION_MS = 8000;
@@ -107,6 +107,11 @@ type ListedRoom = Omit<RoomRow, 'endsAt'> & { endsAt: string };
 
 export function listChatV2Rooms(config: ChatV2Config) {
   return withChatV2Transaction(config, async query => {
+    const candidates = await query('SELECT 1 FROM public.chat_v2_rooms WHERE ended_at IS NULL AND ends_at <= clock_timestamp() LIMIT 1');
+    if (candidates.rowCount) {
+      await lockGuard(query);
+      await expireRooms(query);
+    }
     const { rows: [result] } = await query<{ serverNow: Date; rooms: ListedRoom[] }>(`
       WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now),
       open_rooms AS (
@@ -130,6 +135,7 @@ export function listChatV2Rooms(config: ChatV2Config) {
 export function insertChatV2Room(config: ChatV2Config, name: string, hash: string, duration: number) {
   return withChatV2Transaction(config, async query => {
     await lockGuard(query);
+    await expireRooms(query);
     const { rows: [state] } = await query<{ count: number; exists: boolean; now: string }>(`
       WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
       SELECT (SELECT count(*)::int FROM public.chat_v2_rooms WHERE ended_at IS NULL AND ends_at > clock.now),
@@ -156,6 +162,71 @@ async function lockRoom(query: ChatV2Query, roomId: ChatV2Id) {
   }
 }
 
+async function expireRooms(query: ChatV2Query, roomId: ChatV2Id | null = null) {
+  const { rows } = await query<{ id: string }>(`
+    SELECT id FROM public.chat_v2_rooms
+    WHERE ended_at IS NULL AND ends_at <= clock_timestamp() AND ($1::bigint IS NULL OR id = $1)
+    ORDER BY id FOR UPDATE`, [roomId]);
+  if (rows.length) await finishRooms(query, rows.map(row => row.id), false);
+}
+
+async function finishRooms(query: ChatV2Query, ids: ChatV2Id[], admin: boolean) {
+  await query(`
+    WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now),
+    ended AS (
+      UPDATE public.chat_v2_rooms r
+      SET ended_at = LEAST(r.ends_at, clock.now),
+        end_reason = CASE WHEN r.ends_at <= clock.now THEN 'expired' ELSE 'admin' END
+      FROM clock WHERE r.id = ANY($1::bigint[]) AND r.ended_at IS NULL
+        AND ($2::boolean OR r.ends_at <= clock.now)
+      RETURNING r.id, r.ended_at
+    )
+    UPDATE public.chat_v2_seats s SET released_at = ended.ended_at
+    FROM ended WHERE s.room_id = ended.id AND s.released_at IS NULL`, [ids, admin]);
+}
+
+export function expireChatV2Room(config: ChatV2Config, roomId: ChatV2Id) {
+  return withChatV2Transaction(config, async query => {
+    await lockGuard(query);
+    await expireRooms(query, roomId);
+  });
+}
+
+async function readAdminRoom(query: ChatV2Query, roomId: ChatV2Id, expectedDatabase: string) {
+  const { rows: [row] } = await query<{
+    database: string; id: string | null; name: string; open: boolean; endedAt: Date | null; reason: ChatV2EndReason | null;
+  }>(`
+    SELECT current_database() AS database, r.id, r.name,
+      r.ended_at IS NULL AND r.ends_at > clock_timestamp() AS open,
+      r.ended_at AS "endedAt", r.end_reason AS reason
+    FROM (SELECT 1) AS target LEFT JOIN public.chat_v2_rooms r ON r.id = $1`, [roomId]);
+  if (row.database !== expectedDatabase) throw new ChatV2DbError('DB_UNAVAILABLE');
+  if (row.id === null) throw new ChatV2SeatError('ROOM_NOT_FOUND');
+  return { ...row, id: row.id };
+}
+
+export function inspectChatV2Room(config: ChatV2Config, roomId: ChatV2Id, database: string) {
+  return withChatV2Transaction(config, query => readAdminRoom(query, roomId, database));
+}
+
+export function manageChatV2Room(config: ChatV2Config, roomId: ChatV2Id, database: string, action: 'end' | 'delete') {
+  return withChatV2Transaction(config, async query => {
+    await lockGuard(query);
+    await lockRoom(query, roomId);
+    const room = await readAdminRoom(query, roomId, database);
+    if (action === 'end') {
+      await finishRooms(query, [roomId], true);
+      return { room: await readAdminRoom(query, roomId, database) };
+    }
+    if (room.open) return { code: 'ROOM_STILL_OPEN' } as const;
+    for (const table of ['password_attempts', 'messages', 'seats', 'rooms']) {
+      const column = table === 'rooms' ? 'id' : 'room_id';
+      await query(`DELETE FROM public.chat_v2_${table} WHERE ${column} = $1`, [roomId]);
+    }
+    return { deleted: roomId };
+  });
+}
+
 async function readJoinPolicy(query: ChatV2Query, roomId: ChatV2Id, source: Buffer) {
   const { rows: [policy] } = await query<{ hash: string; open: boolean; limited: boolean }>(`
     WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
@@ -180,6 +251,8 @@ export function joinChatV2Seat(config: ChatV2Config, roomId: ChatV2Id, token: Bu
     await lockRoom(query, roomId);
     if (await readJoinPolicy(query, roomId, source) !== verifiedHash) throw new ChatV2DbError('DB_UNAVAILABLE');
     if (!matches) {
+      await query(`DELETE FROM public.chat_v2_password_attempts
+        WHERE room_id = $1 AND source_hash = $2 AND failed_at <= clock_timestamp() - interval '60 seconds'`, [roomId, source]);
       const failure = await query(`
         WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
         INSERT INTO public.chat_v2_password_attempts (room_id, source_hash, failed_at)
@@ -223,15 +296,16 @@ export function resumeChatV2Seat(config: ChatV2Config, roomId: ChatV2Id, token: 
 
 async function readChatV2SeatAuthorization(query: ChatV2Query, seat: ChatV2Seat): Promise<ChatV2Admission> {
   const { rows: [state] } = await query<{
-    open: boolean; generation: string | null; released: boolean; endsAt: Date; serverNow: Date;
+    open: boolean; generation: string | null; released: boolean; endsAt: Date; serverNow: Date; reason: ChatV2EndReason | null;
   }>(`
     WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
     SELECT r.ended_at IS NULL AND r.ends_at > clock.now AS open,
-      s.generation, s.released_at IS NOT NULL AS released, r.ends_at AS "endsAt", clock.now AS "serverNow"
+      s.generation, s.released_at IS NOT NULL AS released, r.ends_at AS "endsAt", clock.now AS "serverNow",
+      r.end_reason AS reason
     FROM public.chat_v2_rooms r CROSS JOIN clock
     LEFT JOIN public.chat_v2_seats s ON s.room_id = r.id AND s.id = $2 WHERE r.id = $1`, [seat.roomId, seat.seatId]);
   if (!state) throw new ChatV2SeatError('ROOM_NOT_FOUND');
-  if (!state.open) throw new ChatV2SeatError('ROOM_ENDED');
+  if (!state.open) throw new ChatV2SeatError('ROOM_ENDED', state.reason ?? 'expired');
   if (state.generation === null || state.released) throw new ChatV2SeatError('SEAT_INVALID');
   if (state.generation !== seat.generation) throw new ChatV2SeatError('STALE_CONNECTION');
   return { ...seat, endsAt: state.endsAt, serverNow: state.serverNow };
@@ -301,7 +375,9 @@ export function saveChatV2Message(config: ChatV2Config, seat: ChatV2Seat, body: 
 }
 
 export type ChatV2SyncSeat = ChatV2Seat & { cursor: string };
-type SyncAuthorization = { seatId: string; generation: string; serverNow: Date; open: boolean; released: boolean };
+type SyncAuthorization = {
+  seatId: string; generation: string; serverNow: Date; open: boolean; released: boolean; reason: ChatV2EndReason | null;
+};
 export const CHAT_V2_PAGE_SIZE = 100;
 
 export function readChatV2Diff(config: ChatV2Config, roomId: string, seats: ChatV2SyncSeat[],
@@ -315,7 +391,8 @@ export function readChatV2Diff(config: ChatV2Config, roomId: string, seats: Chat
     const { rows: states } = await query<SyncAuthorization>(`
       WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
       SELECT s.id AS "seatId", s.generation, clock.now AS "serverNow",
-        r.ended_at IS NULL AND r.ends_at > clock.now AS open, s.released_at IS NOT NULL AS released
+        r.ended_at IS NULL AND r.ends_at > clock.now AS open, s.released_at IS NOT NULL AS released,
+        r.end_reason AS reason
       FROM public.chat_v2_rooms r CROSS JOIN clock
       JOIN public.chat_v2_seats s ON s.room_id = r.id
       WHERE r.id = $1 AND s.id = ANY($2::bigint[])`, [roomId, seats.map(seat => seat.seatId)]);
