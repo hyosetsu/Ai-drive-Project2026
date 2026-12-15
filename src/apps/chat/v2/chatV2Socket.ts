@@ -1,6 +1,74 @@
 import type { RequestListener, Server as HttpServer } from 'node:http';
-import { Server } from 'socket.io';
+import { Server, type Socket } from 'socket.io';
 import { CHAT_V2_NAMESPACE, CHAT_V2_PATH, isChatV2Path, type ChatV2Config } from './chatV2Config';
+import { authorizeChatV2Seat, releaseChatV2Seat } from './chatV2Model';
+import { admitChatV2Seat, chatV2SeatFailure, chatV2SeatMessages, type ChatV2SeatCode } from './chatV2Service';
+import type { ChatV2Seat } from './chatV2Types';
+import { hasChatV2Fields } from './chatV2Validation';
+
+function attachSeatEvents(socket: Socket, config: ChatV2Config) {
+  let current: ChatV2Seat | undefined;
+  let pending: symbol | undefined;
+
+  function clearSeat() {
+    if (current) void socket.leave(`v2:room:${current.roomId}`);
+    current = undefined;
+  }
+
+  for (const action of ['join', 'resume', 'leave', 'history', 'send'] as const) {
+    socket.on(`chat:v2:${action}`, async (payload: unknown, ack: unknown) => {
+      if (typeof ack !== 'function') return;
+      const operation = Symbol();
+      let replied = false;
+      const respond = (response: object) => {
+        if (replied || !socket.connected) return;
+        replied = true;
+        if (pending === operation) pending = undefined;
+        ack(response);
+      };
+      const deny = (code: ChatV2SeatCode) => respond({ success: false, error: { code, message: chatV2SeatMessages[code] } });
+      if (!config.allowsOrigin(socket.request)) return deny('CHAT_V2_DISABLED');
+      if (pending) return deny('BUSY');
+      pending = operation;
+      let admitted = false;
+      try {
+        if (action === 'join' || action === 'resume') {
+          if (current) return deny('ALREADY_JOINED');
+          const result = await admitChatV2Seat(config, action, payload, config.sourceAddress(socket.request));
+          if (result.code) return deny(result.code);
+          admitted = true;
+          if (!socket.connected) return;
+          await authorizeChatV2Seat(config, result.seat, data => {
+            if (!socket.connected || !config.isEnabled()) return;
+            current = result.seat;
+            void socket.join(`v2:room:${data.roomId}`);
+            respond({ success: true, data });
+          });
+        } else {
+          if (!current) return deny('NOT_JOINED');
+          if (action === 'leave') {
+            if (!hasChatV2Fields(payload, [])) return deny('INVALID_INPUT');
+            await releaseChatV2Seat(config, current);
+            clearSeat();
+            respond({ success: true, data: { released: true } });
+          } else {
+            // TASK-05 attaches the history and posting operations.
+            await authorizeChatV2Seat(config, current, () => deny('NOT_FOUND'));
+          }
+        }
+      } catch (error) {
+        const failure = chatV2SeatFailure(error);
+        const code = admitted && failure === 'DB_UNAVAILABLE' ? 'RESULT_UNKNOWN' : failure;
+        if (code === 'STALE_CONNECTION' || code === 'SEAT_INVALID' || code === 'ROOM_ENDED' || code === 'ROOM_NOT_FOUND') clearSeat();
+        deny(code);
+        if (code === 'DB_UNAVAILABLE' || code === 'RESULT_UNKNOWN' || code === 'STALE_CONNECTION') socket.disconnect(true);
+      } finally {
+        if (pending === operation) pending = undefined;
+      }
+    });
+  }
+  socket.on('disconnect', () => { current = undefined; });
+}
 
 export function attachChatV2(httpServer: HttpServer, app: RequestListener, config: ChatV2Config): (() => Promise<void>) {
   // Engine.IO matches prefixes: V1 /socket.io/ also matches V2. Dispatch once,
@@ -21,6 +89,7 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
       next(config.allowsRequest(socket.request) && config.allowsOrigin(socket.request)
         ? undefined : new Error('CHAT_V2_DISABLED_OR_FORBIDDEN'));
     });
+    io.of(CHAT_V2_NAMESPACE).on('connection', socket => attachSeatEvents(socket, config));
   }
   const v2Requests = httpServer.listeners('request') as RequestListener[];
   const v2Upgrades = httpServer.listeners('upgrade');

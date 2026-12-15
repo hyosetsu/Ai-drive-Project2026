@@ -52,6 +52,8 @@ export function createChatV2Config(env: NodeJS.ProcessEnv = process.env) {
   const hosts = new Set([...origins].map(origin => new URL(origin).host));
   return {
     isEnabled: () => running,
+    // Preview client-IP header trust is verified separately in TASK-09.
+    sourceAddress: (req: IncomingMessage) => local ? req.socket.remoteAddress : undefined,
     allowsRequest: (req: IncomingMessage) => running && typeof req.headers.host === 'string' && hosts.has(req.headers.host),
     allowsOrigin: (req: IncomingMessage) => running && typeof req.headers.origin === 'string'
       && origins.has(req.headers.origin) && typeof req.headers.host === 'string'
