@@ -84,9 +84,14 @@ async function run() {
     cli('delete', untouched, 1);
     cli('end', stopped, 1, undefined, { VERCEL_ENV: 'preview' });
     cli('end', stopped, 1, undefined, { CHAT_V2_ADMIN_DB_HOST: 'wrong.invalid' });
+    const endStarted = performance.now();
     const closed = cli('end', stopped, 0);
     assert.match(closed, /"reason":"admin"/);
     await verifyEnded(adminTab, stopped, 'admin');
+    const noticeMs = Math.round(performance.now() - endStarted);
+    const listing = await (await fetch(b + '/api/chat/v2/rooms')).json();
+    assert.ok(listing.success && !listing.data.rooms.some(room => room.id === stopped));
+    console.log('Admin end notification / list (ms):', noticeMs, Math.round(performance.now() - endStarted));
     assert.deepEqual(await state(stopped), { reason: 'admin', deadline: false, occupied: 0, released: 1 });
     const endedAt = JSON.parse(closed.trim().split(/\r?\n/).at(-1)).room.endedAt;
     assert.equal(JSON.parse(cli('end', stopped, 0).trim().split(/\r?\n/).at(-1)).room.endedAt, endedAt);
@@ -94,9 +99,29 @@ async function run() {
     const newAdmin = await create('admin');
     assert.notEqual(newAdmin, stopped);
 
-    // Move just the fixture's deadline to the immediate past while preserving duration.
-    await pool.query(`UPDATE public.chat_v2_rooms SET created_at = now() - interval '61 seconds',
-      ends_at = now() - interval '1 second' WHERE id = $1`, [expiring]);
+    // Queue a write behind the room lock and cross the deadline before release.
+    const clockLock = await pool.connect();
+    const writer = configFor('http://127.0.0.1:3001');
+    try {
+      await writer.databasePool().query('SELECT 1');
+      await clockLock.query('BEGIN');
+      try {
+        await clockLock.query('SELECT id FROM public.chat_v2_rooms WHERE id = $1 FOR UPDATE', [expiring]);
+        const crossed = assert.rejects(saveChatV2Message(writer, expSeat, 'across deadline'), { code: 'ROOM_ENDED' });
+        // The writer has its own pool, so its lock attempt can run concurrently.
+        await delay(500);
+        await clockLock.query(`UPDATE public.chat_v2_rooms SET created_at = now() - interval '61 seconds',
+          ends_at = now() - interval '1 second' WHERE id = $1`, [expiring]);
+        await clockLock.query('COMMIT');
+        await crossed;
+      } catch (error) {
+        await clockLock.query('ROLLBACK');
+        throw error;
+      }
+    } finally {
+      clockLock.release();
+      await writer.stop();
+    }
     await verifyEnded(expTab, expiring, 'expired');
     await waitFor(async () => (await state(expiring)).reason === 'expired', 'sync cleanup missing');
     assert.deepEqual(await state(expiring), { reason: 'expired', deadline: true, occupied: 0, released: 1 });

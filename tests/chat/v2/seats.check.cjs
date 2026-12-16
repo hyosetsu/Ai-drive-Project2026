@@ -32,13 +32,23 @@ async function serve() {
     await Promise.all([stop(), new Promise(resolve => server.close(resolve))]);
     process.disconnect();
   });
-  process.send(origin);
+  process.send({ origin, instanceId: randomUUID() });
 }
 
-async function start(children) {
-  const child = fork(__filename, ['--serve'], { execArgv: ['--use-system-ca'], windowsHide: true });
+async function start(children, settings = {}) {
+  const child = fork(__filename, ['--serve'], {
+    execArgv: ['--use-system-ca'], windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    env: { ...process.env, ...settings },
+  });
+  child.chatLogs = '';
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { child.chatLogs += chunk; });
   children.push(child);
-  return (await once(child, 'message', { signal: AbortSignal.timeout(15000) }))[0];
+  const [ready] = await once(child, 'message', { signal: AbortSignal.timeout(15000) });
+  assert.match(ready.instanceId, /^[0-9a-f-]{36}$/);
+  assert.ok(children.filter(other => other !== child).every(other => other.instanceId !== ready.instanceId));
+  child.instanceId = ready.instanceId;
+  console.log('Chat V2 test instance', ready.instanceId);
+  return ready.origin;
 }
 
 async function connect(origin, sockets) {
@@ -188,12 +198,18 @@ async function run() {
       try { await lock.query('ROLLBACK'); }
       finally { lock.release(); }
     }
+    const closed = sockets.filter(ws => ws.readyState !== WebSocket.CLOSED).map(ws => {
+      const done = once(ws, 'close', { signal: AbortSignal.timeout(5000) });
+      ws.terminate();
+      return done;
+    });
+    await Promise.all(closed);
     const afterFailure = await connect(b, sockets);
     const replacementToken = token();
     // A full room remains full after the failed leave and the connection closing.
     await expect(afterFailure.send('join', payload(replacementToken)), 'ROOM_FULL');
     await pool.query("UPDATE public.chat_v2_rooms SET ended_at = now(), end_reason = 'admin' WHERE id = $1", [roomId]);
-    await expect(unjoined.send('join', payload(token())), 'ROOM_ENDED');
+    await expect(afterFailure.send('join', payload(token())), 'ROOM_ENDED');
     await expect(afterFailure.send('resume', { roomId, token: credential }), 'ROOM_ENDED');
     console.log('PASS: cross-process 5-seat race, retained seats, fencing, explicit leave, and shared password throttling');
   } finally {

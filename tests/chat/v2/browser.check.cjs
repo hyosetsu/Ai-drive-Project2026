@@ -26,7 +26,7 @@ async function run() {
       const scenario = (steps, values = {}) => evaluate(`(async ({name, body} = {}) => {
         const byId = id => document.getElementById(id);
         const wait = async check => {
-          const deadline = performance.now() + 8000;
+          const deadline = performance.now() + 18000;
           while (performance.now() < deadline) {
             if (check()) return;
             await new Promise(resolve => setTimeout(resolve, 40));
@@ -59,16 +59,27 @@ async function run() {
         const state = JSON.parse(sessionStorage.getItem('chatV2.seat'));
         if (!state || Object.keys(state).sort().join() !== 'leaving,roomId,token' || state.token.length !== 43) throw Error('Unexpected persisted data');
         byId('send').elements.body.value = body;
+        window.chatFault.dropNextAck = true;
         byId('send').requestSubmit();
         await wait(() => byId('messages').textContent.includes(body));
+        await wait(() => window.chatFault.dropped === 1 && byId('notice').textContent.includes('送信結果が不明'));
+        if (byId('send').elements.body.value !== body) throw Error('Uncertain send lost its draft');
         if (byId('messages').querySelector('script') || window.violations.length) throw Error('Unsafe message or CSP violation');
+        window.chatFault.socket.close();
+        await wait(() => byId('send').querySelector('button').disabled);
+        await wait(() => !byId('send').querySelector('button').disabled && byId('messages').textContent.includes(body));
       `, { body });
-      await cdp('Page.reload', {});
+      const written = await pool.query(`SELECT count(*)::int AS count FROM public.chat_v2_messages m
+        JOIN public.chat_v2_rooms r ON r.id = m.room_id WHERE r.name = $1 AND m.body = $2`, [name, body]);
+      assert.equal(written.rows[0].count, 1, 'Lost send ACK cannot cause automatic resend');
       await scenario(`
         await wait(() => byId('messages')?.textContent.includes(body) && !byId('send').querySelector('button').disabled);
         byId('history').click();
         await wait(() => byId('notice').textContent.includes('履歴を更新'));
+        window.chatFault.dropNextAck = true;
         byId('leave').click();
+        await wait(() => window.chatFault.dropped === 2);
+        if (!JSON.parse(sessionStorage.getItem('chatV2.seat'))?.leaving) throw Error('Unknown leave lost the recovery credential');
         await wait(() => byId('conversation').hidden && !sessionStorage.getItem('chatV2.seat'));
         if (byId('messages').children.length) throw Error('Conversation remained after leaving');
       `, { body });
@@ -86,6 +97,10 @@ async function run() {
           throw Error('Stale or foreign batch applied');
         }
       `, { name });
+      await cdp('Page.reload', {});
+      await scenario(`
+        await wait(() => byId('messages')?.textContent.includes(body) && !byId('send').querySelector('button').disabled);
+      `, { body });
       await pool.query(`UPDATE public.chat_v2_rooms SET created_at = now() - interval '61 seconds',
         ends_at = now() - interval '1 second' WHERE name = $1`, [name]);
       await scenario(`
@@ -94,7 +109,29 @@ async function run() {
           throw Error('Expired conversation retained credentials, messages or send access');
         }
       `);
-    });
+    }, `if (!window.chatFault) {
+      window.chatFault = { dropNextAck: false, dropped: 0, socket: null };
+      const BrowserWebSocket = window.WebSocket;
+      window.WebSocket = class extends BrowserWebSocket {
+        constructor(...args) {
+          super(...args);
+          if (!String(args[0]).includes('/socket.io/chat-v2/')) return;
+          window.chatFault.socket = this;
+          this.addEventListener('message', event => {
+            if (window.chatFault.dropNextAck && typeof event.data === 'string' && event.data.startsWith('43/chat/v2,')) {
+              window.chatFault.dropNextAck = false;
+              window.chatFault.dropped++;
+              event.stopImmediatePropagation();
+            }
+          }, true);
+        }
+      };
+    }`);
+    for (const child of children) {
+      for (const secret of [process.env.CHAT_V2_DATABASE_URL, process.env.CHAT_V2_SOURCE_KEY, 'valid-pass-123', body]) {
+        assert.ok(!secret || !child.chatLogs.includes(secret), 'Application log contains a test secret or message');
+      }
+    }
     console.log('PASS Chrome creation, join, wrong password, safe rendering, posting, reload resume, history, leave and expiry');
   } finally {
     try {

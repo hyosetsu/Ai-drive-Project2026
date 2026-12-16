@@ -166,7 +166,7 @@ async function v1Smoke(connection) {
   await ack(7, 'chat:leave', { generation: again.generation });
 }
 
-async function browserImport(origin, drive) {
+async function browserImport(origin, drive, preload) {
   const profile = await mkdtemp(path.join(tmpdir(), 'chat-v2-chrome-'));
   const browser = spawn(process.env.CHAT_TEST_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     ['--headless', '--no-first-run', '--no-proxy-server', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
@@ -190,13 +190,20 @@ async function browserImport(origin, drive) {
     cdp.on('message', bytes => { const reply = JSON.parse(String(bytes)); calls.get(reply.id)?.(reply); });
     const send = (method, params) => new Promise((resolve, reject) => {
       const key = ++id;
-      const timer = setTimeout(() => reject(new Error(`CDP timeout: ${method}`)), 10000);
+      const timer = setTimeout(() => reject(new Error(`CDP timeout: ${method}`)), drive ? 25000 : 10000);
       calls.set(key, reply => { clearTimeout(timer); calls.delete(key); reply.error ? reject(Error(reply.error.message)) : resolve(reply.result); });
       cdp.send(JSON.stringify({ id: key, method, params }));
     });
+    if (preload) {
+      await send('Page.enable', {});
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: preload });
+    }
     await send('Page.navigate', { url: origin + '/chat/v2/' });
     await sleep(400);
-    if (drive) return await drive(send);
+    if (drive) {
+      if (preload) await send('Runtime.evaluate', { expression: preload, returnByValue: true });
+      return await drive(send);
+    }
     const result = await send('Runtime.evaluate', {
       expression: `(async () => {
         await new Promise(resolve => document.readyState === 'complete' ? resolve() : window.addEventListener('load', resolve, {once:true}));

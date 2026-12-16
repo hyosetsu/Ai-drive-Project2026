@@ -1,28 +1,19 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { execFile } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { once } = require('node:events');
-const express = require('express');
-const { createChatV2Config } = require('../../../dist/src/apps/chat/v2/chatV2Config.js');
-const { createChatV2Router } = require('../../../dist/src/apps/chat/v2/chatV2Router.js');
+const { promisify } = require('node:util');
+const { configFor, start } = require('./seats.check.cjs');
 
-async function start(databaseUrl) {
-  const app = express();
-  const server = app.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const config = createChatV2Config({ NODE_ENV: 'test', CHAT_V2_ENABLED: 'true',
-    CHAT_V2_ALLOWED_ORIGINS: origin, CHAT_V2_DATABASE_URL: databaseUrl });
-  app.use(createChatV2Router(config));
+function requestAt(origin) {
   return {
-    origin, config,
     get: () => fetch(origin + '/api/chat/v2/rooms'),
     post: (body, headers = {}) => fetch(origin + '/api/chat/v2/rooms', {
       method: 'POST', headers: { 'content-type': 'application/json', origin, ...headers },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
-    close: () => Promise.all([config.stop(), new Promise(resolve => server.close(resolve))]),
   };
 }
 
@@ -31,9 +22,12 @@ async function check() {
   assert.ok(url && process.env.CHAT_V2_TEST_HOST && new URL(url).hostname === process.env.CHAT_V2_TEST_HOST);
   const prefix = 'test-' + randomUUID().slice(0, 8) + '-';
   const password = ' a-secret ';
-  const room = (label, durationMinutes = 1) => ({ name: prefix + label, password, durationMinutes });
-  const [a, b, broken] = await Promise.all([start(url), start(url), start(undefined)]);
-  const pool = a.config.databasePool();
+  const v1Live = process.argv.includes('--v1-live');
+  const duration = v1Live ? 60 : 1;
+  const room = (label, durationMinutes = duration) => ({ name: prefix + label, password, durationMinutes });
+  const children = [];
+  const config = configFor('http://127.0.0.1');
+  const pool = config.databasePool();
   const expect = async (response, status, code) => {
     const reply = await response;
     const body = await reply.json();
@@ -44,6 +38,8 @@ async function check() {
     return body.data;
   };
   try {
+    const [a, b, broken] = (await Promise.all([start(children), start(children),
+      start(children, { CHAT_V2_DATABASE_URL: '' })])).map(requestAt);
     assert.equal((await expect(a.get(), 200)).rooms.length, 0, 'Use the empty isolated validation database');
     await expect(broken.get(), 503, 'DB_UNAVAILABLE');
     await expect(a.post(room('origin'), { origin: 'https://example.invalid' }), 403, 'ORIGIN_DENIED');
@@ -65,7 +61,7 @@ async function check() {
     assert.match(created.room.id, /^\d+$/);
     assert.equal(created.room.name, same.name);
     assert.equal(created.room.usedSeats, 0);
-    assert.equal(Date.parse(created.room.endsAt) - Date.parse(created.serverNow), 60000);
+    assert.equal(Date.parse(created.room.endsAt) - Date.parse(created.serverNow), duration * 60000);
     assert.deepEqual(Object.keys(created.room).sort(), ['endsAt', 'id', 'name', 'usedSeats']);
     const saved = await pool.query('SELECT password_hash FROM public.chat_v2_rooms WHERE id = $1', [created.room.id]);
     assert.ok(/^scrypt\$32768\$8\$3\$[A-Za-z0-9_-]{22}\$[A-Za-z0-9_-]{43}$/.test(saved.rows[0].password_hash),
@@ -88,9 +84,33 @@ async function check() {
     assert.equal((await expect(b.get(), 200)).rooms.length, 4);
     await expect(b.post(same), 201);
     assert.equal((await expect(a.get(), 200)).rooms.length, 5);
+    if (v1Live) {
+      const v1 = new URL(url);
+      assert.equal(v1.pathname, '/chat_v2_development');
+      v1.pathname = '/chat_development';
+      v1.searchParams.set('sslmode', 'verify-full');
+      const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', 'tests/chat/local.check.ts'], {
+        env: { ...process.env, DATABASE_URL: v1.href, CHAT_TEST_HOST: v1.hostname,
+          CHAT_TEST_DATABASE: 'chat_development', NODE_OPTIONS: '--use-system-ca' },
+        timeout: 120000, windowsHide: true,
+      });
+      assert.match(stdout, /Two Chrome tabs: bidirectional delivery/);
+      assert.equal((await expect(a.get(), 200)).rooms.length, 5);
+      assert.equal((await pool.query('SELECT count(*)::int AS count FROM public.chat_v2_messages')).rows[0].count, 0);
+      console.log('PASS V1 real-DB Chrome chat while V2 has five rooms; no V1 messages in V2');
+    }
   } finally {
     try { await pool.query('DELETE FROM public.chat_v2_rooms WHERE left(name, length($1)) = $1', [prefix]); }
-    finally { await Promise.all([a.close(), b.close(), broken.close()]); }
+    finally {
+      await config.stop();
+      for (const child of children) {
+        if (!child.connected) continue;
+        const exit = once(child, 'exit', { signal: AbortSignal.timeout(10000) });
+        child.send('stop');
+        try { assert.deepEqual(await exit, [0, null]); }
+        finally { if (child.exitCode === null) child.kill(); }
+      }
+    }
   }
   console.log('Chat V2 rooms checks passed');
 }

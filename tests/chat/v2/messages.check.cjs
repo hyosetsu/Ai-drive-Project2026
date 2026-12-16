@@ -55,6 +55,9 @@ async function run() {
     assert.deepEqual(firstJoin.messages, []);
     assert.equal(firstJoin.cursor, '0');
     await join(other, token(), otherRoom);
+    const isolated = (await expect(other.send('send', { body: 'other room only' }))).message;
+    await waitFor(() => received(other).some(message => message.id === isolated.id), 'other-room diff missing');
+    assert.equal(received(first).length, 0);
     await expect(first.send('history', { roomId: otherRoom }), 'INVALID_INPUT');
     await expect(first.send('send', { roomId: otherRoom, body: 'wrong room' }), 'INVALID_INPUT');
     await expect(first.send('send', { body: '💬'.repeat(2001) }), 'INVALID_INPUT');
@@ -84,14 +87,16 @@ async function run() {
     assert.deepEqual(received(second).map(message => Number(message.seq)), Array.from({ length: 106 - watermark }, (_, i) => watermark + i + 1));
     assert.ok(batches(first).every(frame => frame.bytes <= 32768));
     assert.ok(batches(first).length > 3, 'Escaped bodies should require multiple frames');
-    assert.equal(received(other).length, 0);
+    assert.deepEqual(received(other).map(message => message.id), [isolated.id]);
     console.log('PASS history, concurrent join, room isolation, and >100 ordered diff rows in capped frames');
 
     const started = performance.now();
     first.emit('send', { body: 'one ignored ACK' });
     await waitFor(() => received(second).some(message => message.seq === '107'), 'cross-process diff missing');
     const reflected = Math.round(performance.now() - started);
-    first.ws.close();
+    const disconnected = once(first.ws, 'close', { signal: AbortSignal.timeout(5000) });
+    first.ws.terminate();
+    await disconnected;
     const restored = await connect(b, sockets);
     const resumed = await expect(restored.send('resume', { roomId, token: firstToken }));
     assert.equal(resumed.cursor, '107');
@@ -113,7 +118,19 @@ async function run() {
     await pool.query('UPDATE public.chat_v2_rooms SET next_message_seq = 107 WHERE id = $1', [roomId]);
     const next = (await expect(replacement.send('send', { body: 'recovered' }))).message;
     assert.equal(next.seq, '108');
-    assert.equal(received(other).length, 0);
+    assert.deepEqual(received(other).map(message => message.id), [isolated.id]);
+    await expect(replacement.send('leave', {}));
+    const moved = await join(replacement, token(), otherRoom);
+    assert.deepEqual(moved.messages.map(message => message.id), [isolated.id]);
+    const latest = (await expect(other.send('send', { body: 'after move' }))).message;
+    await waitFor(() => received(replacement).some(message => message.id === latest.id), 'moving tab missed new room diff');
+    assert.ok(batches(replacement).filter(({ event }) => event[1].roomId === otherRoom)
+      .every(({ event }) => event[1].messages.every(message => ['other room only', 'after move'].includes(message.body))));
+    for (const child of children) {
+      for (const secret of [process.env.CHAT_V2_DATABASE_URL, process.env.CHAT_V2_SOURCE_KEY, password, firstToken, secondToken, 'one ignored ACK']) {
+        assert.ok(!secret || !child.chatLogs.includes(secret), 'Application log contains a test secret or message');
+      }
+    }
     console.log('PASS cross-process new messages, ignored ACK, resume, fencing, and rollback; elapsed through cross-process check:', reflected, 'ms');
   } finally {
     for (const socket of sockets) socket.terminate();
