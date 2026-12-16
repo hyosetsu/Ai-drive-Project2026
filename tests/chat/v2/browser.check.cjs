@@ -16,7 +16,12 @@ async function run() {
   const config = configFor('http://127.0.0.1');
   const pool = config.databasePool();
   try {
-    const origin = await start(children);
+    const preview = process.env.CHAT_V2_PREVIEW_SHARE_URL && new URL(process.env.CHAT_V2_PREVIEW_SHARE_URL);
+    if (preview) {
+      assert.equal(preview.protocol, 'https:');
+      assert.match(preview.hostname, /^ai-drive-project2026-git-(feature-chat-v2|codex-chat09)-hyosetsus-projects\.vercel\.app$/);
+    }
+    const origin = preview ? preview.origin : await start(children);
     await browserImport(origin, async cdp => {
       const evaluate = async expression => {
         const reply = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -126,7 +131,7 @@ async function run() {
           }, true);
         }
       };
-    }`);
+    }`, preview?.href);
     for (const child of children) {
       for (const secret of [process.env.CHAT_V2_DATABASE_URL, process.env.CHAT_V2_SOURCE_KEY, 'valid-pass-123', body]) {
         assert.ok(!secret || !child.chatLogs.includes(secret), 'Application log contains a test secret or message');

@@ -51,12 +51,21 @@ async function start(children, settings = {}) {
   return ready.origin;
 }
 
-async function connect(origin, sockets) {
-  const ws = new WebSocket(origin.replace('http:', 'ws:') + '/socket.io/chat-v2/?EIO=4&transport=websocket', { origin });
+async function connect(origin, sockets, headers, timeoutMs = 5000) {
+  const ws = new WebSocket(origin.replace(/^http/, 'ws') + '/socket.io/chat-v2/?EIO=4&transport=websocket', { origin, headers });
   sockets.push(ws);
   ws.on('error', () => {});
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Socket handshake timeout')), 5000);
+    const timer = setTimeout(() => {
+      ws.terminate();
+      reject(new Error('Socket handshake timeout'));
+    }, timeoutMs);
+    ws.once('unexpected-response', (_request, response) => {
+      clearTimeout(timer);
+      response.resume();
+      ws.terminate();
+      reject(new Error('Socket Upgrade HTTP ' + response.statusCode));
+    });
     ws.on('message', function handshake(buffer) {
       const message = String(buffer);
       if (message.startsWith('0')) ws.send('40/chat/v2,');

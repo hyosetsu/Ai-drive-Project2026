@@ -130,6 +130,8 @@ TASK-04のコミット `e97825f` を `feature/chat-v2` にプッシュしてか�
 
 初回の試験では、全105件を長いエスケープ文字列にした一括保存と入室が重なり、入室ACKが `RESULT_UNKNOWN` となった。通常長の投稿と長文を混在させた再試験では、100件超のページ境界と32KiBのフレーム境界を引き続き通過し、入室ACKと差分の連続性を確認した。
 
+再実行はTASK-02と同じ直接接続ホストを `CHAT_V2_TEST_HOST` に設定し、ビルド後に空の隔離DBで `node --use-system-ca --env-file=.env tests/chat/v2/messages.check.cjs` を実行する。スクリプトは部屋、席、投稿の試験データを終了時に削除する。
+
 ## TASK-06 期限・管理操作・失効
 
 TASK-05のコミット `6dc1a4d` を `feature/chat-v2` にプッシュしてから着手した。隔離DB `chat-validation/chat_v2_development` と2つのNodeプロセスを使用した。
@@ -176,4 +178,41 @@ ChromeではWebSocketの受信側で実際の投稿ACKと退出ACKを遮断し�
 
 隔離DBの6スイートすべてと、V2の停止・通信回帰、V1のDB回帰とChrome通信試験が通過した。V2が5部屋の状態でV1を確認する場合は `rooms.check.cjs` に `--v1-live` を付ける。既存AI試験は365件成功、7件スキップ、失敗0件だった。子プロセスのログは、試験用パスワード・資格・投稿本文、DB接続文字列、共有鍵が含まれないことを照合した。
 
-再実行はTASK-02と同じ直接接続ホストを `CHAT_V2_TEST_HOST` に設定し、ビルド後に空の隔離DBで `node --use-system-ca --env-file=.env tests/chat/v2/messages.check.cjs` を実行する。スクリプトは部屋、席、投稿の試験データを終了時に削除する。
+## TASK-09 保護Preview・実環境検証
+
+対象はVercel Hobbyの `ai-drive-project2026`。ダッシュボードでFluid Computeが有効、Node.js 24.x、Deployment ProtectionがVercel Authenticationであることを確認した。PreviewのV2環境変数は検証ブランチ単位で設定し、DB接続先と共有鍵はSensitiveに設定した。Productionの公開先はmainの `3116dab`。Vercel公式のHobby・Fluid Computeの実行上限は300秒で、ルーム期限とは別である。[Vercelの実行時間設定](https://vercel.com/docs/functions/configuring-functions/duration)
+
+| Preview | デプロイと実行インスタンス |
+|---|---|
+| `feature/chat-v2` | `dpl_FTCrJzD74h6LA7yM9fm2te7yLzcG`、`iad1`、匿名ID `3ab35283-fd7d-451a-93be-89209ade2904` |
+| `codex/chat09` | `dpl_FSHEgyHghUnDw2N8PvFNWEuuXtEy`、Neonと同じシンガポールの `sin1`、匿名ID `6c0a1768-7911-48f0-8576-b21c16729c07` |
+
+2つのデプロイは同じ隔離DB `chat-validation/chat_v2_development` を使用。両方を開いた状態で `sin1` の投稿を `iad1` 側で受信し、その後 `iad1` のWebSocketを強制切断して `sin1` に復帰できた。復帰ACKは同じ席・世代2を返し、入室時の投稿を履歴に含んだ。DBの未解放席は1件。操作ログで別々の匿名IDと実行リージョンを確認した。
+
+許可済みPreviewの未認証アクセスでは画面・status・一覧・資産・通信入口が302。認証済みChromeで同一オリジンのESMとWebSocket接続を確認した。許可していない一意デプロイURLでは、認証後も画面・status・一覧・資産・実WebSocket Upgradeが503。Production公開ドメインではTOPが200、V2画面・API・画面資産が404、Socket.IO資産と実Upgradeが400、V1のstatusが503だった。
+
+`sin1` の検証後にも同じ停止試験を実施した。シンガポールの許可外一意URLは認証後も画面・status・一覧・画面資産・Upgradeが503。Productionは画面・status・一覧・画面資産が404、Upgradeが400だった。
+
+最初の `iad1` 試験では120秒まで正常に投稿し、その後に `RESULT_UNKNOWN` が発生した。もう一方の定員試験では2つの作成要求が両方失敗し、合格件数に含めていない。比較用の `sin1` は専用ブランチで作成した。初回の作成と別リクエストでの一覧反映は `iad1` 4,804–4,885 ms、`sin1` 1,015 ms。操作ログ上の投稿ACK処理は `iad1` 2,173–4,603 ms、`sin1` 22–24 msだった。
+
+`sin1` の再試験では4部屋・4席からの同時要求は各1件だけ成功。5回の不一致後は正しいパスワードでも新規入室を拒否し、既存席は復帰できた。guardロック中の退出は `DB_UNAVAILABLE` となり、席を保持したまま復帰できた。管理終了は通知1,218 ms・一覧からの除外1,397 msで、枠を解放した。5席使用中の検証DBへの接続は、同時試験と観測接続を含め3本だった。
+
+診断を加えた `iad1` の再試験は、初回投稿以降の285秒まで投稿成功。初回投稿から292,864 msでWebSocketが1006で切れ、直後の5秒のUpgrade待機はタイムアウトした。この試験は300秒をまたぐ復帰としては未達。試験用の待機を12秒・最大3回にして、一時的なハンドシェイク失敗と確定した失敗を区別する。
+
+`sin1` の初回長時間試験も285秒まで投稿成功し、初回投稿から299,339 msでWebSocketが1006で切断。直後の5秒待機はタイムアウトした。再試験では認証の有効性と再接続後の履歴を個別に確認する。
+
+`sin1` の監視付き再試験では、元のWebSocketが接続から299,905 msで1006切断。従来の試験用一時認証でのUpgrade再試行は302だったため、そのPreviewの一時認証を更新した。同じ席と入室後の履歴を世代2で復元し、310秒を超えた時点の投稿、強制切断後の世代3への復帰、明示退出まで通過した。300秒を超える会話の継続を確認した。通常のブラウザ認証を更新せずに300秒境界をまたぐ自動復帰は今回の長時間試験で未確認。
+
+`sin1` の認証済みChromeと隔離DBで、作成・誤パスワード拒否・入室・投稿・再読み込み後の復帰・履歴・退出・期限終了を確認した。投稿と退出のACKを遮断し、投稿は1件のみ保存、退出は確認後に資格が消去された。Productionの読み取り回帰ではTOP・TODO API・AI V1/V2画面・DB確認・サンプルが200、TODOのスラッシュなしURLは301、未定義URLは404だった。
+
+診断後の `feature/chat-v2` Previewでは、V1の認証済みWebSocketでも入室・履歴取得・退出を確認した。V1の履歴本文は出力せず、応答の成立のみを確認した。
+
+Previewの送信元は、信頼境界を確認できていない転送ヘッダーを参照せず、共通の `unknown` として試行制限した。DB接続はホスト名と証明書を検証するTLS設定を使用した。匿名実行ログには操作名・コード・所要時間・匿名IDを出力する。
+
+契約はVercel Hobby、Neon Free（ダッシュボード上は月額$0）。Vercelの観測画面で試験途中に直近12時間のプロジェクト集計14呼び出しを確認した。Neonのブランチ利用量APIは有料プラン限定で、Vercelの請求明細APIは `subscription_costs_fetch_failed` を返した。クラウドの累積消費量はこの回の試験分だけに切り分けられないため、DB接続数・リクエストの実測と区別した。
+
+25席試験後にVercelの観測画面をPreviewへ絞り込むと、直近12時間の集計表示は20呼び出しだった。シンガポールの静的リージョン指定は検証用ブランチ `codex/chat09` のみに置いた。Vercelプロジェクト全体のリージョン設定とProductionのデプロイ先は維持した。
+
+25席試験では新規5部屋すべてで5席を同時に保持し、他ルームへの新着混入は観測されなかった。参加を揃えて各部屋の配信を観測するまで30,712 ms、観測用接続を含むDB接続は2本。各部屋の投稿開始から他4席への反映は1,313、2,067、2,076、2,070、2,050 msだった。
+
+再実行用の `tests/chat/v2/preview.check.cjs` は認証用一時URLを `CHAT_V2_PREVIEW_SHARE_URL`、隔離DBの直接接続ホストを `CHAT_V2_TEST_HOST` から取得する。ビルド後に `node --use-system-ca --env-file=.env tests/chat/v2/preview.check.cjs` を実行し、上限・障害試験は `--limits`、25席試験は `--max-seats` を指定する。Chromeでの再試験は同じ設定で `browser.check.cjs` を使用する。試験データはスクリプトが終了時に削除する。

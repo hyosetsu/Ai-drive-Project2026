@@ -166,7 +166,7 @@ async function v1Smoke(connection) {
   await ack(7, 'chat:leave', { generation: again.generation });
 }
 
-async function browserImport(origin, drive, preload) {
+async function browserImport(origin, drive, preload, navigation = origin + '/chat/v2/') {
   const profile = await mkdtemp(path.join(tmpdir(), 'chat-v2-chrome-'));
   const browser = spawn(process.env.CHAT_TEST_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     ['--headless', '--no-first-run', '--no-proxy-server', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
@@ -198,7 +198,7 @@ async function browserImport(origin, drive, preload) {
       await send('Page.enable', {});
       await send('Page.addScriptToEvaluateOnNewDocument', { source: preload });
     }
-    await send('Page.navigate', { url: origin + '/chat/v2/' });
+    await send('Page.navigate', { url: navigation });
     await sleep(400);
     if (drive) {
       if (preload) await send('Runtime.evaluate', { expression: preload, returnByValue: true });
