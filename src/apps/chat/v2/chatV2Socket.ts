@@ -1,4 +1,5 @@
 import type { RequestListener, Server as HttpServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { Server, type Socket } from 'socket.io';
 import { CHAT_V2_NAMESPACE, CHAT_V2_PATH, isChatV2Path, type ChatV2Config } from './chatV2Config';
 import { authorizeChatV2Seat, ChatV2SeatError, readChatV2Snapshot, releaseChatV2Seat, type ChatV2SyncSeat } from './chatV2Model';
@@ -6,7 +7,7 @@ import { admitChatV2Seat, chatV2SeatFailure, chatV2SeatMessages, postChatV2Messa
 import { createChatV2Sync } from './chatV2Sync';
 import { hasChatV2Fields } from './chatV2Validation';
 
-function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType<typeof createChatV2Sync>) {
+function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType<typeof createChatV2Sync>, instanceId?: string) {
   let current: ChatV2SyncSeat | undefined;
   let pending: symbol | undefined;
 
@@ -36,11 +37,17 @@ function attachSeatEvents(socket: Socket, config: ChatV2Config, sync: ReturnType
     socket.on(`chat:v2:${action}`, async (payload: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
       const operation = Symbol();
+      const started = performance.now();
       let replied = false;
       const respond = (response: object) => {
         if (replied || !socket.connected) return;
         replied = true;
         if (pending === operation) pending = undefined;
+        if (instanceId) {
+          const result = response as { error?: { code: string } };
+          console.info(JSON.stringify({ event: 'chat-v2-operation', instanceId, operation: action,
+            code: result.error?.code ?? 'OK', elapsedMs: Math.round(performance.now() - started) }));
+        }
         ack(response);
       };
       const deny = (code: ChatV2SeatCode) => respond({ success: false, error: { code, message: chatV2SeatMessages[code] } });
@@ -127,7 +134,8 @@ export function attachChatV2(httpServer: HttpServer, app: RequestListener, confi
       next(config.allowsRequest(socket.request) && config.allowsOrigin(socket.request)
         ? undefined : new Error('CHAT_V2_DISABLED_OR_FORBIDDEN'));
     });
-    io.of(CHAT_V2_NAMESPACE).on('connection', socket => attachSeatEvents(socket, config, sync));
+    const instanceId = process.env.VERCEL_ENV === 'preview' ? randomUUID() : undefined;
+    io.of(CHAT_V2_NAMESPACE).on('connection', socket => attachSeatEvents(socket, config, sync, instanceId));
   }
   const v2Requests = httpServer.listeners('request') as RequestListener[];
   const v2Upgrades = httpServer.listeners('upgrade');
