@@ -58,6 +58,9 @@ function serve() {
     authorized: subscriptions.filter(s => seats.has(s.seat.ownerToken)).map(s => ({ ownerToken: s.seat.ownerToken, remainingMs: 30000 })),
     messages: [...messages], watermark: String(messages.length),
   });
+  require('../../../dist/src/apps/chat/v2/chatV2Model.js').listChatV2Rooms = async () => ({
+    rooms: [], serverNow: new Date(),
+  });
   const { default: server } = require('../../../dist/index.js');
   // On Vercel the platform owns listen; emulate it without changing app startup.
   if (process.env.VERCEL) server.listen(Number(process.env.PORT), '127.0.0.1');
@@ -163,7 +166,7 @@ async function v1Smoke(connection) {
   await ack(7, 'chat:leave', { generation: again.generation });
 }
 
-async function browserImport(origin) {
+async function browserImport(origin, drive) {
   const profile = await mkdtemp(path.join(tmpdir(), 'chat-v2-chrome-'));
   const browser = spawn(process.env.CHAT_TEST_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     ['--headless', '--no-first-run', '--no-proxy-server', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
@@ -193,6 +196,7 @@ async function browserImport(origin) {
     });
     await send('Page.navigate', { url: origin + '/chat/v2/' });
     await sleep(400);
+    if (drive) return await drive(send);
     const result = await send('Runtime.evaluate', {
       expression: `(async () => {
         await new Promise(resolve => document.readyState === 'complete' ? resolve() : window.addEventListener('load', resolve, {once:true}));
@@ -278,7 +282,9 @@ async function run() {
     { CHAT_V2_ENABLED: 'true', VERCEL: '1', VERCEL_ENV: 'preview', VERCEL_URL: 'unlisted.vercel.app' },
     { CHAT_V2_ENABLED: 'true', VERCEL: '1', VERCEL_ENV: '' },
   ]) await withApp(settings, async ({ send, origin }) => {
-    for (const route of ['/chat/v2/', '/api/chat/v2/status', '/socket.io/chat-v2/socket.io.esm.min.js', '/chat/v2/chatV2Socket.js']) {
+    for (const route of ['/chat/v2/', '/api/chat/v2/status', '/socket.io/chat-v2/socket.io.esm.min.js',
+      '/chat/v2/chatV2.js', '/chat/v2/chatV2Socket.js', '/chat/v2/chatV2Http.js', '/chat/v2/chatV2State.js',
+      '/chat/v2/chatV2View.js', '/chat/v2/chatV2.css']) {
       assert.equal((await send(route)).status, 503, JSON.stringify(settings));
     }
     const connection = await connect(origin, '/socket.io/chat-v2/', '/chat/v2');
@@ -308,5 +314,8 @@ async function run() {
   console.log('Production/unlisted Preview/unset/malformed config: denied. Preview config unit checks passed; cloud protection unverified.');
 }
 
-if (process.argv[2] === '--serve') serve();
-else run().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { browserImport };
+if (require.main === module) {
+  if (process.argv[2] === '--serve') serve();
+  else run().catch(error => { console.error(error); process.exitCode = 1; });
+}

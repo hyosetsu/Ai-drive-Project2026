@@ -1,0 +1,23 @@
+:root { color-scheme: light; font: 16px/1.6 system-ui, sans-serif; color: #152827; background: #f0f5f3; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+main { max-width: 50rem; margin: auto; padding: 1rem; }
+header, .section-heading, .actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+h1, h2, h3 { margin: 0; overflow-wrap: anywhere; }
+header { margin-block: 1rem; }
+section, form, #notice { padding: 1rem; border: 1px solid #c7dbd5; border-radius: .65rem; background: white; }
+form { display: grid; gap: .75rem; margin-top: 1rem; }
+label { display: grid; gap: .3rem; }
+input, textarea, button { font: inherit; padding: .45rem .75rem; border-radius: .35rem; border: 1px solid #657e77; }
+textarea { resize: vertical; }
+button { width: fit-content; cursor: pointer; color: white; background: #16564c; }
+button:disabled { opacity: .55; cursor: default; }
+a { color: #12554c; }
+:focus-visible { outline: 3px solid #006fbd; outline-offset: 2px; }
+ul, ol { padding: 0; list-style: none; }
+li { border-bottom: 1px solid #c7dbd5; padding: .5rem 0; overflow-wrap: anywhere; }
+#rooms li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+#messages { max-height: 25rem; overflow: auto; }
+#messages p { margin: .2rem 0; white-space: pre-wrap; }
+#messages small { color: #38544e; }
+.actions { justify-content: flex-start; margin-top: .75rem; }

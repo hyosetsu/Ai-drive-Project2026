@@ -144,4 +144,17 @@ TASK-05のコミット `6dc1a4d` を `feature/chat-v2` にプッシュしてか�
 
 席の回帰試験では、旧接続が退出を送る前に同期で切断される順序も発生した。旧世代の失効は、退出ACKの `STALE_CONNECTION` または同期の同コード通知で判定し、いずれの場合も新世代の席が解放されていないことを照合する。
 
+## TASK-07 ブラウザ5モジュール・画面
+
+ChromeをローカルのチャットV2へ接続し、`chat-validation/chat_v2_development` に作成した試験ルームで確認した。
+
+| 試験 | 結果 |
+|---|---|
+| 一覧・作成・入室 | 作成後は一覧に反映し、選択と正しいパスワードで入室。誤パスワードを拒否し、失敗後に資格が残らないことを確認 |
+| 会話・履歴・復帰 | 投稿を表示し、再読み込み後に同じ資格で復帰。履歴再取得が成功。sessionStorageにルームID・資格・退出確認状態だけがあることを確認 |
+| 退出・期限・新着の分離 | 退出と期限満了の両方で資格と会話を消去し、投稿を停止。Stateが別ルーム・旧世代のイベントを拒否することを確認 |
+| XSS・CSP・停止 | ルーム名と投稿のHTMLを文字として表示。同一オリジンのESMとWebSocket接続を確認。無効時のCSS・5モジュール・クライアントバンドルの取得拒否を回帰試験で確認 |
+
+ビルドと `node tests/chat/v2/regression.check.cjs` は合格。隔離DBを使うChrome試験は、TASK-02と同じ直接接続ホストを `CHAT_V2_TEST_HOST` に設定し、`node --use-system-ca --env-file=.env tests/chat/v2/browser.check.cjs` で再実行できる。ブラウザ試験の復帰は再読み込みで確認した。通信途絶・ACK欠落の注入と実Previewの操作はTASK-08・09で扱う。
+
 再実行はTASK-02と同じ直接接続ホストを `CHAT_V2_TEST_HOST` に設定し、ビルド後に空の隔離DBで `node --use-system-ca --env-file=.env tests/chat/v2/messages.check.cjs` を実行する。スクリプトは部屋、席、投稿の試験データを終了時に削除する。

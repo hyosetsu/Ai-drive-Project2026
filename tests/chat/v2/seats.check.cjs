@@ -21,6 +21,7 @@ const configFor = origin => createChatV2Config({
 
 async function serve() {
   const app = express();
+  app.set('view engine', 'ejs');
   const server = createServer(app).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;

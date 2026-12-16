@@ -4,6 +4,14 @@ import { chatV2Path, isChatV2Path, type ChatV2Config } from './chatV2Config';
 import { chatV2RoomErrors, runChatV2RoomRequest, type ChatV2RoomErrorCode } from './chatV2Service';
 
 const parseRoomBody = json({ limit: '32kb', inflate: false });
+const browserAssets = new Map([
+  ['chatv2.js', 'chatV2.mjs'],
+  ['chatv2socket.js', 'chatV2Socket.mjs'],
+  ['chatv2http.js', 'chatV2Http.mjs'],
+  ['chatv2state.js', 'chatV2State.mjs'],
+  ['chatv2view.js', 'chatV2View.mjs'],
+  ['chatv2.css', 'chatV2.css'],
+]);
 
 function roomError(res: Response, code: ChatV2RoomErrorCode) {
   const [status, message] = chatV2RoomErrors[code];
@@ -28,10 +36,11 @@ export function createChatV2Router(config: ChatV2Config): Router {
       res.render('chat/v2/index');
       return;
     }
-    if (req.method === 'GET' && pathname === '/chat/v2/chatv2socket.js') {
+    const asset = pathname.startsWith('/chat/v2/') && browserAssets.get(pathname.slice('/chat/v2/'.length));
+    if (req.method === 'GET' && asset) {
       // Vercel serves public/ from its CDN before Express. Keep gated V2 assets
       // outside public/ so disabled or unlisted deployments cannot bypass us.
-      res.sendFile(path.join(process.cwd(), 'assets/chat/v2/chatV2Socket.mjs'));
+      res.sendFile(path.join(process.cwd(), 'assets/chat/v2', asset));
       return;
     }
     if (req.method === 'GET' && /^\/api\/chat\/v2\/status\/?$/.test(pathname)) {

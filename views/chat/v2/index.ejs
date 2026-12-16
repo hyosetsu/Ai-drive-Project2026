@@ -4,11 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>チャットV2</title>
-  <script type="module" src="/chat/v2/chatV2Socket.js"></script>
+  <link rel="stylesheet" href="/chat/v2/chatV2.css">
+  <script type="module" src="/chat/v2/chatV2.js"></script>
 </head>
 <body>
-  <h1>チャットV2</h1>
-  <p>ルーム機能は準備中です。</p>
-  <a href="/">TOPへ戻る</a>
+  <main>
+    <header><h1>チャットV2</h1><a href="/">TOPへ戻る</a></header>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+    <section id="lobby" aria-labelledby="rooms-heading">
+      <div class="section-heading"><h2 id="rooms-heading">開催中のルーム</h2><button type="button" id="refresh">更新</button></div>
+      <p id="rooms-status">読み込み中…</p>
+      <ul id="rooms"></ul>
+      <form id="join" hidden>
+        <h3 id="selected-room"></h3>
+        <label>ルームのパスワード<input name="password" type="password" autocomplete="off" required></label>
+        <button>入室</button>
+      </form>
+      <form id="create">
+        <h2>ルームを作成</h2>
+        <label>ルーム名<input name="name" required></label>
+        <label>パスワード<input name="password" type="password" autocomplete="new-password" required></label>
+        <label>維持時間（分）<input name="durationMinutes" type="number" min="1" max="60" step="1" value="30" required></label>
+        <button>作成</button>
+      </form>
+    </section>
+    <section id="conversation" aria-labelledby="room-heading" hidden>
+      <div class="section-heading"><h2 id="room-heading" tabindex="-1"></h2><span id="remaining"></span></div>
+      <div class="actions">
+        <button type="button" id="history">履歴を確認</button>
+        <button type="button" id="recover" hidden>接続状態を確認</button>
+        <button type="button" id="leave">退出</button>
+      </div>
+      <ol id="messages" aria-label="メッセージ"></ol>
+      <form id="send">
+        <label>メッセージ<textarea name="body" rows="3" required></textarea></label>
+        <button>送信</button>
+      </form>
+    </section>
+  </main>
 </body>
 </html>
